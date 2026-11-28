@@ -51,6 +51,8 @@ button.rec.on{background:var(--bad)}
   <select id="rep"><option value="1">1 fois</option><option value="3">3 fois</option><option value="5">5 fois</option><option value="10">10 fois</option><option value="inf">En boucle ∞</option></select>
   <label class="chk"><input type="checkbox" id="trans" checked> Afficher la traduction française</label>
   <label class="chk"><input type="checkbox" id="memo"> Mode mémorisation (mots cachés, à réciter)</label>
+  <label>Sensibilité de la correction</label>
+  <select id="sens"><option value="0.35">Très souple</option><option value="0.45" selected>Souple</option><option value="0.55">Normal</option><option value="0.7">Strict</option></select>
   <div class="btns">
     <button id="play">▶ Écouter</button>
     <button id="stop" class="sec">⏹ Stop</button>
@@ -131,6 +133,23 @@ $("stop").onclick=()=>{playing=false;audio.pause();document.querySelectorAll(".v
 
 /* ---------- Récitation ---------- */
 function stopRec(){recOn=false;if(rec){rec.onend=null;rec.stop();rec=null}$("rec").classList.remove("on");$("rec").textContent="🎤 Réciter"}
+function align(R,final){
+ const st=new Array(words.length).fill(0),bad=[],thr=+$("sens").value,ok=(a,b)=>sim(a,b)>=thr;
+ let p=0,i=0;
+ while(i<R.length&&p<words.length){
+  const r=R[i];
+  if(ok(r,words[p])){st[p]=1;p++;i++;continue}
+  if(i+1<R.length&&ok(r+R[i+1],words[p])){st[p]=1;p++;i+=2;continue}
+  if(p+1<words.length&&ok(r,words[p]+words[p+1])){st[p]=st[p+1]=1;p+=2;i++;continue}
+  let m=-1;
+  for(let k=1;k<=3&&p+k<words.length;k++)if(ok(r,words[p+k])){m=k;break}
+  if(m>0){for(let k=0;k<m;k++){if(words[p+k].length>2){st[p+k]=2;bad.push([p+k,i])}else st[p+k]=1}st[p+m]=1;p+=m+1;i++;continue}
+  if(i+1<R.length&&ok(R[i+1],words[p])){i++;continue}
+  if(i===R.length-1&&!final)break;
+  st[p]=2;bad.push([p,i]);p++;i++;
+ }
+ return{st,bad,p};
+}
 $("rec").onclick=()=>{
  if(recOn){stopRec();status("Récitation terminée");return}
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -143,15 +162,11 @@ $("rec").onclick=()=>{
    e.results[i][0].transcript.split(/\s+/).filter(Boolean).forEach(w=>R.push(norm(w)));
    if(!e.results[i].isFinal)final=false;
   }
-  R.forEach((w,i)=>{
-   if(i>=words.length)return;
-   const el=$("w"+i),ok=sim(w,words[i])>=.6;
-   el.className="w "+(ok?"ok":"bad");
-   if(!ok&&!beeped.has(i)&&(final||i<R.length-1)){beeped.add(i);beep()}
-  });
-  const last=Math.min(R.length,words.length)-1;
-  if(last>=0)$("w"+last).scrollIntoView({block:"center",behavior:"smooth"});
-  if(R.length>=words.length){stopRec();status("✅ Passage terminé")}
+  const res=align(R,final),memo=$("memo").checked;
+  res.st.forEach((v,i)=>{$("w"+i).className=v==1?"w ok":v==2?"w bad":(memo?"w h":"w")});
+  res.bad.forEach(([q,i])=>{if(!beeped.has(q)&&(final||i<R.length-1)){beeped.add(q);beep()}});
+  $("w"+Math.max(0,Math.min(res.p,words.length-1))).scrollIntoView({block:"center",behavior:"smooth"});
+  if(res.p>=words.length){stopRec();status("✅ Passage terminé")}
  };
  rec.onerror=e=>status("Erreur micro : "+e.error);
  rec.onend=()=>{if(recOn)try{rec.start()}catch(e){}};
@@ -166,4 +181,3 @@ init();
 </script>
 </body>
 </html>
-
