@@ -54,10 +54,6 @@ button.rec.on{background:var(--bad)}
   <select id="rep"><option value="1">1 fois</option><option value="3">3 fois</option><option value="5">5 fois</option><option value="10">10 fois</option><option value="inf">En boucle ∞</option></select>
   <label>Vitesse de lecture</label>
   <select id="speed"><option value="1">1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select>
-  <div id="delayBox" style="display:none">
-   <label>Décalage du surlignage (Hassan Saleh) : retard avant le verset suivant</label>
-   <select id="delay"><option value="0">Aucun</option><option value="4">4 secondes</option><option value="5">5 secondes</option><option value="6">6 secondes</option><option value="7">7 secondes</option><option value="8">8 secondes</option><option value="9">9 secondes</option><option value="10">10 secondes</option></select>
-  </div>
   <label class="chk"><input type="checkbox" id="trans" checked> Afficher la traduction française</label>
   <label class="chk"><input type="checkbox" id="memo"> Mode mémorisation (mots cachés, à réciter)</label>
   <label>Sensibilité de la correction</label>
@@ -147,8 +143,7 @@ function prepWhole(){
 }
 function trackWhole(){
  if(!playing||$("reciter").value!=="hs"||!audio.duration||!isFinite(audio.duration))return;
- const d=+$("delay").value,t=Math.max(0,audio.currentTime-d);
- const f=Math.min(0.999,t/audio.duration)*wholeTot;
+ const f=Math.min(0.999,audio.currentTime/audio.duration)*wholeTot;
  let acc=0,k=0;
  for(;k<wholeW.length-1;k++){acc+=wholeW[k];if(f<acc)break}
  const i=ayat[k],el=$("v"+i);
@@ -172,7 +167,6 @@ function playWhole(){
 function syncReciter(){
  const hs=$("reciter").value==="hs";
  $("from").disabled=$("to").disabled=hs;
- $("delayBox").style.display=hs?"block":"none";
  if(hs&&$("sura").value){$("from").value=1;$("to").value=suras[+$("sura").value-1].numberOfAyahs;render()}
  status(hs?"Ce récitant lit la sourate entière (pas de choix de versets).":"");
 }
@@ -199,6 +193,21 @@ function getWords(e){
   R.push(...a)}
  return{R,final};
 }
+function jumpTo(R,from){
+ const k=Math.min(4,R.length-from);
+ if(k<3)return null;
+ const X=R.slice(from,from+k);
+ if(X.join("").length<8)return null;
+ let best=null;
+ for(let j=0;j+k<=words.length;j++){
+  if(sim(X[0],words[j])<.5)continue;
+  let sc=0,all=true;
+  for(let q=0;q<k;q++){const v=sim(X[q],words[j+q]);if(v<.5){all=false;break}sc+=v}
+  if(!all)continue;sc/=k;
+  if(sc>=.7&&(!best||sc>best.sc+.02||(Math.abs(sc-best.sc)<=.02&&Math.abs(j-pos)<Math.abs(best.j-pos))))best={j,sc,k};
+ }
+ return best;
+}
 function advance(R,final){
  if(!R.length)return;
  if(allowBism){
@@ -216,6 +225,12 @@ function advance(R,final){
    if(rest>=nm.length&&nm.every((n,k)=>sim(R[lastLen+k],n)>=.5)){okW(pos);pos++;errAt=-1;lastLen+=nm.length;continue}}
   if(w.length<=2&&w2&&hit(r,w2)){okW(pos);okW(pos+1);pos+=2;errAt=-1;lastLen++;continue}
   if(!isLast&&hit(r+R[lastLen+1],w)){okW(pos);pos++;errAt=-1;lastLen+=2;continue}
+  /* le lecteur a-t-il sauté ailleurs dans la sourate (avant ou après) ? */
+  if(R.length-lastLen<3&&!final)break;
+  const jmp=jumpTo(R,lastLen);
+  if(jmp){if(errAt>=0&&jmp.j!==errAt+1)setCls(errAt,"w");
+   for(let q=0;q<jmp.k;q++)okW(jmp.j+q);
+   pos=jmp.j+jmp.k;lastLen+=jmp.k;errAt=-1;continue}
   if(isLast&&!final)break;
   /* erreur : ce mot seul en rouge, un bip, puis on continue d'écouter jusqu'au bon mot */
   if(errAt!==pos){errAt=pos;setCls(pos,"w bad")}
@@ -256,10 +271,10 @@ async function onDetected(d){
  busy=true;detect=false;
  const startA=(d.v.s===1&&d.off===4&&d.v.a===2)?1:d.v.a;
  $("sura").value=d.v.s;
- try{await loadSura(startA)}catch(e){status("Erreur de chargement");busy=false;return}
- let before=0;for(let i=startA;i<d.v.a;i++)before+=cur[i-1].split(" ").filter(Boolean).length;
+ try{await loadSura(1)}catch(e){status("Erreur de chargement");busy=false;return}
+ let before=0;for(let i=1;i<d.v.a;i++)before+=cur[i-1].split(" ").filter(Boolean).length;
  pos=before+d.m;lastLen=d.raw;errAt=-1;allowBism=false;
- for(let i=0;i<pos;i++)okW(i);
+ for(let i=(d.v.s===1&&d.off===4&&d.v.a===2)?0:before;i<pos;i++)okW(i);
  status(`✅ Sourate reconnue : ${suras[d.v.s-1].englishName} — continuez`);
  busy=false;
 }
