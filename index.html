@@ -136,7 +136,25 @@ function playAt(k){
  audio.play();status(`Verset ${i}`+($("rep").value==="1"?"":` — passage ${loops+1}${$("rep").value==="inf"?"":"/"+$("rep").value}`));
 }
 /* Hassan Saleh : sourate entière uniquement (pas de choix de versets) */
+let wholeW=[],wholeTot=1;
+function prepWhole(){
+ wholeW=ayat.map(i=>Math.max(1,norm(cur[i-1]).replace(/\s/g,"").length+8));
+ wholeTot=wholeW.reduce((a,b)=>a+b,0)||1;
+}
+function trackWhole(){
+ if(!playing||$("reciter").value!=="hs"||!audio.duration||!isFinite(audio.duration))return;
+ const f=Math.min(0.999,audio.currentTime/audio.duration)*wholeTot;
+ let acc=0,k=0;
+ for(;k<wholeW.length-1;k++){acc+=wholeW[k];if(f<acc)break}
+ const i=ayat[k],el=$("v"+i);
+ if(el&&!el.classList.contains("cur")){
+  document.querySelectorAll(".v").forEach(e=>e.classList.remove("cur"));
+  el.classList.add("cur");el.scrollIntoView({block:"center",behavior:"smooth"});
+ }
+}
+audio.addEventListener("timeupdate",trackWhole);
 function playWhole(){
+ prepWhole();
  const s=+$("sura").value;
  audio.src=`https://cdn.mp3quran.net/download/audio/hassan-saleh/r1/${pad(s)}.mp3`;
  audio.defaultPlaybackRate=audio.playbackRate=+$("speed").value;
