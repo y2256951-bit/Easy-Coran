@@ -48,6 +48,7 @@ button.rec.on{background:var(--bad)}
     <option value="Husary_128kbps">Al-Husary</option>
     <option value="Minshawy_Murattal_128kbps">Al-Minshawi (Murattal)</option>
     <option value="warsh/warsh_yassin_al_jazaery_64kbps">Yassine Al-Jazaïri (Warsh)</option>
+    <option value="hs">Hassan Saleh (sourate entière)</option>
   </select>
   <label>Répétition (écoute)</label>
   <select id="rep"><option value="1">1 fois</option><option value="3">3 fois</option><option value="5">5 fois</option><option value="10">10 fois</option><option value="inf">En boucle ∞</option></select>
@@ -134,9 +135,27 @@ function playAt(k){
  audio.onerror=()=>{status("Audio indisponible");playing=false};
  audio.play();status(`Verset ${i}`+($("rep").value==="1"?"":` — passage ${loops+1}${$("rep").value==="inf"?"":"/"+$("rep").value}`));
 }
+/* Hassan Saleh : sourate entière uniquement (pas de choix de versets) */
+function playWhole(){
+ const s=+$("sura").value;
+ audio.src=`https://cdn.mp3quran.net/download/audio/hassan-saleh/r1/${pad(s)}.mp3`;
+ audio.defaultPlaybackRate=audio.playbackRate=+$("speed").value;
+ audio.onended=()=>{const r=$("rep").value;loops++;
+  if(playing&&(r==="inf"||loops<+r))playWhole();else{playing=false;status("")}};
+ audio.onerror=()=>{status("Audio indisponible");playing=false};
+ audio.play();
+ status("Sourate entière"+($("rep").value==="1"?"":` — passage ${loops+1}${$("rep").value==="inf"?"":"/"+$("rep").value}`));
+}
+function syncReciter(){
+ const hs=$("reciter").value==="hs";
+ $("from").disabled=$("to").disabled=hs;
+ if(hs&&$("sura").value){$("from").value=1;$("to").value=suras[+$("sura").value-1].numberOfAyahs;render()}
+ status(hs?"Ce récitant lit la sourate entière (pas de choix de versets).":"");
+}
+$("reciter").onchange=syncReciter;
 $("play").onclick=()=>{
  if(!$("sura").value){status("Choisissez d'abord une sourate pour l'écouter");return}
- stopRec();audio.pause();playing=true;loops=0;render();document.querySelectorAll(".w.h").forEach(e=>e.classList.remove("h"));playAt(0)};
+ stopRec();audio.pause();playing=true;loops=0;render();document.querySelectorAll(".w.h").forEach(e=>e.classList.remove("h"));if($("reciter").value==="hs")playWhole();else playAt(0)};
 $("stop").onclick=()=>{playing=false;audio.pause();document.querySelectorAll(".v").forEach(e=>e.classList.remove("cur"));status("")};
 
 /* ---------- Récitation ---------- */
