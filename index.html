@@ -54,6 +54,10 @@ button.rec.on{background:var(--bad)}
   <select id="rep"><option value="1">1 fois</option><option value="3">3 fois</option><option value="5">5 fois</option><option value="10">10 fois</option><option value="inf">En boucle ∞</option></select>
   <label>Vitesse de lecture</label>
   <select id="speed"><option value="1">1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select>
+  <div id="delayBox" style="display:none">
+   <label>Décalage du surlignage (Hassan Saleh) : retard avant le verset suivant</label>
+   <select id="delay"><option value="0">Aucun</option><option value="4">4 secondes</option><option value="5">5 secondes</option><option value="6">6 secondes</option><option value="7">7 secondes</option><option value="8">8 secondes</option><option value="9">9 secondes</option><option value="10">10 secondes</option></select>
+  </div>
   <label class="chk"><input type="checkbox" id="trans" checked> Afficher la traduction française</label>
   <label class="chk"><input type="checkbox" id="memo"> Mode mémorisation (mots cachés, à réciter)</label>
   <label>Sensibilité de la correction</label>
@@ -143,7 +147,8 @@ function prepWhole(){
 }
 function trackWhole(){
  if(!playing||$("reciter").value!=="hs"||!audio.duration||!isFinite(audio.duration))return;
- const f=Math.min(0.999,audio.currentTime/audio.duration)*wholeTot;
+ const d=+$("delay").value,t=Math.max(0,audio.currentTime-d);
+ const f=Math.min(0.999,t/audio.duration)*wholeTot;
  let acc=0,k=0;
  for(;k<wholeW.length-1;k++){acc+=wholeW[k];if(f<acc)break}
  const i=ayat[k],el=$("v"+i);
@@ -167,6 +172,7 @@ function playWhole(){
 function syncReciter(){
  const hs=$("reciter").value==="hs";
  $("from").disabled=$("to").disabled=hs;
+ $("delayBox").style.display=hs?"block":"none";
  if(hs&&$("sura").value){$("from").value=1;$("to").value=suras[+$("sura").value-1].numberOfAyahs;render()}
  status(hs?"Ce récitant lit la sourate entière (pas de choix de versets).":"");
 }
