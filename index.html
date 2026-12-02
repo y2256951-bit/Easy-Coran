@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Apprendre le Coran</title>
-<style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color
 :root{--bg:#f3f1ea;--card:#ffffff;--tx:#1b2a23;--mut:#6a7a72;--pri:#16805a;--pri2:#0e5c40;--gold:#c9a24b;--bd:#e3dfd2;--ok:#16805a;--bad:#d62828;--cur:#fff2bf;--sh:0 6px 20px rgba(14,60,42,.10)}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1713;--card:#18231d;--tx:#e8efe9;--mut:#93a39a;--pri:#3fb386;--pri2:#1f7a57;--gold:#d8b45e;--bd:#2a3a32;--ok:#4cc38a;--bad:#ff5d5d;--cur:#3a3a1c;--sh:0 6px 20px rgba(0,0,0,.35)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -39,6 +40,7 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
 .note{font-size:.75rem;color:var(--mut);line-height:1.6;text-align:center;padding:0 8px}
 .chk{display:flex;align-items:center;gap:10px;font-size:.95rem;color:var(--tx);margin:12px 0 0}.chk input{width:20px;height:20px;accent-color:var(--pri)}
 .w.h{color:transparent;background:var(--bd);cursor:pointer}
+.net{background:#fff3cd;color:#7a5b00;border:1px solid #f0d98a;border-radius:14px;padding:10px 12px;font-size:.85rem;text-align:center;margin-bottom:14px;font-weight:600}
 .tr{direction:ltr;text-align:left;font-family:system-ui,sans-serif;font-size:.95rem;line-height:1.6;color:var(--mut);margin:0 0 16px;padding:0 4px}
 </style>
 </head>
@@ -84,7 +86,14 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
   <div id="st"></div>
 </div>
 
+<div id="net" class="net" style="display:none">📴 Hors ligne : lecture du texte et de la traduction uniquement</div>
 <div class="card"><div id="text"></div></div>
+<div class="card">
+  <div class="sect">📴 Lecture hors ligne</div>
+  <p class="note" style="text-align:left;margin:6px 0 0">Enregistre tout le texte arabe et la traduction sur ton téléphone (environ 4 Mo) pour lire sans Internet. Les sourates déjà ouvertes sont enregistrées automatiquement.</p>
+  <div class="btns"><button id="dl" class="sec">⬇ Tout enregistrer pour lire hors ligne</button></div>
+  <div id="dlst" class="note" style="margin-top:8px"></div>
+</div>
 
 <p class="note">Correction : reconnaissance vocale du navigateur (Chrome, Edge ou Safari, micro requis, internet nécessaire). Un mot en <b style="color:var(--bad)">rouge</b> + bip = mot faux ou oublié : répétez-le pour continuer. Cet outil aide à la mémorisation mais ne remplace pas un enseignant qualifié pour le tajwid.</p>
 
@@ -105,9 +114,23 @@ function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)
  o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.25)}catch(e){}}
 
 function hint(){ayat=[];words=[];$("text").innerHTML='<div class="hint">Pour écouter, choisissez une sourate. Pour réciter, appuyez sur « Réciter » et commencez : la sourate sera reconnue automatiquement.</div>'}
+/* ---------- Hors ligne : texte arabe + traduction gardés sur le téléphone ---------- */
+const store={
+ get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+async function getJSON(url,key){
+ try{const r=await fetch(url);if(!r.ok)throw 0;const j=await r.json();store.set(key,j);return j}
+ catch(e){const c=store.get(key);if(c)return c;throw e}
+}
+function offlineBanner(){
+ const el=$("net");if(!el)return;
+ el.style.display=navigator.onLine?"none":"block";
+}
+window.addEventListener("online",offlineBanner);window.addEventListener("offline",offlineBanner);
 async function init(){
  try{
-  const r=await (await fetch("https://api.alquran.cloud/v1/surah")).json();
+  const r=await getJSON("https://api.alquran.cloud/v1/surah","c_list");
   window.suras=r.data;
   $("sura").innerHTML='<option value="">— Choisir une sourate (écoute) —</option>'+r.data.map(s=>`<option value="${s.number}">${s.number}. ${s.englishName} — ${s.name} (${s.numberOfAyahs})</option>`).join("");
   hint();
@@ -119,9 +142,9 @@ async function loadSura(startAyah){
  const n=+v,N=suras[n-1].numberOfAyahs;
  $("from").max=$("to").max=N;$("from").value=startAyah||1;$("to").value=N;
  $("text").innerHTML='<div class="hint">Chargement…</div>';
- const r=await (await fetch(`https://api.alquran.cloud/v1/surah/${n}/quran-simple`)).json();
+ const r=await getJSON(`https://api.alquran.cloud/v1/surah/${n}/quran-simple`,"c_ar_"+n);
  window.cur=r.data.ayahs.map((a,i)=>i==0&&n!=1?stripBism(a.text):a.text);
- try{const t=await (await fetch(`https://api.alquran.cloud/v1/surah/${n}/fr.hamidullah`)).json();window.tr=t.data.ayahs.map(a=>a.text)}catch(e){window.tr=[]}
+ try{const t=await getJSON(`https://api.alquran.cloud/v1/surah/${n}/fr.hamidullah`,"c_fr_"+n);window.tr=t.data.ayahs.map(a=>a.text)}catch(e){window.tr=[]}
  render();
 }
 function range(){const s=+$("sura").value,max=suras[s-1].numberOfAyahs;
@@ -328,12 +351,24 @@ $("rec").onclick=async()=>{
  start();
 };
 
+$("dl").onclick=async()=>{
+ if(!navigator.onLine){$("dlst").textContent="Il faut une connexion pour enregistrer.";return}
+ $("dl").disabled=true;let ok=0;
+ for(let n=1;n<=114;n++){
+  $("dlst").textContent=`Enregistrement… ${n}/114`;
+  try{await getJSON(`https://api.alquran.cloud/v1/surah/${n}/quran-simple`,"c_ar_"+n);
+      await getJSON(`https://api.alquran.cloud/v1/surah/${n}/fr.hamidullah`,"c_fr_"+n);ok++}catch(e){}
+ }
+ $("dl").disabled=false;
+ $("dlst").textContent=ok===114?"✅ Tout est enregistré : tu peux lire sans Internet.":`⚠️ ${ok}/114 sourates enregistrées. Réessaie avec une meilleure connexion.`;
+};
 $("speed").onchange=()=>{audio.defaultPlaybackRate=audio.playbackRate=+$("speed").value};
 $("text").onclick=e=>{if(e.target.classList.contains("h"))e.target.classList.remove("h")};
 $("trans").onchange=$("memo").onchange=()=>{stopRec();render()};
 $("sura").onchange=()=>{stopRec();loadSura()};
 $("from").onchange=$("to").onchange=()=>{stopRec();render()};
-init();
+init();offlineBanner();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
