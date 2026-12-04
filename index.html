@@ -42,6 +42,15 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
 .chk{display:flex;align-items:center;gap:10px;font-size:.95rem;color:var(--tx);margin:12px 0 0}.chk input{width:20px;height:20px;accent-color:var(--pri)}
 .w.h{color:transparent;background:var(--bd);cursor:pointer}
 .net{background:#fff3cd;color:#7a5b00;border:1px solid #f0d98a;border-radius:14px;padding:10px 12px;font-size:.85rem;text-align:center;margin-bottom:14px;font-weight:600}
+.pray{margin-top:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:10px;text-align:center}
+.prow{display:flex;gap:6px}
+.pc{flex:1;padding:6px 2px;border-radius:12px;font-size:.7rem}
+.pc b{display:block;font-family:"Amiri","Scheherazade New",serif;font-size:1.05rem;color:#f6e3a8;font-weight:400}
+.pc span{display:block;opacity:.8}
+.pc i{display:block;font-style:normal;font-weight:700;font-size:.85rem}
+.pc.nx{background:rgba(246,227,168,.22);outline:1px solid #f6e3a8}
+.pinfo{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;margin-top:8px}
+.pray select{margin-top:8px;padding:6px 8px;font-size:.75rem;background:rgba(255,255,255,.92);color:#1b2a23;border:0}
 .tr{direction:ltr;text-align:left;font-family:system-ui,sans-serif;font-size:.95rem;line-height:1.6;color:var(--mut);margin:0 0 16px;padding:0 4px}
 </style>
 </head>
@@ -50,6 +59,11 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
   <div class="ar">حفظ القرآن</div>
   <h1>Apprendre le Coran</h1>
   <div class="sub">Hafd al-Qur'an · Écouter · Réciter · Corriger</div>
+  <div class="pray">
+   <div id="prow" class="prow"></div>
+   <div class="pinfo"><span id="pnext">…</span><span id="ptz"></span></div>
+   <select id="pm"><option value="3">Calcul : Ligue islamique mondiale</option><option value="19">Calcul : Algérie</option><option value="12">Calcul : UOIF (France)</option><option value="4">Calcul : Umm al-Qura</option><option value="5">Calcul : Égypte</option><option value="2">Calcul : ISNA</option></select>
+  </div>
 </header>
 
 <div class="card">
@@ -386,7 +400,46 @@ $("text").onclick=e=>{if(e.target.classList.contains("h"))e.target.classList.rem
 $("trans").onchange=$("memo").onchange=()=>{stopRec();render()};
 $("sura").onchange=()=>{stopRec();loadSura()};
 $("from").onchange=$("to").onchange=()=>{stopRec();render()};
-setupMS();init();offlineBanner();
+/* ---------- Heures de prière ---------- */
+const PR=[["Fajr","الفجر","Fajr"],["Dhuhr","الظهر","Dhuhr"],["Asr","العصر","Asr"],["Maghrib","المغرب","Maghrib"],["Isha","العشاء","Isha"]];
+let ptimes=null;
+const dstr=d=>String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear();
+const atTime=(d,hm)=>{const[h,m]=hm.split(":").map(Number),x=new Date(d);x.setHours(h,m,0,0);return x};
+async function fetchTimes(lat,lon,d,m){
+ const key=`p_${dstr(d)}_${lat.toFixed(2)}_${lon.toFixed(2)}_${m}`;
+ try{const r=await fetch(`https://api.aladhan.com/v1/timings/${dstr(d)}?latitude=${lat}&longitude=${lon}&method=${m}`);
+  const j=await r.json(),t=j.data.timings,o={tz:j.data.meta.timezone};
+  PR.forEach(p=>o[p[0]]=t[p[0]].split(" ")[0]);store.set(key,o);return o}
+ catch(e){const c=store.get(key);if(c)return c;throw e}
+}
+function renderPrayer(){
+ if(!ptimes)return;
+ const now=new Date();let nx=null;
+ for(const p of PR){const t=atTime(now,ptimes.today[p[0]]);if(t>now){nx={p,t};break}}
+ if(!nx&&ptimes.tom)nx={p:PR[0],t:atTime(new Date(now.getTime()+864e5),ptimes.tom.Fajr)};
+ $("prow").innerHTML=PR.map(p=>`<div class="pc${nx&&nx.p===p?" nx":""}"><b>${p[1]}</b><span>${p[2]}</span><i>${ptimes.today[p[0]]}</i></div>`).join("");
+ if(nx){const mn=Math.max(0,Math.round((nx.t-now)/6e4)),h=Math.floor(mn/60);
+  $("pnext").textContent=`Prochaine : ${nx.p[2]} dans ${h?h+" h ":""}${mn%60} min`}
+}
+async function usePos(lat,lon){
+ try{const now=new Date(),tm=new Date(now.getTime()+864e5),m=+$("pm").value;
+  const today=await fetchTimes(lat,lon,now,m),tom=await fetchTimes(lat,lon,tm,m).catch(()=>null);
+  ptimes={today,tom};$("ptz").textContent=today.tz||"";renderPrayer()}
+ catch(e){$("pnext").textContent="Horaires indisponibles (connexion requise)"}
+}
+function loadPrayer(){
+ const saved=store.get("p_pos");
+ if(!navigator.geolocation){saved?usePos(saved.lat,saved.lon):$("pnext").textContent="Position non disponible";return}
+ $("pnext").textContent="Recherche de ta position…";
+ navigator.geolocation.getCurrentPosition(p=>{const lat=p.coords.latitude,lon=p.coords.longitude;store.set("p_pos",{lat,lon});usePos(lat,lon)},
+  ()=>{saved?usePos(saved.lat,saved.lon):$("pnext").textContent="Autorise la position pour voir les horaires"},{timeout:10000,maximumAge:3600000});
+}
+function initPrayer(){
+ const m=store.get("p_m");if(m)$("pm").value=m;
+ $("pm").onchange=()=>{store.set("p_m",$("pm").value);const s=store.get("p_pos");s?usePos(s.lat,s.lon):loadPrayer()};
+ loadPrayer();setInterval(renderPrayer,30000);
+}
+setupMS();init();offlineBanner();initPrayer();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
