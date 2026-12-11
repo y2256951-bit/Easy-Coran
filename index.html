@@ -186,8 +186,8 @@ function msState(st){try{if("mediaSession"in navigator)navigator.mediaSession.pl
 function setupMS(){
  if(!("mediaSession"in navigator))return;
  const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
- h("play",()=>{audio.play().catch(()=>{});msState("playing")});
- h("pause",()=>{audio.pause();msState("paused")});
+ h("play",()=>{userPause=false;audio.play().catch(()=>{});msState("playing")});
+ h("pause",()=>{userPause=true;audio.pause();msState("paused")});
  h("stop",()=>{$("stop").click()});
  h("nexttrack",()=>{if(playing&&$("reciter").value!=="hs")playAt(curK+1)});
  h("previoustrack",()=>{if(playing&&$("reciter").value!=="hs")playAt(Math.max(0,curK-1))});
@@ -195,6 +195,9 @@ function setupMS(){
  audio.addEventListener("pause",()=>msState("paused"));
 }
 const resumeMsg=()=>status("Lecture bloquée : touchez ▶ Écouter pour reprendre");
+let userPause=false;const pre=new Audio();pre.preload="auto";
+audio.addEventListener("pause",()=>{if(playing&&!userPause&&!audio.ended)setTimeout(()=>{if(playing&&!userPause&&audio.paused&&!audio.ended)audio.play().catch(()=>{})},300)});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&playing&&!userPause&&audio.paused)audio.play().catch(()=>{})});
 function playAt(k){
  if(!playing){status("");return}
  if(k>=ayat.length){const r=$("rep").value;loops++;
@@ -206,6 +209,7 @@ function playAt(k){
  audio.src=`${AUDIO}${$("reciter").value}/${pad(s)}${pad(i)}.mp3`;
  audio.defaultPlaybackRate=audio.playbackRate=+$("speed").value;
  audio.onended=()=>playAt(k+1);
+ const nj=ayat[k+1];if(nj){pre.src=`${AUDIO}${$("reciter").value}/${pad(s)}${pad(nj)}.mp3`;pre.load()}
  audio.onerror=()=>{status("Audio indisponible");playing=false};
  audio.play().catch(resumeMsg);status(`Verset ${i}`+($("rep").value==="1"?"":` — passage ${loops+1}${$("rep").value==="inf"?"":"/"+$("rep").value}`));
 }
@@ -235,7 +239,7 @@ function playWhole(){
  audio.onended=()=>{const r=$("rep").value;loops++;
   if(playing&&(r==="inf"||loops<+r))playWhole();else{playing=false;status("")}};
  audio.onerror=()=>{status("Audio indisponible");playing=false};
- audio.play();
+ audio.play().catch(resumeMsg);
  status("Sourate entière"+($("rep").value==="1"?"":` — passage ${loops+1}${$("rep").value==="inf"?"":"/"+$("rep").value}`));
 }
 function syncReciter(){
@@ -247,7 +251,7 @@ function syncReciter(){
 $("reciter").onchange=syncReciter;
 $("play").onclick=()=>{
  if(!$("sura").value){status("Choisissez d'abord une sourate pour l'écouter");return}
- stopRec();audio.pause();playing=true;loops=0;render();document.querySelectorAll(".w.h").forEach(e=>e.classList.remove("h"));if($("reciter").value==="hs")playWhole();else playAt(0)};
+ userPause=false;stopRec();audio.pause();playing=true;loops=0;render();document.querySelectorAll(".w.h").forEach(e=>e.classList.remove("h"));if($("reciter").value==="hs")playWhole();else playAt(0)};
 $("stop").onclick=()=>{playing=false;audio.pause();document.querySelectorAll(".v").forEach(e=>e.classList.remove("cur"));status("")};
 
 /* ---------- Récitation ---------- */
