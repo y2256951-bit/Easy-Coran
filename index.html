@@ -342,7 +342,7 @@ function detectSura(R0){
   let sc=0;for(let k=0;k<m;k++)sc+=sim(X[k],v.e[k]);sc/=m;
   if(!best||sc>best.sc){if(best&&best.v.s!==v.s)second=Math.max(second,best.sc);best={v,sc,m}}
   else if(v.s!==best.v.s&&sc>second)second=sc}
- if(best&&best.sc>=.8&&(best.sc-second>=.08||X.length>=6)){let raw=0;for(let k=0;k<off+best.m;k++)raw+=L[k];return{...best,off,raw}}
+ const sn=+$("sens").value;if(best&&best.sc>=.45+.5*sn&&(best.sc-second>=Math.max(.03,sn*.115)||X.length>=6)){let raw=0;for(let k=0;k<off+best.m;k++)raw+=L[k];return{...best,off,raw}}
  return null;
 }
 async function onDetected(d){
