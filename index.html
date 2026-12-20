@@ -41,7 +41,6 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
 .note{font-size:.75rem;color:var(--mut);line-height:1.6;text-align:center;padding:0 8px}
 .chk{display:flex;align-items:center;gap:10px;font-size:.95rem;color:var(--tx);margin:12px 0 0}.chk input{width:20px;height:20px;accent-color:var(--pri)}
 .w.h{color:transparent;background:var(--bd);cursor:pointer}
-.net{background:#fff3cd;color:#7a5b00;border:1px solid #f0d98a;border-radius:14px;padding:10px 12px;font-size:.85rem;text-align:center;margin-bottom:14px;font-weight:600}
 .pray{margin-top:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:10px;text-align:center}
 .prow{display:flex;gap:6px}
 .pc{flex:1;padding:6px 2px;border-radius:12px;font-size:.7rem}
@@ -101,14 +100,7 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
   <div id="st"></div>
 </div>
 
-<div id="net" class="net" style="display:none">📴 Hors ligne : lecture du texte et de la traduction uniquement</div>
 <div class="card"><div id="text"></div></div>
-<div class="card">
-  <div class="sect">📴 Lecture hors ligne</div>
-  <p class="note" style="text-align:left;margin:6px 0 0">Enregistre tout le texte arabe et la traduction sur ton téléphone (environ 4 Mo) pour lire sans Internet. Les sourates déjà ouvertes sont enregistrées automatiquement.</p>
-  <div class="btns"><button id="dl" class="sec">⬇ Tout enregistrer pour lire hors ligne</button></div>
-  <div id="dlst" class="note" style="margin-top:8px"></div>
-</div>
 
 <p class="note">Correction : reconnaissance vocale du navigateur (Chrome, Edge ou Safari, micro requis, internet nécessaire). Un mot en <b style="color:var(--bad)">rouge</b> + bip = mot faux ou oublié : répétez-le pour continuer. Cet outil aide à la mémorisation mais ne remplace pas un enseignant qualifié pour le tajwid.</p>
 
@@ -134,15 +126,7 @@ const store={
  get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 };
-async function getJSON(url,key){
- try{const r=await fetch(url);if(!r.ok)throw 0;const j=await r.json();store.set(key,j);return j}
- catch(e){const c=store.get(key);if(c)return c;throw e}
-}
-function offlineBanner(){
- const el=$("net");if(!el)return;
- el.style.display=navigator.onLine?"none":"block";
-}
-window.addEventListener("online",offlineBanner);window.addEventListener("offline",offlineBanner);
+async function getJSON(url){const r=await fetch(url);if(!r.ok)throw 0;return await r.json()}
 async function init(){
  try{
   const r=await getJSON("https://api.alquran.cloud/v1/surah","c_list");
@@ -388,17 +372,6 @@ $("rec").onclick=async()=>{
  start();
 };
 
-$("dl").onclick=async()=>{
- if(!navigator.onLine){$("dlst").textContent="Il faut une connexion pour enregistrer.";return}
- $("dl").disabled=true;let ok=0;
- for(let n=1;n<=114;n++){
-  $("dlst").textContent=`Enregistrement… ${n}/114`;
-  try{await getJSON(`https://api.alquran.cloud/v1/surah/${n}/quran-simple`,"c_ar_"+n);
-      await getJSON(`https://api.alquran.cloud/v1/surah/${n}/fr.hamidullah`,"c_fr_"+n);ok++}catch(e){}
- }
- $("dl").disabled=false;
- $("dlst").textContent=ok===114?"✅ Tout est enregistré : tu peux lire sans Internet.":`⚠️ ${ok}/114 sourates enregistrées. Réessaie avec une meilleure connexion.`;
-};
 $("speed").onchange=()=>{audio.defaultPlaybackRate=audio.playbackRate=+$("speed").value};
 $("text").onclick=e=>{if(e.target.classList.contains("h"))e.target.classList.remove("h")};
 $("trans").onchange=$("memo").onchange=()=>{stopRec();render()};
@@ -461,8 +434,8 @@ function initPrayer(){
   [["icon",i192],["apple-touch-icon",i192]].forEach(([r,h])=>{const e=document.createElement("link");e.rel=r;e.href=h;document.head.appendChild(e)});
  }catch(e){}
 })();
-setupMS();init();offlineBanner();initPrayer();
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+setupMS();init();initPrayer();
+if("serviceWorker"in navigator)navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister())).catch(()=>{});
 </script>
 </body>
 </html>
