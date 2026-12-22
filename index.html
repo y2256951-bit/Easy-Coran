@@ -99,7 +99,6 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
   </div>
 
   <div class="btns"><button id="rec" class="rec" aria-pressed="false">🎤 Réciter</button></div>
-  <div class="btns"><button id="recreset" class="sec" style="font-size:.85rem">🔄 Réinitialiser la récitation</button></div>
   <div id="st"></div>
 </div>
 
@@ -357,7 +356,6 @@ $("stop").onclick=()=>{playing=false;userPause=false;$("pause").textContent="⏸
 
 /* ---------- Récitation ---------- */
 let pos=0,errAt=-1,lastLen=0,beepedThis=false,allowBism=false,detect=false,detKey="";
-let transcriptSeen=0;
 function stopRec(){recOn=false;if(rec){rec.onend=null;rec.onresult=null;try{rec.stop()}catch(e){}rec=null}$("rec").classList.remove("on");$("rec").setAttribute("aria-pressed","false");$("rec").textContent="🎤 Réciter"}
 const setCls=(i,c)=>{const e=$("w"+i);if(e)e.className=c};
 const okW=i=>{setCls(i,"w ok");beepedThis=false};
@@ -365,22 +363,13 @@ const hit=(a,b)=>sim(a,b)>=+$("sens").value;
 
 function getWords(e){
  const T=[];let final=true;
- for(let i=0;i<e.results.length;i++){
-  T.push(e.results[i][0].transcript.split(/\s+/).filter(Boolean).map(norm));
-  if(!e.results[i].isFinal)final=false;
- }
+ for(let i=0;i<e.results.length;i++){T.push(e.results[i][0].transcript.split(/\s+/).filter(Boolean).map(norm));if(!e.results[i].isFinal)final=false}
  const R=[];
- for(let i=0;i<T.length;i++){
-  const a=T[i],b=T[i+1];
+ for(let i=0;i<T.length;i++){const a=T[i],b=T[i+1];
   if(b&&b.length>=a.length&&a.slice(0,3).every((w,k)=>sim(w,b[k])>=.6))continue;
-  R.push(...a);
- }
- if(R.length<transcriptSeen)transcriptSeen=0;
- const slice=R.slice(transcriptSeen);
- transcriptSeen=R.length;
- return {R:slice,final};
+  R.push(...a)}
+ return{R,final};
 }
-
 function jumpTo(R,from){
  const k=Math.min(4,R.length-from);
  if(k<3)return null;
@@ -488,7 +477,7 @@ $("rec").onclick=async()=>{
  detect=true;$("sura").value="";window.cur=null;
  if(detect){if(!Q)status("Chargement du Coran…");try{await loadQ()}catch(e){status("Impossible de charger le Coran (internet requis)");return}hint()}
  else render();
- pos=0;errAt=-1;lastLen=0;beepedThis=false;detKey="";transcriptSeen=0;
+ pos=0;errAt=-1;lastLen=0;beepedThis=false;detKey="";
  allowBism=!detect&&ayat[0]===1&&+$("sura").value!==1;
  const start=()=>{
   const me=rec=new SR();me.lang="ar-SA";me.continuous=true;me.interimResults=true;lastLen=0;
@@ -504,19 +493,12 @@ $("rec").onclick=async()=>{
    if(final)beepedThis=false;
   };
   me.onerror=e=>{if(e.error!=="no-speech"&&e.error!=="aborted")status("Erreur micro : "+e.error)};
-  me.onend=()=>{if(recOn&&me===rec)setTimeout(()=>{if(recOn){if(pos>0)allowBism=false;transcriptSeen=0;start()}},150)};
+  me.onend=()=>{if(recOn&&me===rec)setTimeout(()=>{if(recOn){if(pos>0)allowBism=false;start()}},150)};
   me.start();
  };
  recOn=true;$("rec").classList.add("on");$("rec").setAttribute("aria-pressed","true");$("rec").textContent="⏹ Arrêter";
  status(detect?"🎤 Commencez à réciter, la sourate sera reconnue…":"🎤 Récitez le passage affiché…");
  start();
-};
-
-$("recreset").onclick=()=>{
- if(recOn){stopRec();}
- pos=0;errAt=-1;lastLen=0;beepedThis=false;transcriptSeen=0;detKey="";
- document.querySelectorAll(".w").forEach(e=>e.classList.remove("ok","bad"));
- status("🔄 Réinitialisé — prêt à réciter");
 };
 
 $("speed").onchange=()=>{audio.defaultPlaybackRate=audio.playbackRate=+$("speed").value};
@@ -621,7 +603,7 @@ function initPrayer(){
 })();
 
 /* ---------- Téléchargement hors ligne ---------- */
-const CACHE_NAME="easy-coran-v5";
+const CACHE_NAME="easy-coran-v4";
 function isWholeSura(s){const l=getList(),k=$("reciter").value;return !!(l[k]&&l[k][s]&&l[k][s].whole)}
 function markWhole(s){const l=getList(),k=$("reciter").value;l[k]=l[k]||{};l[k][s]={whole:true,t:Date.now()};setList(l)}
 function unmarkWhole(s){const l=getList(),k=$("reciter").value;if(l[k]&&l[k][s]){delete l[k][s];setList(l)}}
