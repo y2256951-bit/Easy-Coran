@@ -1,4 +1,4 @@
-const C="easy-coran-v4";
+const C="easy-coran-v5";
 const SHELL=["./","index.html","manifest.webmanifest","icon.svg"];
 
 const CACHEABLE_HOSTS=[
