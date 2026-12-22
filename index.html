@@ -90,7 +90,7 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
     <button id="pause" class="sec">⏸ Pause</button>
     <button id="stop" class="sec">⏹ Stop</button>
   </div>
-  <div class="btns"><button id="rec" class="rec">🎤 Réciter</button></div>
+  <div class="btns"><button id="rec" class="rec" aria-pressed="false">🎤 Réciter</button></div>
   <div id="st"></div>
 </div>
 
@@ -140,10 +140,11 @@ function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)
  o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.25)}catch(e){}}
 
 function hint(){ayat=[];words=[];$("text").innerHTML='<div class="hint">Pour écouter, choisissez une sourate. Pour réciter, appuyez sur « Réciter » et commencez : la sourate sera reconnue automatiquement.</div>'}
-/* ---------- Hors ligne : texte arabe + traduction gardés sur le téléphone ---------- */
+/* ---------- Cache applicatif (localStorage) ---------- */
 const store={
  get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
- set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
+ remove(k){try{localStorage.removeItem(k)}catch(e){}}
 };
 async function getJSON(url){const r=await fetch(url);if(!r.ok)throw 0;return await r.json()}
 async function init(){
@@ -151,7 +152,9 @@ async function init(){
   const r=await getJSON("https://api.alquran.cloud/v1/surah","c_list");
   window.suras=r.data;
   $("sura").innerHTML='<option value="">— Choisir une sourate (écoute) —</option>'+r.data.map(s=>`<option value="${s.number}">${s.number}. ${s.englishName} — ${s.name} (${s.numberOfAyahs})</option>`).join("");
-  hint();
+  const lastSura=store.get("o_last_sura");
+  if(lastSura&&suras[+lastSura-1]){$("sura").value=lastSura;loadSura().catch(()=>{})}
+  else hint();
  }catch(e){$("text").innerHTML='<div class="hint">Erreur de chargement (connexion internet requise).</div>'}
 }
 async function loadSura(startAyah){
@@ -212,12 +215,12 @@ function playAt(k){
  const el=$("v"+i);el.classList.add("cur");el.scrollIntoView({block:"center",behavior:"smooth"});
  audio.src=`${AUDIO}${$("reciter").value}/${pad(s)}${pad(i)}.mp3`;
  audio.defaultPlaybackRate=audio.playbackRate=+$("speed").value;
- audio.onended=()=>playAt(k+1);
+ audio.onended=()=>{pre.src="";playAt(k+1)};
  const nj=ayat[k+1];if(nj){pre.src=`${AUDIO}${$("reciter").value}/${pad(s)}${pad(nj)}.mp3`;pre.load()}
- audio.onerror=()=>{status("Audio indisponible");playing=false};
+ audio.onerror=()=>{pre.src="";status("Audio indisponible");playing=false};
  audio.play().catch(resumeMsg);status(`Verset ${i}`+($("rep").value==="1"?"":` — passage ${loops+1}${$("rep").value==="inf"?"":"/"+$("rep").value}`));
 }
-/* Hassan Saleh : sourate entière uniquement (pas de choix de versets) */
+/* Hassan Saleh : sourate entière uniquement */
 let wholeW=[],wholeTot=1;
 function prepWhole(){
  wholeW=ayat.map(i=>Math.max(1,norm(cur[i-1]).replace(/\s/g,"").length+8));
@@ -260,12 +263,11 @@ $("stop").onclick=()=>{playing=false;userPause=false;$("pause").textContent="⏸
 
 /* ---------- Récitation ---------- */
 let pos=0,errAt=-1,lastLen=0,beepedThis=false,allowBism=false,detect=false,detKey="";
-function stopRec(){recOn=false;if(rec){rec.onend=null;rec.onresult=null;try{rec.stop()}catch(e){}rec=null}$("rec").classList.remove("on");$("rec").textContent="🎤 Réciter"}
+function stopRec(){recOn=false;if(rec){rec.onend=null;rec.onresult=null;try{rec.stop()}catch(e){}rec=null}$("rec").classList.remove("on");$("rec").setAttribute("aria-pressed","false");$("rec").textContent="🎤 Réciter"}
 const setCls=(i,c)=>{const e=$("w"+i);if(e)e.className=c};
 const okW=i=>{setCls(i,"w ok");beepedThis=false};
 const hit=(a,b)=>sim(a,b)>=+$("sens").value;
 
-/* Certains Android renvoient des résultats cumulatifs : on ne garde que la version la plus complète */
 function getWords(e){
  const T=[];let final=true;
  for(let i=0;i<e.results.length;i++){T.push(e.results[i][0].transcript.split(/\s+/).filter(Boolean).map(norm));if(!e.results[i].isFinal)final=false}
@@ -281,7 +283,8 @@ function jumpTo(R,from){
  const X=R.slice(from,from+k);
  if(X.join("").length<8)return null;
  let best=null;
- for(let j=0;j+k<=words.length;j++){
+ const jMin=Math.max(0,pos-40),jMax=Math.min(words.length-k,pos+40);
+ for(let j=jMin;j<=jMax;j++){
   if(sim(X[0],words[j])<.5)continue;
   let sc=0,all=true;
   for(let q=0;q<k;q++){const v=sim(X[q],words[j+q]);if(v<.5){all=false;break}sc+=v}
@@ -301,13 +304,12 @@ function advance(R,final){
  }
  while(lastLen<R.length&&pos<words.length){
   const r=R[lastLen],isLast=lastLen===R.length-1,w=words[pos],w2=words[pos+1];
-  if(hit(r,w)){okW(pos);pos++;errAt=-1;lastLen++;continue}
+  if(hit(r,w)){okW(pos);pos++;errAt=-1;lastLen++;beepedThis=false;continue}
   if(fw[pos]&&sim(r,fw[pos][0])>=.5){const nm=fw[pos],rest=R.length-lastLen;
    if(rest<nm.length&&!final)break;
    if(rest>=nm.length&&nm.every((n,k)=>sim(R[lastLen+k],n)>=.5)){okW(pos);pos++;errAt=-1;lastLen+=nm.length;continue}}
   if(w.length<=2&&w2&&hit(r,w2)){okW(pos);okW(pos+1);pos+=2;errAt=-1;lastLen++;continue}
   if(!isLast&&hit(r+R[lastLen+1],w)){okW(pos);pos++;errAt=-1;lastLen+=2;continue}
-  /* le lecteur a-t-il sauté ailleurs dans la sourate (avant ou après) ? */
   if(R.length-lastLen<3&&!final)break;
   const jmp=jumpTo(R,lastLen);
   if(jmp){if($("emode").value==="go"&&jmp.j>pos&&jmp.j-pos<=2){for(let q=pos;q<jmp.j;q++)setCls(q,"w bad");if(!beepedThis){beepedThis=true;beep()}}
@@ -315,7 +317,6 @@ function advance(R,final){
    for(let q=0;q<jmp.k;q++)okW(jmp.j+q);
    pos=jmp.j+jmp.k;lastLen+=jmp.k;errAt=-1;continue}
   if(isLast&&!final)break;
-  /* erreur : ce mot seul en rouge, un bip, puis on continue d'écouter jusqu'au bon mot */
   if($("emode").value==="go"){setCls(pos,"w bad");if(!beepedThis){beepedThis=true;beep()}pos++;errAt=-1;lastLen++;continue}
   if(errAt!==pos){errAt=pos;setCls(pos,"w bad")}
   if(!beepedThis){beepedThis=true;beep()}
@@ -350,17 +351,27 @@ function detectSura(R0){
   let sc=sim(X[0],v.e[0]);if(sc<.3)continue;for(let k=1;k<m;k++)sc+=sim(X[k],v.e[k]);sc/=m;
   if(!best||sc>best.sc){if(best&&best.v.s!==v.s)second=Math.max(second,best.sc);best={v,sc,m}}
   else if(v.s!==best.v.s&&sc>second)second=sc}
- const sn=+$("sens").value;if(best&&best.sc>=.45+.5*sn&&(best.sc-second>=Math.max(.03,sn*.115)||X.length>=6)){let raw=0;for(let k=0;k<off+best.m;k++)raw+=L[k];return{...best,off,raw}}
+ const sn=+$("sens").value;
+ const minSc=.5+.5*sn, minGap=Math.max(.05,sn*.15);
+ if(best&&best.sc>=minSc&&(best.sc-second>=minGap||X.length>=6)){
+  let raw=0;for(let k=0;k<off+best.m;k++)raw+=L[k];
+  return{...best,off,raw};
+ }
  return null;
 }
 async function onDetected(d){
  busy=true;detect=false;
- const startA=(d.v.s===1&&d.off===4&&d.v.a===2)?1:d.v.a;
+ let startA=1;
+ if(d.v.s===1){
+  startA = (d.off===4) ? 1 : (d.v.a>=2?d.v.a:2);
+ } else {
+  startA=d.v.a;
+ }
  $("sura").value=d.v.s;
  try{await loadSura(1)}catch(e){status("Erreur de chargement");busy=false;return}
- let before=0;for(let i=1;i<d.v.a;i++)before+=cur[i-1].split(" ").filter(Boolean).length;
+ let before=0;for(let i=1;i<startA;i++)before+=cur[i-1].split(" ").filter(Boolean).length;
  pos=before+d.m;lastLen=d.raw;errAt=-1;allowBism=false;
- for(let i=(d.v.s===1&&d.off===4&&d.v.a===2)?0:before;i<pos;i++)okW(i);
+ for(let i=before;i<pos;i++)okW(i);
  status(`✅ Sourate reconnue : ${suras[d.v.s-1].englishName} — continuez`);
  busy=false;
 }
@@ -384,20 +395,21 @@ $("rec").onclick=async()=>{
    advance(R,final);
    const el=$("w"+Math.min(pos,words.length-1));if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
    if(pos>=words.length){stopRec();status("✅ Passage terminé");return}
-   status(errAt>=0?"❌ Répétez le mot en rouge pour continuer":"🎤 Récitez…");
+   const pct=Math.min(100,Math.round(pos/words.length*100));
+   status(errAt>=0?"❌ Répétez le mot en rouge pour continuer":`🎤 Récitez… ${pct}% (${pos}/${words.length})`);
    if(final)beepedThis=false;
   };
   me.onerror=e=>{if(e.error!=="no-speech"&&e.error!=="aborted")status("Erreur micro : "+e.error)};
   me.onend=()=>{if(recOn&&me===rec)setTimeout(()=>{if(recOn){if(pos>0)allowBism=false;start()}},150)};
   me.start();
  };
- recOn=true;$("rec").classList.add("on");$("rec").textContent="⏹ Arrêter";
+ recOn=true;$("rec").classList.add("on");$("rec").setAttribute("aria-pressed","true");$("rec").textContent="⏹ Arrêter";
  status(detect?"🎤 Commencez à réciter, la sourate sera reconnue…":"🎤 Récitez le passage affiché…");
  start();
 };
 
 $("speed").onchange=()=>{audio.defaultPlaybackRate=audio.playbackRate=+$("speed").value};
-/* ---------- Pause / reprise, écoute d'un mot, page d'options ---------- */
+/* ---------- Pause / reprise, écoute d'un mot, options ---------- */
 const wa=new Audio();
 function sayWord(el){
  const s=+$("sura").value,v=+el.dataset.v,k=+el.dataset.k;
@@ -406,7 +418,7 @@ function sayWord(el){
  wa.onerror=fallback;
  wa.src=`https://audio.qurancdn.com/wbw/${pad(s)}_${pad(v)}_${pad(k)}.mp3`;
  wa.playbackRate=+$("speed").value;
- wa.play().catch(fallback);
+ wa.play().then(()=>{if(!recOn)status("🔊 Mot isolé (voix wbw)")}).catch(fallback);
 }
 $("text").onclick=e=>{const el=e.target.closest(".w");if(!el)return;el.classList.remove("h");
  if(recOn)return;if(playing&&!audio.paused)return;sayWord(el)};
@@ -424,7 +436,7 @@ function initOptions(){
  ["trans","memo"].forEach(id=>{const v=store.get("o_"+id);if(v!==null&&v!==undefined)$(id).checked=!!v;$(id).addEventListener("change",()=>store.set("o_"+id,$(id).checked))});
 }
 $("trans").onchange=$("memo").onchange=()=>{stopRec();render()};
-$("sura").onchange=()=>{stopRec();loadSura()};
+$("sura").onchange=()=>{stopRec();store.set("o_last_sura",$("sura").value);loadSura()};
 $("from").onchange=$("to").onchange=()=>{stopRec();render()};
 /* ---------- Heures de prière ---------- */
 const PR=[["Fajr","الفجر","Fajr"],["Dhuhr","الظهر","Dhuhr"],["Asr","العصر","Asr"],["Maghrib","المغرب","Maghrib"],["Isha","العشاء","Isha"]];
@@ -437,6 +449,21 @@ async function fetchTimes(lat,lon,d,m){
   const j=await r.json(),t=j.data.timings,o={tz:j.data.meta.timezone};
   PR.forEach(p=>o[p[0]]=t[p[0]].split(" ")[0]);store.set(key,o);return o}
  catch(e){const c=store.get(key);if(c)return c;throw e}
+}
+function cleanupPrayerCache(){
+ try{
+  const today=new Date();const del=[];
+  for(let i=0;i<localStorage.length;i++){
+   const k=localStorage.key(i);
+   if(k&&k.startsWith("p_")){
+    const m=k.match(/^p_(\d{2})-(\d{2})-(\d{4})_/);
+    if(m){const d=new Date(+m[3],+m[2]-1,+m[1]);
+     if((today-d)/864e5>7)del.push(k);
+    }
+   }
+  }
+  del.forEach(k=>localStorage.removeItem(k));
+ }catch(e){}
 }
 function renderPrayer(){
  if(!ptimes)return;
@@ -463,9 +490,10 @@ function loadPrayer(){
 function initPrayer(){
  const m=store.get("p_m");if(m)$("pm").value=m;
  $("pm").onchange=()=>{store.set("p_m",$("pm").value);const s=store.get("p_pos");s?usePos(s.lat,s.lon):loadPrayer()};
+ cleanupPrayerCache();
  loadPrayer();setInterval(renderPrayer,30000);
 }
-/* ---------- Icône PNG + manifeste générés (installation propre) ---------- */
+/* ---------- Icône PNG + manifeste générés ---------- */
 (function(){
  const star=(x,cx,cy,r)=>{x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.4:r;x.lineTo(cx+q*Math.cos(a),cy+q*Math.sin(a))}x.closePath();x.fill()};
  const draw=S=>{const c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d");
@@ -485,7 +513,10 @@ function initPrayer(){
 })();
 showPage();initOptions();setupMS();init();initPrayer();
 setTimeout(()=>loadQ(true).catch(()=>{}),1500);
-if("serviceWorker"in navigator)navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister())).catch(()=>{});
+/* Service worker ACTIVÉ pour le mode hors ligne */
+if("serviceWorker"in navigator){
+ navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
 </script>
 </body>
 </html>
