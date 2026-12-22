@@ -90,6 +90,15 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
     <button id="pause" class="sec">⏸ Pause</button>
     <button id="stop" class="sec">⏹ Stop</button>
   </div>
+  <div class="btns">
+    <button id="dl" class="sec" style="border-color:var(--gold);color:var(--gold)">⬇️ Télécharger hors ligne</button>
+  </div>
+  <div id="dlbar" style="display:none;margin-top:10px">
+    <div style="background:var(--bd);border-radius:8px;height:8px;overflow:hidden">
+      <div id="dlprog" style="background:var(--pri);height:100%;width:0%;transition:width .2s"></div>
+    </div>
+    <div id="dltxt" style="font-size:.8rem;color:var(--mut);text-align:center;margin-top:6px"></div>
+  </div>
 
   <div class="sect" style="margin-top:16px">🎤 Réglage de la récitation</div>
   <div class="row">
@@ -225,12 +234,17 @@ const store={
  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
  remove(k){try{localStorage.removeItem(k)}catch(e){}}
 };
+const getList=()=>{try{return JSON.parse(localStorage.getItem("dl_list"))||{}}catch(e){return {}}};
+const setList=l=>{try{localStorage.setItem("dl_list",JSON.stringify(l))}catch(e){}};
+
 async function getJSON(url){const r=await fetch(url);if(!r.ok)throw 0;return await r.json()}
 async function init(){
  try{
   const r=await getJSON("https://api.alquran.cloud/v1/surah","c_list");
   window.suras=r.data;
-  $("sura").innerHTML='<option value="">— Choisir une sourate (écoute) —</option>'+r.data.map(s=>`<option value="${s.number}">${s.number}. ${s.englishName} — ${s.name} (${s.numberOfAyahs})</option>`).join("");
+  const dl=getList(),rec=$("reciter").value;
+  const isDl=n=>dl[rec]&&dl[rec][n]&&dl[rec][n].whole;
+  $("sura").innerHTML='<option value="">— Choisir une sourate (écoute) —</option>'+r.data.map(s=>`<option value="${s.number}">${isDl(s.number)?"✅ ":""}${s.number}. ${s.englishName} — ${s.name} (${s.numberOfAyahs})</option>`).join("");
   const lastSura=store.get("o_last_sura");
   if(lastSura&&suras[+lastSura-1]){$("sura").value=lastSura;loadSura().catch(()=>{})}
   else hint();
@@ -247,6 +261,7 @@ async function loadSura(startAyah){
  window.cur=r.data.ayahs.map((a,i)=>i==0&&n!=1?stripBism(a.text):a.text);
  try{const t=await pT;window.tr=t?t.data.ayahs.map(a=>a.text):[]}catch(e){window.tr=[]}
  render();
+ updateDlButton();
 }
 function range(){const s=+$("sura").value,max=suras[s-1].numberOfAyahs;
  const a=Math.max(1,Math.min(+$("from").value||1,max)),b=Math.max(a,Math.min(+$("to").value||a,max));return[s,a,b]}
@@ -333,6 +348,7 @@ function syncReciter(){
  $("from").disabled=$("to").disabled=hs;
  if(hs&&$("sura").value){$("from").value=1;$("to").value=suras[+$("sura").value-1].numberOfAyahs;render()}
  status(hs?"Ce récitant lit la sourate entière (pas de choix de versets).":"");
+ updateDlButton();
 }
 $("reciter").onchange=syncReciter;
 $("play").onclick=()=>{
@@ -512,7 +528,7 @@ function initOptions(){
  ["trans","memo"].forEach(id=>{const v=store.get("o_"+id);if(v!==null&&v!==undefined)$(id).checked=!!v;$(id).addEventListener("change",()=>store.set("o_"+id,$(id).checked))});
 }
 $("trans").onchange=$("memo").onchange=()=>{stopRec();render()};
-$("sura").onchange=()=>{stopRec();store.set("o_last_sura",$("sura").value);loadSura()};
+$("sura").onchange=()=>{stopRec();store.set("o_last_sura",$("sura").value);loadSura();updateDlButton()};
 $("from").onchange=$("to").onchange=()=>{stopRec();render()};
 /* ---------- Heures de prière ---------- */
 const PR=[["Fajr","الفجر","Fajr"],["Dhuhr","الظهر","Dhuhr"],["Asr","العصر","Asr"],["Maghrib","المغرب","Maghrib"],["Isha","العشاء","Isha"]];
@@ -587,8 +603,87 @@ function initPrayer(){
   [["icon",i192],["apple-touch-icon",i192]].forEach(([r,h])=>{const e=document.createElement("link");e.rel=r;e.href=h;document.head.appendChild(e)});
  }catch(e){}
 })();
+
+/* ---------- Téléchargement hors ligne ---------- */
+const CACHE_NAME="easy-coran-v4";
+function isWholeSura(s){const l=getList(),k=$("reciter").value;return !!(l[k]&&l[k][s]&&l[k][s].whole)}
+function markWhole(s){const l=getList(),k=$("reciter").value;l[k]=l[k]||{};l[k][s]={whole:true,t:Date.now()};setList(l)}
+function unmarkWhole(s){const l=getList(),k=$("reciter").value;if(l[k]&&l[k][s]){delete l[k][s];setList(l)}}
+function updateDlButton(){
+ const b=$("dl"),s=+$("sura").value;
+ if(!b)return;
+ if(!s){b.textContent="⬇️ Télécharger hors ligne";b.style.borderColor="var(--gold)";b.style.color="var(--gold)";return}
+ if($("reciter").value==="hs"){
+  b.textContent="ℹ️ Hassan Saleh : lecture en ligne uniquement";
+  b.style.borderColor="var(--bd)";b.style.color="var(--mut)";
+  return;
+ }
+ if(isWholeSura(s)){
+  b.textContent="✅ Sourate téléchargée (toucher pour supprimer)";
+  b.style.borderColor="var(--ok)";b.style.color="var(--ok)";
+ }else{
+  b.textContent="⬇️ Télécharger la sourate pour hors ligne";
+  b.style.borderColor="var(--gold)";b.style.color="var(--gold)";
+ }
+}
+async function downloadRange(s,a1,a2){
+ const rec=$("reciter").value;
+ const bar=$("dlbar"),prog=$("dlprog"),txt=$("dltxt");
+ bar.style.display="block";
+ const total=a2-a1+1;let done=0,ok=0,fail=0;
+ let cache;
+ try{cache=await caches.open(CACHE_NAME)}catch(e){txt.textContent="❌ Cache indisponible";return}
+ txt.textContent=`Téléchargement 0/${total}…`;
+ for(let a=a1;a<=a2;a++){
+  const url=`https://everyayah.com/data/${rec}/${pad(s)}${pad(a)}.mp3`;
+  try{
+   const has=await cache.match(url);
+   if(!has){const r=await fetch(url);if(r.ok){await cache.put(url,r.clone());ok++}else{fail++}}
+   else{ok++}
+  }catch(e){fail++}
+  done++;
+  prog.style.width=Math.round(done/total*100)+"%";
+  txt.textContent=`Téléchargement ${done}/${total} (${ok} en cache${fail?`, ${fail} échecs`:""})`;
+  if(done%5===0)await new Promise(r=>setTimeout(r,30));
+ }
+ if(fail===0){markWhole(s);txt.textContent=`✅ ${total} versets téléchargés`}
+ else{txt.textContent=`⚠️ ${ok}/${total} réussis (${fail} échecs — vérifiez la connexion)`}
+ // Refresh liste des sourates (indicateur ✅)
+ const v=$("sura").value;
+ const opt=$("sura").querySelector(`option[value="${s}"]`);
+ if(opt&&fail===0&&!opt.textContent.startsWith("✅"))opt.textContent="✅ "+opt.textContent;
+ setTimeout(()=>{bar.style.display="none";prog.style.width="0%"},3000);
+ updateDlButton();
+}
+$("dl").onclick=async()=>{
+ const v=$("sura").value;
+ if(!v){status("Choisissez une sourate d'abord");return}
+ const s=+v;
+ if($("reciter").value==="hs"){status("Hassan Saleh : lecture en ligne uniquement");return}
+ if(isWholeSura(s)){
+  if(!confirm(`Supprimer le téléchargement de la sourate ${s} ?`))return;
+  try{
+   const cache=await caches.open(CACHE_NAME);
+   const N=suras[s-1].numberOfAyahs,rec=$("reciter").value;
+   for(let a=1;a<=N;a++){
+    await cache.delete(`https://everyayah.com/data/${rec}/${pad(s)}${pad(a)}.mp3`);
+   }
+   unmarkWhole(s);
+   const opt=$("sura").querySelector(`option[value="${s}"]`);
+   if(opt&&opt.textContent.startsWith("✅ "))opt.textContent=opt.textContent.slice(2);
+   status("🗑️ Téléchargement supprimé");
+  }catch(e){status("Erreur suppression")}
+  updateDlButton();
+  return;
+ }
+ const[_,a1,a2]=range();
+ if(!confirm(`Télécharger ${a2-a1+1} verset(s) de la sourate ${s} pour l'écoute hors ligne ?\n\nCela peut prendre quelques minutes.`))return;
+ await downloadRange(s,a1,a2);
+};
+
 initOptions();setupMS();init();initPrayer();
 setTimeout(()=>loadQ(true).catch(()=>{}),1500);
+setTimeout(updateDlButton,800);
 /* ---------- Service worker (robuste) ---------- */
 if("serviceWorker"in navigator){
  navigator.serviceWorker.register("sw.js",{scope:"./"}).then(reg=>{
