@@ -50,7 +50,7 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
 .pc.nx{background:rgba(246,227,168,.22);outline:1px solid #f6e3a8}
 .pinfo{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;margin-top:8px}
 .pray select{margin-top:8px;padding:6px 8px;font-size:.75rem;background:rgba(255,255,255,.92);color:#1b2a23;border:0}
-.hero .gear{position:absolute;top:12px;right:14px;flex:none;width:44px;height:44px;padding:0;border-radius:50%;background:rgba(255,255,255,.18);box-shadow:none;font-size:1.2rem}
+.hero .gear{position:absolute;top:12px;right:14px;flex:none;width:44px;height:44px;padding:0;border-radius:50%;background:rgba(255,255,255,.18);box-shadow:none;font-size:1.2rem;z-index:2}
 #pause,#stop{padding:14px 8px}
 .tr{direction:ltr;text-align:left;font-family:system-ui,sans-serif;font-size:.95rem;line-height:1.6;color:var(--mut);margin:0 0 16px;padding:0 4px}
 </style>
@@ -140,6 +140,7 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
 
 <script>
 const $=id=>document.getElementById(id);
+
 /* Gestionnaire d'erreurs visible dans la barre de statut */
 window.addEventListener("error",e=>{
   const st=document.getElementById("st");
@@ -149,6 +150,59 @@ window.addEventListener("error",e=>{
 window.addEventListener("unhandledrejection",e=>{
   console.error("Promise rejection:",e.reason);
 });
+
+/* ============================================================
+   CORRECTIF DÉFENSIF : Bouton ⚙️ et page Options
+   Indépendant du reste du script. S'attache dès que possible.
+   ============================================================ */
+(function(){
+  function showPage(){
+    const o=location.hash==="#options"||window.__optOpen===true;
+    const m=document.getElementById("mainpage");
+    const p=document.getElementById("optpage");
+    if(m)m.style.display=o?"none":"block";
+    if(p)p.style.display=o?"block":"none";
+    window.scrollTo(0,0);
+  }
+  window.showPage=showPage;
+  window.addEventListener("hashchange",showPage);
+
+  function attachGear(){
+    const g=document.getElementById("gear");
+    if(!g)return false;
+    if(g.__attached)return true;
+    g.__attached=true;
+    g.onclick=function(e){
+      e.preventDefault();e.stopPropagation();
+      window.__optOpen=true;
+      try{location.hash="options"}catch(_){}
+      showPage();
+    };
+    console.log("gear attached");
+    return true;
+  }
+
+  function attachBack(){
+    const b=document.getElementById("back");
+    if(!b)return false;
+    if(b.__attached)return true;
+    b.__attached=true;
+    b.onclick=function(e){
+      e.preventDefault();e.stopPropagation();
+      window.__optOpen=false;
+      try{history.replaceState(null,"",location.pathname+location.search)}catch(_){}
+      showPage();
+    };
+    return true;
+  }
+
+  if(!attachGear())document.addEventListener("DOMContentLoaded",attachGear);
+  if(!attachBack())document.addEventListener("DOMContentLoaded",attachBack);
+  setTimeout(attachGear,300);
+  setTimeout(attachBack,300);
+  setTimeout(attachGear,1000);
+  setTimeout(attachBack,1000);
+})();
 
 const AUDIO="https://everyayah.com/data/",BISM="بسم الله الرحمن الرحيم";
 const FAW={"الم":["الف","لام","ميم"],"المص":["الف","لام","ميم","صاد"],"الر":["الف","لام","را"],"المر":["الف","لام","ميم","را"],"كهيعص":["كاف","ها","يا","عين","صاد"],"طه":["طا","ها"],"طسم":["طا","سين","ميم"],"طس":["طا","سين"],"يس":["يا","سين"],"ص":["صاد"],"حم":["حا","ميم"],"عسق":["عين","سين","قاف"],"ق":["قاف"],"ن":["نون"]};
@@ -434,7 +488,7 @@ $("rec").onclick=async()=>{
 };
 
 $("speed").onchange=()=>{audio.defaultPlaybackRate=audio.playbackRate=+$("speed").value};
-/* ---------- Pause / reprise, écoute d'un mot, options ---------- */
+/* ---------- Pause / reprise, écoute d'un mot ---------- */
 const wa=new Audio();
 function sayWord(el){
  const s=+$("sura").value,v=+el.dataset.v,k=+el.dataset.k;
@@ -451,26 +505,6 @@ $("pause").onclick=()=>{
  if(!playing)return;
  if(audio.paused){userPause=false;audio.play().catch(resumeMsg);$("pause").textContent="⏸ Pause"}
  else{userPause=true;audio.pause();$("pause").textContent="▶ Reprendre"}
-};
-/* ---------- Page Options (ouverture fiable) ---------- */
-function showPage(){
- const o=location.hash==="#options"||window.__optOpen===true;
- $("mainpage").style.display=o?"none":"block";
- $("optpage").style.display=o?"block":"none";
- window.scrollTo(0,0);
-}
-window.addEventListener("hashchange",showPage);
-$("gear").onclick=e=>{
- e.preventDefault();e.stopPropagation();
- window.__optOpen=true;
- try{location.hash="options"}catch(_){}
- showPage();
-};
-$("back").onclick=e=>{
- e.preventDefault();e.stopPropagation();
- window.__optOpen=false;
- try{history.replaceState(null,"",location.pathname+location.search)}catch(_){}
- showPage();
 };
 function initOptions(){
  ["rep","speed"].forEach(id=>{const v=store.get("o_"+id);if(v!==null&&v!==undefined)$(id).value=v;$(id).addEventListener("change",()=>store.set("o_"+id,$(id).value))});
@@ -553,7 +587,7 @@ function initPrayer(){
   [["icon",i192],["apple-touch-icon",i192]].forEach(([r,h])=>{const e=document.createElement("link");e.rel=r;e.href=h;document.head.appendChild(e)});
  }catch(e){}
 })();
-showPage();initOptions();setupMS();init();initPrayer();
+initOptions();setupMS();init();initPrayer();
 setTimeout(()=>loadQ(true).catch(()=>{}),1500);
 /* ---------- Service worker (robuste) ---------- */
 if("serviceWorker"in navigator){
