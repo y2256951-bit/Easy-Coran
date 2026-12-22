@@ -90,6 +90,26 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
     <button id="pause" class="sec">⏸ Pause</button>
     <button id="stop" class="sec">⏹ Stop</button>
   </div>
+
+  <div class="sect" style="margin-top:16px">🎤 Réglage de la récitation</div>
+  <div class="row">
+    <div>
+      <label>Sensibilité de la correction</label>
+      <select id="sens">
+        <option value="0.35">Très souple</option>
+        <option value="0.45" selected>Souple</option>
+        <option value="0.55">Normal</option>
+        <option value="0.7">Strict</option>
+      </select>
+    </div>
+    <div>
+      <label>Quand je me trompe</label>
+      <select id="emode">
+        <option value="wait">Attendre le bon mot</option>
+        <option value="go">Continuer</option>
+      </select>
+    </div>
+  </div>
   <div class="btns"><button id="rec" class="rec" aria-pressed="false">🎤 Réciter</button></div>
   <div id="st"></div>
 </div>
@@ -111,11 +131,6 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
   <div class="sect">📖 Affichage</div>
   <label class="chk"><input type="checkbox" id="trans" checked> Afficher la traduction française</label>
   <label class="chk"><input type="checkbox" id="memo"> Mode mémorisation (mots cachés, à réciter)</label>
-  <div class="sect">🎤 Récitation</div>
-  <label>Sensibilité de la correction</label>
-  <select id="sens"><option value="0.35">Très souple</option><option value="0.45" selected>Souple</option><option value="0.55">Normal</option><option value="0.7">Strict</option></select>
-  <label>Quand je me trompe</label>
-  <select id="emode"><option value="wait">Signaler l'erreur (rouge + bip) et attendre le bon mot</option><option value="go">Signaler l'erreur (rouge + bip) et continuer la récitation</option></select>
   <div class="sect">🕌 Horaires de prière</div>
   <label>Méthode de calcul</label>
   <select id="pm"><option value="3">Ligue islamique mondiale</option><option value="19">Algérie</option><option value="12">UOIF (France)</option><option value="4">Umm al-Qura</option><option value="5">Égypte</option><option value="2">ISNA</option></select>
@@ -125,6 +140,16 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
 
 <script>
 const $=id=>document.getElementById(id);
+/* Gestionnaire d'erreurs visible dans la barre de statut */
+window.addEventListener("error",e=>{
+  const st=document.getElementById("st");
+  if(st)st.textContent="⚠️ Erreur JS : "+(e.message||"inconnue");
+  console.error("JS error:",e.error||e.message);
+});
+window.addEventListener("unhandledrejection",e=>{
+  console.error("Promise rejection:",e.reason);
+});
+
 const AUDIO="https://everyayah.com/data/",BISM="بسم الله الرحمن الرحيم";
 const FAW={"الم":["الف","لام","ميم"],"المص":["الف","لام","ميم","صاد"],"الر":["الف","لام","را"],"المر":["الف","لام","ميم","را"],"كهيعص":["كاف","ها","يا","عين","صاد"],"طه":["طا","ها"],"طسم":["طا","سين","ميم"],"طس":["طا","سين"],"يس":["يا","سين"],"ص":["صاد"],"حم":["حا","ميم"],"عسق":["عين","سين","قاف"],"ق":["قاف"],"ن":["نون"]};
 const FK=Object.keys(FAW).sort((a,b)=>FAW[b].length-FAW[a].length);
@@ -427,12 +452,29 @@ $("pause").onclick=()=>{
  if(audio.paused){userPause=false;audio.play().catch(resumeMsg);$("pause").textContent="⏸ Pause"}
  else{userPause=true;audio.pause();$("pause").textContent="▶ Reprendre"}
 };
-function showPage(){const o=location.hash==="#options";$("mainpage").style.display=o?"none":"block";$("optpage").style.display=o?"block":"none";window.scrollTo(0,0)}
+/* ---------- Page Options (ouverture fiable) ---------- */
+function showPage(){
+ const o=location.hash==="#options"||window.__optOpen===true;
+ $("mainpage").style.display=o?"none":"block";
+ $("optpage").style.display=o?"block":"none";
+ window.scrollTo(0,0);
+}
 window.addEventListener("hashchange",showPage);
-$("gear").onclick=()=>{location.hash="options"};
-$("back").onclick=()=>{history.replaceState(null,"",location.pathname+location.search);showPage()};
+$("gear").onclick=e=>{
+ e.preventDefault();e.stopPropagation();
+ window.__optOpen=true;
+ try{location.hash="options"}catch(_){}
+ showPage();
+};
+$("back").onclick=e=>{
+ e.preventDefault();e.stopPropagation();
+ window.__optOpen=false;
+ try{history.replaceState(null,"",location.pathname+location.search)}catch(_){}
+ showPage();
+};
 function initOptions(){
- ["rep","speed","sens","emode"].forEach(id=>{const v=store.get("o_"+id);if(v!==null&&v!==undefined)$(id).value=v;$(id).addEventListener("change",()=>store.set("o_"+id,$(id).value))});
+ ["rep","speed"].forEach(id=>{const v=store.get("o_"+id);if(v!==null&&v!==undefined)$(id).value=v;$(id).addEventListener("change",()=>store.set("o_"+id,$(id).value))});
+ ["sens","emode"].forEach(id=>{const v=store.get("o_"+id);if(v!==null&&v!==undefined)$(id).value=v;$(id).addEventListener("change",()=>store.set("o_"+id,$(id).value))});
  ["trans","memo"].forEach(id=>{const v=store.get("o_"+id);if(v!==null&&v!==undefined)$(id).checked=!!v;$(id).addEventListener("change",()=>store.set("o_"+id,$(id).checked))});
 }
 $("trans").onchange=$("memo").onchange=()=>{stopRec();render()};
@@ -513,9 +555,21 @@ function initPrayer(){
 })();
 showPage();initOptions();setupMS();init();initPrayer();
 setTimeout(()=>loadQ(true).catch(()=>{}),1500);
-/* Service worker ACTIVÉ pour le mode hors ligne */
+/* ---------- Service worker (robuste) ---------- */
 if("serviceWorker"in navigator){
- navigator.serviceWorker.register("sw.js").catch(()=>{});
+ navigator.serviceWorker.register("sw.js",{scope:"./"}).then(reg=>{
+  console.log("SW enregistré, scope:",reg.scope);
+  reg.addEventListener("updatefound",()=>{
+   const nw=reg.installing;
+   if(!nw)return;
+   nw.addEventListener("statechange",()=>{
+    if(nw.state==="activated"&&navigator.serviceWorker.controller){
+     console.log("Nouveau SW activé — rechargement recommandé");
+    }
+   });
+  });
+ }).catch(err=>console.warn("SW échec:",err));
+ navigator.serviceWorker.addEventListener("message",e=>console.log("Message SW:",e.data));
 }
 </script>
 </body>
