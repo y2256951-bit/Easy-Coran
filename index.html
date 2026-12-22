@@ -53,6 +53,10 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
 .hero .gear{position:absolute;top:12px;right:14px;flex:none;width:44px;height:44px;padding:0;border-radius:50%;background:rgba(255,255,255,.18);box-shadow:none;font-size:1.2rem;z-index:2}
 #pause,#stop{padding:14px 8px}
 .tr{direction:ltr;text-align:left;font-family:system-ui,sans-serif;font-size:.95rem;line-height:1.6;color:var(--mut);margin:0 0 16px;padding:0 4px}
+/* Barre de contrôle figée en haut du texte */
+#stickybar{position:sticky;top:0;z-index:50;background:var(--card);padding:10px 0 8px;margin:0 -16px 8px;padding-left:16px;padding-right:16px;border-bottom:1px solid var(--bd);box-shadow:0 4px 12px rgba(14,60,42,.06)}
+#stickybar .btns{margin-top:0}
+#stickybar #pause,#stickybar #stop{padding:14px 8px}
 </style>
 </head>
 <body>
@@ -86,12 +90,7 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
     <option value="hs">Hassan Saleh (sourate entière)</option>
   </select>
   <div class="btns">
-    <button id="play">▶ Écouter</button>
-    <button id="pause" class="sec">⏸ Pause</button>
-    <button id="stop" class="sec">⏹ Stop</button>
-  </div>
-  <div class="btns">
-    <button id="dl" class="sec" style="border-color:var(--gold);color:var(--gold)">⬇️ Télécharger hors ligne</button>
+    <button id="dl" class="sec" style="border-color:var(--gold);color:var(--gold);margin-top:14px">⬇️ Télécharger hors ligne</button>
   </div>
   <div id="dlbar" style="display:none;margin-top:10px">
     <div style="background:var(--bd);border-radius:8px;height:8px;overflow:hidden">
@@ -100,30 +99,20 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
     <div id="dltxt" style="font-size:.8rem;color:var(--mut);text-align:center;margin-top:6px"></div>
   </div>
 
-  <div class="sect" style="margin-top:16px">🎤 Réglage de la récitation</div>
-  <div class="row">
-    <div>
-      <label>Sensibilité de la correction</label>
-      <select id="sens">
-        <option value="0.35">Très souple</option>
-        <option value="0.45" selected>Souple</option>
-        <option value="0.55">Normal</option>
-        <option value="0.7">Strict</option>
-      </select>
-    </div>
-    <div>
-      <label>Quand je me trompe</label>
-      <select id="emode">
-        <option value="wait">Attendre le bon mot</option>
-        <option value="go">Continuer</option>
-      </select>
-    </div>
-  </div>
   <div class="btns"><button id="rec" class="rec" aria-pressed="false">🎤 Réciter</button></div>
   <div id="st"></div>
 </div>
 
-<div class="card"><div id="text"></div></div>
+<div class="card">
+  <div id="stickybar">
+    <div class="btns">
+      <button id="play">▶ Écouter</button>
+      <button id="pause" class="sec">⏸ Pause</button>
+      <button id="stop" class="sec">⏹ Stop</button>
+    </div>
+  </div>
+  <div id="text"></div>
+</div>
 
 <p class="note">Correction : reconnaissance vocale du navigateur (Chrome, Edge ou Safari, micro requis, internet nécessaire). Un mot en <b style="color:var(--bad)">rouge</b> + bip = mot faux ou oublié : répétez-le pour continuer. Cet outil aide à la mémorisation mais ne remplace pas un enseignant qualifié pour le tajwid.</p>
 
@@ -137,6 +126,21 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
   <select id="rep"><option value="1">1 fois</option><option value="3">3 fois</option><option value="5">5 fois</option><option value="10">10 fois</option><option value="inf">En boucle ∞</option></select>
   <label>Vitesse de lecture</label>
   <select id="speed"><option value="1">1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select>
+
+  <div class="sect">🎤 Réglage de la récitation</div>
+  <label>Sensibilité de la correction</label>
+  <select id="sens">
+    <option value="0.35">Très souple</option>
+    <option value="0.45" selected>Souple</option>
+    <option value="0.55">Normal</option>
+    <option value="0.7">Strict</option>
+  </select>
+  <label>Quand je me trompe</label>
+  <select id="emode">
+    <option value="wait">Signaler l'erreur et attendre le bon mot</option>
+    <option value="go">Signaler l'erreur et continuer</option>
+  </select>
+
   <div class="sect">📖 Affichage</div>
   <label class="chk"><input type="checkbox" id="trans" checked> Afficher la traduction française</label>
   <label class="chk"><input type="checkbox" id="memo"> Mode mémorisation (mots cachés, à réciter)</label>
@@ -162,7 +166,6 @@ window.addEventListener("unhandledrejection",e=>{
 
 /* ============================================================
    CORRECTIF DÉFENSIF : Bouton ⚙️ et page Options
-   Indépendant du reste du script. S'attache dès que possible.
    ============================================================ */
 (function(){
   function showPage(){
@@ -648,8 +651,6 @@ async function downloadRange(s,a1,a2){
  }
  if(fail===0){markWhole(s);txt.textContent=`✅ ${total} versets téléchargés`}
  else{txt.textContent=`⚠️ ${ok}/${total} réussis (${fail} échecs — vérifiez la connexion)`}
- // Refresh liste des sourates (indicateur ✅)
- const v=$("sura").value;
  const opt=$("sura").querySelector(`option[value="${s}"]`);
  if(opt&&fail===0&&!opt.textContent.startsWith("✅"))opt.textContent="✅ "+opt.textContent;
  setTimeout(()=>{bar.style.display="none";prog.style.width="0%"},3000);
