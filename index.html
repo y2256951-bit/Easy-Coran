@@ -56,25 +56,6 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
 #stickybar{position:sticky;top:0;z-index:50;background:var(--card);padding:10px 0 8px;margin:0 -16px 8px;padding-left:16px;padding-right:16px;border-bottom:1px solid var(--bd);box-shadow:0 4px 12px rgba(14,60,42,.06)}
 #stickybar .btns{margin-top:0}
 #stickybar #pause,#stickybar #stop{padding:14px 8px}
-
-/* ===== TAJWID COLORÉ ===== */
-@font-face{font-family:'KFGQPC';src:local('KFGQPC Uthmanic Script HAFS'),url('https://cdn.jsdelivr.net/gh/quran/quran.com-images/fonts/UthmanicHafs1Ver18.woff2') format('woff2');font-display:swap}
-.mushaf{font-family:'KFGQPC','Amiri','Scheherazade New',serif!important;font-size:2.25rem!important;line-height:2.9!important}
-tajweed{font-weight:normal}
-tajweed[class~="madda_normal"]{color:#537fff}
-tajweed[class~="madda_permissible"]{color:#4050ff}
-tajweed[class~="madda_necessary"]{color:#000000}
-tajweed[class~="ghunnah"]{color:#00a3a3}
-tajweed[class~="qalaqah"]{color:#dd0008}
-tajweed[class~="ikhfa_shafawi"]{color:#d500b7}
-tajweed[class~="ikhfa"]{color:#9400a8}
-tajweed[class~="idgham_shafawi"]{color:#58b800}
-tajweed[class~="idgham_with_ghunnah"]{color:#169200}
-tajweed[class~="idgham_without_ghunnah"]{color:#58b800}
-tajweed[class~="iqlab"]{color:#26bffd}
-tajweed[class~="silent"]{color:#999999}
-tajweed[class~="ham_wasl"]{color:#999999}
-tajweed[class~="laam_shamsiyah"]{color:#999999}
 </style>
 </head>
 <body>
@@ -148,10 +129,10 @@ tajweed[class~="laam_shamsiyah"]{color:#999999}
   <div class="sect">🎤 Réglage de la récitation</div>
   <label>Sensibilité de la correction</label>
   <select id="sens">
-    <option value="0.25">Très souple</option>
-    <option value="0.38" selected>Souple</option>
-    <option value="0.5">Normal</option>
-    <option value="0.65">Strict</option>
+    <option value="0.35">Très souple</option>
+    <option value="0.45" selected>Souple</option>
+    <option value="0.55">Normal</option>
+    <option value="0.7">Strict</option>
   </select>
   <label>Quand je me trompe</label>
   <select id="emode">
@@ -162,7 +143,6 @@ tajweed[class~="laam_shamsiyah"]{color:#999999}
   <div class="sect">📖 Affichage</div>
   <label class="chk"><input type="checkbox" id="trans" checked> Afficher la traduction française</label>
   <label class="chk"><input type="checkbox" id="memo"> Mode mémorisation (mots cachés, à réciter)</label>
-  <label class="chk"><input type="checkbox" id="tajweed"> 🎨 Couleurs Tajwid (Mushaf coloré)</label>
   <div class="sect">🕌 Horaires de prière</div>
   <label>Méthode de calcul</label>
   <select id="pm"><option value="3">Ligue islamique mondiale</option><option value="19">Algérie</option><option value="12">UOIF (France)</option><option value="4">Umm al-Qura</option><option value="5">Égypte</option><option value="2">ISNA</option></select>
@@ -206,6 +186,7 @@ window.addEventListener("unhandledrejection",e=>{console.error("Promise rejectio
       try{location.hash="options"}catch(_){}
       showPage();
     };
+    console.log("gear attached");
     return true;
   }
 
@@ -236,16 +217,7 @@ const FAW={"الم":["الف","لام","ميم"],"المص":["الف","لام","
 const FK=Object.keys(FAW).sort((a,b)=>FAW[b].length-FAW[a].length);
 let fw=[],loops=0,ayat=[],words=[],audio=new Audio(),playing=false,recOn=false,rec=null,Q=null,busy=false;
 const pad=n=>String(n).padStart(3,"0");
-const norm=s=>s
- .replace(/[\u0610-\u061A\u061C\u061D\u061E\u061F\u0640\u06D6-\u06ED\u06DD\u06DE\u06DF\u06E0-\u06E8\u06EA-\u06ED\u0670\u065F\u0654\u0655\u0656\u0657\u0658\u0659\u065A\u065B\u065C\u065D\u065E\u08D3-\u08FF\uFEFF]/g,"")
- .replace(/[إأآٱا]/g,"ا")
- .replace(/[ىي]/g,"ي")
- .replace(/[ةه]/g,"ه")
- .replace(/[ؤو]/g,"و")
- .replace(/[ئي]/g,"ي")
- .replace(/[ء]/g,"")
- .replace(/\s+/g,"")
- .trim();
+const norm=s=>s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").trim();
 const status=t=>$("st").textContent=t;
 const stripBism=t=>{const p=t.split(" ");return norm(p.slice(0,4).join(" "))===BISM?p.slice(4).join(" "):t};
 function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=new Array(n+1),c=new Array(n+1);for(let j=0;j<=n;j++)p[j]=j;
@@ -277,25 +249,6 @@ async function init(){
   else hint();
  }catch(e){$("text").innerHTML='<div class="hint">Erreur de chargement (connexion internet requise).</div>'}
 }
-
-/* ====== CHARGEMENT TAJWID ====== */
-window.tajweedData=null;
-async function loadTajweedData(s){
- if(window.tajweedData&&window.tajweedData.s===s)return window.tajweedData;
- try{
-  const r=await fetch(`https://api.quran.com/api/v4/quran/verses/uthmani_tajweed?chapter_number=${s}`);
-  const j=await r.json();
-  const verses=j.verses||[];
-  const map={};
-  verses.forEach(v=>{
-   const n=parseInt(v.verse_key.split(":")[1]);
-   map[n]=v.text_uthmani_tajweed||v.text_uthmani||"";
-  });
-  window.tajweedData={s,map};
-  return window.tajweedData;
- }catch(e){return null}
-}
-
 async function loadSura(startAyah){
  const v=$("sura").value;
  if(!v){window.cur=null;hint();return}
@@ -306,107 +259,21 @@ async function loadSura(startAyah){
  const r=await getJSON(`https://api.alquran.cloud/v1/surah/${n}/quran-uthmani`,"c_ar_"+n);
  window.cur=r.data.ayahs.map((a,i)=>i==0&&n!=1?stripBism(a.text):a.text);
  try{const t=await pT;window.tr=t?t.data.ayahs.map(a=>a.text):[]}catch(e){window.tr=[]}
- if($("tajweed")&&$("tajweed").checked){await loadTajweedData(n)}
  render();
  updateDlButton();
 }
-
-/* ====== FONCTION RANGE ====== */
-function range(){
- const s=+$("sura").value;
- if(!s||!suras||!suras[s-1])return [1,1,1];
- const max=suras[s-1].numberOfAyahs;
- const a=Math.max(1,Math.min(+$("from").value||1,max));
- const b=Math.max(a,Math.min(+$("to").value||a,max));
- return [s,a,b];
-}
-
-/* ====== DÉCOUPAGE TAJWID EN MOTS (pour la récitation) ====== */
-function splitTajweedHTML(html){
- const tmp=document.createElement("div");
- tmp.innerHTML=html;
- const wordsOut=[]; // chaque élément = HTML d'un mot avec ses balises <tajweed>
- let cur="";
- const pushWord=()=>{
-  if(cur.trim()!==""){wordsOut.push(cur.trim());cur="";}
- };
- const walk=(node)=>{
-  if(node.nodeType===3){
-   const parts=node.textContent.split(/(\s+)/);
-   parts.forEach(p=>{
-    if(/^\s+$/.test(p)){pushWord();}
-    else{cur+=p;}
-   });
-  }else if(node.nodeType===1){
-   const tag=node.tagName.toLowerCase();
-   const cls=node.getAttribute("class")||"";
-   let inner="";
-   const subWords=[];
-   let sub="";
-   const pushSub=()=>{if(sub.trim()!==""){subWords.push(sub.trim());sub="";}};
-   node.childNodes.forEach(ch=>{
-    if(ch.nodeType===3){
-     const parts=ch.textContent.split(/(\s+)/);
-     parts.forEach(p=>{
-      if(/^\s+$/.test(p)){pushSub();}
-      else{sub+=p;}
-     });
-    }else if(ch.nodeType===1){
-     const subHtml=splitTajweedHTML(ch.outerHTML);
-     if(subHtml.length===1){sub+=subHtml[0];}
-     else{
-      if(sub){pushSub();}
-      subWords.push(...subHtml);
-     }
-    }
-   });
-   pushSub();
-   if(subWords.length===0)return;
-   if(subWords.length===1){
-    cur+=`<${tag}${cls?` class="${cls}"`:""}>${subWords[0]}</${tag}>`;
-   }else{
-    subWords.forEach((w,i)=>{
-     if(i===0){cur+=`<${tag}${cls?` class="${cls}"`:""}>${w}</${tag}>`;}
-     else{pushWord();cur=`<${tag}${cls?` class="${cls}"`:""}>${w}</${tag}>`;}
-    });
-   }
-  }
- };
- tmp.childNodes.forEach(walk);
- pushWord();
- return wordsOut;
-}
-
+function range(){const s=+$("sura").value,max=suras[s-1].numberOfAyahs;
+ const a=Math.max(1,Math.min(+$("from").value||1,max)),b=Math.max(a,Math.min(+$("to").value||a,max));return[s,a,b]}
 function render(){
  if(!window.cur||!$("sura").value)return;
- const[s,a,b]=range();ayat=[];words=[];fw=[];let h="";const memo=$("memo").checked,showTr=$("trans").checked&&window.tr&&window.tr.length;
- const useTaj=$("tajweed")&&$("tajweed").checked&&window.tajweedData&&window.tajweedData.s===s;
- const container=$("text");
- container.classList.toggle("mushaf",!!useTaj);
+ const[s,a,b]=range();ayat=[];words=[];fw=[];let h="";const memo=$("memo").checked,showTr=$("trans").checked&&window.tr&&tr.length;
  for(let i=a;i<=b;i++){
-  let verseHtml;
-  if(useTaj&&window.tajweedData.map[i]){
-   verseHtml=window.tajweedData.map[i];
-  }else{
-   verseHtml=cur[i-1];
-  }
   h+=`<span class="v" id="v${i}">`;
-  if(useTaj){
-   const twords=splitTajweedHTML(verseHtml);
-   twords.forEach((wHtml,kk)=>{
-    const plain=document.createElement("div");plain.innerHTML=wHtml;
-    words.push(norm(plain.textContent||""));
-    fw.push(null);
-    h+=`<span class="w${memo?" h":""}" id="w${words.length-1}" data-v="${i}" data-k="${kk+1}">${wHtml}</span> `;
-   });
-  }else{
-   const ws=verseHtml.split(" ").filter(Boolean);
-   ws.forEach((w,kk)=>{h+=`<span class="w${memo?" h":""}" id="w${words.length}" data-v="${i}" data-k="${kk+1}">${w}</span> `;words.push(norm(w));fw.push(ws.length===1&&FAW[norm(w)]?FAW[norm(w)]:null)});
-  }
+  const ws=cur[i-1].split(" ").filter(Boolean);ws.forEach((w,kk)=>{h+=`<span class="w${memo?" h":""}" id="w${words.length}" data-v="${i}" data-k="${kk+1}">${w}</span> `;words.push(norm(w));fw.push(ws.length===1&&FAW[norm(w)]?FAW[norm(w)]:null)});
   h+=`<span class="n">﴿${i}﴾</span></span> `;ayat.push(i);
-  if(showTr)h+=`<div class="tr">${i}. ${window.tr[i-1]||""}</div>`;
+  if(showTr)h+=`<div class="tr">${i}. ${tr[i-1]||""}</div>`;
  }
- container.innerHTML=h;
+ $("text").innerHTML=h;
 }
 
 /* ---------- Anti-veille (Screen Wake Lock) ---------- */
@@ -510,12 +377,7 @@ let pos=0,errAt=-1,lastLen=0,beepedThis=false,allowBism=false,detect=false,detKe
 function stopRec(){recOn=false;releaseWakeLock();if(rec){rec.onend=null;rec.onresult=null;try{rec.stop()}catch(e){}rec=null}$("rec").classList.remove("on");$("rec").setAttribute("aria-pressed","false");$("rec").textContent="🎤 Réciter"}
 const setCls=(i,c)=>{const e=$("w"+i);if(e)e.className=c};
 const okW=i=>{setCls(i,"w ok");beepedThis=false};
-const hit=(a,b)=>{
- const s=+$("sens").value;
- if(!a||!b)return false;
- if(Math.min(a.length,b.length)<=1)return true;
- return sim(a,b)>=s;
-};
+const hit=(a,b)=>sim(a,b)>=+$("sens").value;
 
 function getWords(e){
  const T=[];let final=true;
@@ -571,13 +433,10 @@ async function loadQ0(silent){
  Q.forEach((v,i)=>{const e=[...v.w];for(let j=i+1;j<Q.length&&Q[j].s===v.s&&e.length<6;j++)e.push(...Q[j].w);v.e=e});
 }
 function detectSura(R0){
- const{C:R,L}=collapse(R0);
- let off=0;
+ const{C:R,L}=collapse(R0);let off=0;
  const hasBism=R.length>=4&&BISM.split(" ").every((w,k)=>sim(R[k],w)>=.55);
  if(hasBism)off=4;
- if(hasBism&&R.length<=4)return null;
- const X=R.slice(off,off+6);
- if(X.length<3)return null;
+ const X=R.slice(off,off+6);if(X.length<3)return null;
  if(hasBism&&X.length<5)return null;
  let best=null,second=0;
  for(const v of Q){const m=Math.min(X.length,v.e.length);if(m<3)continue;
@@ -587,9 +446,12 @@ function detectSura(R0){
  const sn=+$("sens").value;
  const minSc=.5+.5*sn, minGap=Math.max(.05,sn*.15);
  if(best&&best.sc>=minSc&&(best.sc-second>=minGap||X.length>=6)){
+  // Si Bismillah a été dit, on ne peut PAS choisir Al-Fatiha tant qu'on n'a
+  // pas entendu "الحمد" juste après le Bismillah
   if(hasBism&&best.v.s===1){
    const firstAfter=R[off];
-   if(!firstAfter||sim(firstAfter,"الحمد")<.6)return null;
+   const looksLikeFatiha=firstAfter&&sim(firstAfter,"الحمد")>=.6;
+   if(!looksLikeFatiha)return null;
   }
   let raw=0;for(let k=0;k<off+best.m;k++)raw+=L[k];
   return{...best,off,raw};
@@ -667,19 +529,11 @@ $("pause").onclick=()=>{
 function initOptions(){
  ["rep","speed"].forEach(id=>{const v=store.get("o_"+id);if(v!==null&&v!==undefined)$(id).value=v;$(id).addEventListener("change",()=>store.set("o_"+id,$(id).value))});
  ["sens","emode"].forEach(id=>{const v=store.get("o_"+id);if(v!==null&&v!==undefined)$(id).value=v;$(id).addEventListener("change",()=>store.set("o_"+id,$(id).value))});
- ["trans","memo","tajweed"].forEach(id=>{const v=store.get("o_"+id);if(v!==null&&v!==undefined)$(id).checked=!!v;$(id).addEventListener("change",()=>store.set("o_"+id,$(id).checked))});
+ ["trans","memo"].forEach(id=>{const v=store.get("o_"+id);if(v!==null&&v!==undefined)$(id).checked=!!v;$(id).addEventListener("change",()=>store.set("o_"+id,$(id).checked))});
 }
-$("trans").onchange=()=>{stopRec();render()};
-$("memo").onchange=()=>{stopRec();render()};
-$("tajweed").onchange=async()=>{
- stopRec();
- const s=+$("sura").value;
- if($("tajweed").checked&&s){await loadTajweedData(s)}
- render();
-};
+$("trans").onchange=$("memo").onchange=()=>{stopRec();render()};
 $("sura").onchange=()=>{stopRec();store.set("o_last_sura",$("sura").value);loadSura();updateDlButton()};
 $("from").onchange=$("to").onchange=()=>{stopRec();render()};
-
 /* ---------- Heures de prière ---------- */
 const PR=[["Fajr","الفجر","Fajr"],["Dhuhr","الظهر","Dhuhr"],["Asr","العصر","Asr"],["Maghrib","المغرب","Maghrib"],["Isha","العشاء","Isha"]];
 let ptimes=null;
@@ -835,12 +689,18 @@ setTimeout(updateDlButton,800);
 /* ---------- Service worker (robuste) ---------- */
 if("serviceWorker"in navigator){
  navigator.serviceWorker.register("sw.js",{scope:"./"}).then(reg=>{
+  console.log("SW enregistré, scope:",reg.scope);
   reg.addEventListener("updatefound",()=>{
    const nw=reg.installing;
    if(!nw)return;
-   nw.addEventListener("statechange",()=>{if(nw.state==="activated"&&navigator.serviceWorker.controller){}});
+   nw.addEventListener("statechange",()=>{
+    if(nw.state==="activated"&&navigator.serviceWorker.controller){
+     console.log("Nouveau SW activé — rechargement recommandé");
+    }
+   });
   });
  }).catch(err=>console.warn("SW échec:",err));
+ navigator.serviceWorker.addEventListener("message",e=>console.log("Message SW:",e.data));
 }
 </script>
 </body>
