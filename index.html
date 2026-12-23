@@ -256,7 +256,7 @@ async function loadSura(startAyah){
  $("from").max=$("to").max=N;$("from").value=startAyah||1;$("to").value=N;
  $("text").innerHTML='<div class="hint">Chargement…</div>';
  const pT=getJSON(`https://api.alquran.cloud/v1/surah/${n}/fr.hamidullah`).catch(()=>null);
- const r=await getJSON(`https://api.alquran.cloud/v1/surah/${n}/quran-simple`,"c_ar_"+n);
+ const r=await getJSON(`https://api.alquran.cloud/v1/surah/${n}/quran-uthmani`,"c_ar_"+n);
  window.cur=r.data.ayahs.map((a,i)=>i==0&&n!=1?stripBism(a.text):a.text);
  try{const t=await pT;window.tr=t?t.data.ayahs.map(a=>a.text):[]}catch(e){window.tr=[]}
  render();
@@ -372,7 +372,7 @@ $("play").onclick=()=>{
  userPause=false;$("pause").textContent="⏸ Pause";stopRec();audio.pause();playing=true;loops=0;render();document.querySelectorAll(".w.h").forEach(e=>e.classList.remove("h"));if($("reciter").value==="hs")playWhole();else playAt(0)};
 $("stop").onclick=()=>{playing=false;userPause=false;releaseWakeLock();$("pause").textContent="⏸ Pause";audio.pause();document.querySelectorAll(".v").forEach(e=>e.classList.remove("cur"));status("")};
 
-/* ---------- Récitation (verrouillée, ordre strict, sans saut) ---------- */
+/* ---------- Récitation (ordre strict, sans saut) ---------- */
 let pos=0,errAt=-1,lastLen=0,beepedThis=false,allowBism=false,detect=false,detKey="";
 function stopRec(){recOn=false;releaseWakeLock();if(rec){rec.onend=null;rec.onresult=null;try{rec.stop()}catch(e){}rec=null}$("rec").classList.remove("on");$("rec").setAttribute("aria-pressed","false");$("rec").textContent="🎤 Réciter"}
 const setCls=(i,c)=>{const e=$("w"+i);if(e)e.className=c};
@@ -414,7 +414,7 @@ function advance(R,final){
  }
 }
 
-/* Détection automatique de la sourate (toujours au début de la sourate) */
+/* Détection automatique de la sourate */
 function collapse(R){const C=[],L=[];let i=0;
  while(i<R.length){let done=false;
   for(const k of FK){const n=FAW[k],t=n.length===1?.85:.6;
@@ -427,7 +427,7 @@ function loadQ(silent){if(!Qp)Qp=loadQ0(silent).catch(e=>{Qp=null;throw e});retu
 async function loadQ0(silent){
  if(Q)return;
  if(!silent)status("Chargement du Coran…");
- const r=await (await fetch("https://api.alquran.cloud/v1/quran/quran-simple")).json();
+ const r=await (await fetch("https://api.alquran.cloud/v1/quran/quran-uthmani")).json();
  Q=[];r.data.surahs.forEach(s=>s.ayahs.forEach(a=>{let t=a.text;if(a.numberInSurah==1&&s.number!=1)t=stripBism(t);
   Q.push({s:s.number,a:a.numberInSurah,w:t.split(" ").filter(Boolean).map(norm)})}));
  Q.forEach((v,i)=>{const e=[...v.w];for(let j=i+1;j<Q.length&&Q[j].s===v.s&&e.length<6;j++)e.push(...Q[j].w);v.e=e});
