@@ -225,6 +225,7 @@ function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let 
 const sim=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1);
 function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();
  o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.25)}catch(e){}}
+function vibrate(){try{if(navigator.vibrate)navigator.vibrate(120)}catch(e){}}
 
 function hint(){ayat=[];words=[];$("text").innerHTML='<div class="hint">Pour écouter, choisissez une sourate. Pour réciter, appuyez sur « Réciter » et commencez : la sourate sera reconnue automatiquement.</div>'}
 /* ---------- Cache applicatif (localStorage) ---------- */
@@ -400,17 +401,44 @@ function advance(R,final){
  }
  while(lastLen<R.length&&pos<words.length){
   const r=R[lastLen],isLast=lastLen===R.length-1,w=words[pos],w2=words[pos+1];
+
+  // 1) Mot correct → vert, on avance
   if(hit(r,w)){okW(pos);pos++;errAt=-1;lastLen++;beepedThis=false;continue}
-  if(fw[pos]&&sim(r,fw[pos][0])>=.5){const nm=fw[pos],rest=R.length-lastLen;
+
+  // 2) Lettres isolées (fawātih)
+  if(fw[pos]&&sim(r,fw[pos][0])>=.5){
+   const nm=fw[pos],rest=R.length-lastLen;
    if(rest<nm.length&&!final)break;
-   if(rest>=nm.length&&nm.every((n,k)=>sim(R[lastLen+k],n)>=.5)){okW(pos);pos++;errAt=-1;lastLen+=nm.length;continue}}
+   if(rest>=nm.length&&nm.every((n,k)=>sim(R[lastLen+k],n)>=.5)){
+    okW(pos);pos++;errAt=-1;lastLen+=nm.length;continue;
+   }
+  }
+
+  // 3) Petit mot (1-2 lettres) : tolérance mot suivant
   if(w.length<=2&&w2&&hit(r,w2)){okW(pos);okW(pos+1);pos+=2;errAt=-1;lastLen++;continue}
+
+  // 4) Fusion de deux mots en un
   if(!isLast&&hit(r+R[lastLen+1],w)){okW(pos);pos++;errAt=-1;lastLen+=2;continue}
+
+  // 5) Résultat intermédiaire : on attend
   if(isLast&&!final)break;
-  if($("emode").value==="go"){setCls(pos,"w bad");if(!beepedThis){beepedThis=true;beep()}pos++;errAt=-1;lastLen++;continue}
-  if(errAt!==pos){errAt=pos;setCls(pos,"w bad")}
-  if(!beepedThis){beepedThis=true;beep()}
-  lastLen++;
+
+  // 6) ERREUR
+  if($("emode").value==="go"){
+   // MODE A — continuer
+   setCls(pos,"w bad");
+   if(!beepedThis){beepedThis=true;beep();vibrate()}
+   pos++;errAt=-1;lastLen++;continue;
+  }
+
+  // MODE B — bloquer (Tartil)
+  if(errAt!==pos){
+   errAt=pos;
+   setCls(pos,"w bad");
+   if(!beepedThis){beepedThis=true;beep();vibrate()}
+  }
+  // ⛔ On ne fait PAS lastLen++ : pos reste figé sur le mot rouge.
+  break;
  }
 }
 
