@@ -437,7 +437,6 @@ function detectSura(R0){
  const hasBism=R.length>=4&&BISM.split(" ").every((w,k)=>sim(R[k],w)>=.55);
  if(hasBism)off=4;
  const X=R.slice(off,off+6);if(X.length<3)return null;
- // Si Bismillah a été dit mais qu'il n'y a pas assez de mots APRÈS, on attend
  if(hasBism&&X.length<5)return null;
  let best=null,second=0;
  for(const v of Q){const m=Math.min(X.length,v.e.length);if(m<3)continue;
@@ -447,8 +446,13 @@ function detectSura(R0){
  const sn=+$("sens").value;
  const minSc=.5+.5*sn, minGap=Math.max(.05,sn*.15);
  if(best&&best.sc>=minSc&&(best.sc-second>=minGap||X.length>=6)){
-  // Si Bismillah mais candidat = sourate 1 (Al-Fatiha), on attend un peu plus
-  if(hasBism&&best.v.s===1&&X.length<6)return null;
+  // Si Bismillah a été dit, on ne peut PAS choisir Al-Fatiha tant qu'on n'a
+  // pas entendu "الحمد" juste après le Bismillah
+  if(hasBism&&best.v.s===1){
+   const firstAfter=R[off];
+   const looksLikeFatiha=firstAfter&&sim(firstAfter,"الحمد")>=.6;
+   if(!looksLikeFatiha)return null;
+  }
   let raw=0;for(let k=0;k<off+best.m;k++)raw+=L[k];
   return{...best,off,raw};
  }
