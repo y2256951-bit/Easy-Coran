@@ -373,7 +373,7 @@ $("play").onclick=()=>{
  userPause=false;$("pause").textContent="⏸ Pause";stopRec();audio.pause();playing=true;loops=0;render();document.querySelectorAll(".w.h").forEach(e=>e.classList.remove("h"));if($("reciter").value==="hs")playWhole();else playAt(0)};
 $("stop").onclick=()=>{playing=false;userPause=false;releaseWakeLock();$("pause").textContent="⏸ Pause";audio.pause();document.querySelectorAll(".v").forEach(e=>e.classList.remove("cur"));status("")};
 
-/* ---------- Récitation (ordre strict, sans saut) ---------- */
+/* ---------- Récitation (ordre strict + resynchronisation) ---------- */
 let pos=0,errAt=-1,lastLen=0,beepedThis=false,allowBism=false,detect=false,detKey="";
 function stopRec(){recOn=false;releaseWakeLock();if(rec){rec.onend=null;rec.onresult=null;try{rec.stop()}catch(e){}rec=null}$("rec").classList.remove("on");$("rec").setAttribute("aria-pressed","false");$("rec").textContent="🎤 Réciter"}
 const setCls=(i,c)=>{const e=$("w"+i);if(e)e.className=c};
@@ -399,6 +399,8 @@ function advance(R,final){
   }
   allowBism=false;
  }
+ const isGo=$("emode").value==="go";
+
  while(lastLen<R.length&&pos<words.length){
   const r=R[lastLen],isLast=lastLen===R.length-1,w=words[pos],w2=words[pos+1];
 
@@ -423,21 +425,31 @@ function advance(R,final){
   // 5) Résultat intermédiaire : on attend
   if(isLast&&!final)break;
 
-  // 6) ERREUR
-  if($("emode").value==="go"){
-   // MODE A — continuer
+  // 6) 🔄 RESYNCHRONISATION : le mot reconnu correspond-il à un des 3 mots suivants ?
+  let resync=-1;
+  for(let look=1;look<=3&&pos+look<words.length;look++){
+   if(hit(r,words[pos+look])){resync=look;break}
+  }
+  if(resync>0){
+   for(let k=0;k<resync;k++)setCls(pos+k,"w bad");
+   pos+=resync;
+   errAt=-1;beepedThis=false;
+   continue;
+  }
+
+  // 7) ERREUR réelle
+  if(isGo){
    setCls(pos,"w bad");
    if(!beepedThis){beepedThis=true;beep();vibrate()}
    pos++;errAt=-1;lastLen++;continue;
   }
 
-  // MODE B — bloquer (Tartil)
+  // Mode B — bloquer
   if(errAt!==pos){
    errAt=pos;
    setCls(pos,"w bad");
    if(!beepedThis){beepedThis=true;beep();vibrate()}
   }
-  // ⛔ On ne fait PAS lastLen++ : pos reste figé sur le mot rouge.
   break;
  }
 }
@@ -474,8 +486,6 @@ function detectSura(R0){
  const sn=+$("sens").value;
  const minSc=.5+.5*sn, minGap=Math.max(.05,sn*.15);
  if(best&&best.sc>=minSc&&(best.sc-second>=minGap||X.length>=6)){
-  // Si Bismillah a été dit, on ne peut PAS choisir Al-Fatiha tant qu'on n'a
-  // pas entendu "الحمد" juste après le Bismillah
   if(hasBism&&best.v.s===1){
    const firstAfter=R[off];
    const looksLikeFatiha=firstAfter&&sim(firstAfter,"الحمد")>=.6;
