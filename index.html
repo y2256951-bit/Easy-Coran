@@ -148,10 +148,10 @@ tajweed[class~="laam_shamsiyah"]{color:#999999}
   <div class="sect">🎤 Réglage de la récitation</div>
   <label>Sensibilité de la correction</label>
   <select id="sens">
-    <option value="0.35">Très souple</option>
-    <option value="0.45" selected>Souple</option>
-    <option value="0.55">Normal</option>
-    <option value="0.7">Strict</option>
+    <option value="0.25">Très souple</option>
+    <option value="0.38" selected>Souple</option>
+    <option value="0.5">Normal</option>
+    <option value="0.65">Strict</option>
   </select>
   <label>Quand je me trompe</label>
   <select id="emode">
@@ -236,7 +236,16 @@ const FAW={"الم":["الف","لام","ميم"],"المص":["الف","لام","
 const FK=Object.keys(FAW).sort((a,b)=>FAW[b].length-FAW[a].length);
 let fw=[],loops=0,ayat=[],words=[],audio=new Audio(),playing=false,recOn=false,rec=null,Q=null,busy=false;
 const pad=n=>String(n).padStart(3,"0");
-const norm=s=>s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").trim();
+const norm=s=>s
+ .replace(/[\u0610-\u061A\u061C\u061D\u061E\u061F\u0640\u06D6-\u06ED\u06DD\u06DE\u06DF\u06E0-\u06E8\u06EA-\u06ED\u0670\u065F\u0654\u0655\u0656\u0657\u0658\u0659\u065A\u065B\u065C\u065D\u065E\u08D3-\u08FF\uFEFF]/g,"")
+ .replace(/[إأآٱا]/g,"ا")
+ .replace(/[ىي]/g,"ي")
+ .replace(/[ةه]/g,"ه")
+ .replace(/[ؤو]/g,"و")
+ .replace(/[ئي]/g,"ي")
+ .replace(/[ء]/g,"")
+ .replace(/\s+/g,"")
+ .trim();
 const status=t=>$("st").textContent=t;
 const stripBism=t=>{const p=t.split(" ");return norm(p.slice(0,4).join(" "))===BISM?p.slice(4).join(" "):t};
 function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=new Array(n+1),c=new Array(n+1);for(let j=0;j<=n;j++)p[j]=j;
@@ -321,7 +330,7 @@ function splitTajweedHTML(html){
  const pushWord=()=>{
   if(cur.trim()!==""){wordsOut.push(cur.trim());cur="";}
  };
- const walk=(node,tagClass)=>{
+ const walk=(node)=>{
   if(node.nodeType===3){
    const parts=node.textContent.split(/(\s+)/);
    parts.forEach(p=>{
@@ -329,12 +338,9 @@ function splitTajweedHTML(html){
     else{cur+=p;}
    });
   }else if(node.nodeType===1){
-   // On ouvre une balise autour du contenu : on traite les enfants en accumulant
    const tag=node.tagName.toLowerCase();
    const cls=node.getAttribute("class")||"";
-   const before=cur;
    let inner="";
-   // Découper les enfants de ce nœud en mots
    const subWords=[];
    let sub="";
    const pushSub=()=>{if(sub.trim()!==""){subWords.push(sub.trim());sub="";}};
@@ -347,10 +353,8 @@ function splitTajweedHTML(html){
      });
     }else if(ch.nodeType===1){
      const subHtml=splitTajweedHTML(ch.outerHTML);
-     // ch.outerHTML sans espaces internes → on l'ajoute tel quel
      if(subHtml.length===1){sub+=subHtml[0];}
      else{
-      // plusieurs mots dans ce sous-nœud
       if(sub){pushSub();}
       subWords.push(...subHtml);
      }
@@ -359,9 +363,8 @@ function splitTajweedHTML(html){
    pushSub();
    if(subWords.length===0)return;
    if(subWords.length===1){
-    cur+=(before?"":"")+`<${tag}${cls?` class="${cls}"`:""}>${subWords[0]}</${tag}>`;
+    cur+=`<${tag}${cls?` class="${cls}"`:""}>${subWords[0]}</${tag}>`;
    }else{
-    // plusieurs mots : le premier continue le mot courant, les suivants sont poussés
     subWords.forEach((w,i)=>{
      if(i===0){cur+=`<${tag}${cls?` class="${cls}"`:""}>${w}</${tag}>`;}
      else{pushWord();cur=`<${tag}${cls?` class="${cls}"`:""}>${w}</${tag}>`;}
@@ -507,7 +510,12 @@ let pos=0,errAt=-1,lastLen=0,beepedThis=false,allowBism=false,detect=false,detKe
 function stopRec(){recOn=false;releaseWakeLock();if(rec){rec.onend=null;rec.onresult=null;try{rec.stop()}catch(e){}rec=null}$("rec").classList.remove("on");$("rec").setAttribute("aria-pressed","false");$("rec").textContent="🎤 Réciter"}
 const setCls=(i,c)=>{const e=$("w"+i);if(e)e.className=c};
 const okW=i=>{setCls(i,"w ok");beepedThis=false};
-const hit=(a,b)=>sim(a,b)>=+$("sens").value;
+const hit=(a,b)=>{
+ const s=+$("sens").value;
+ if(!a||!b)return false;
+ if(Math.min(a.length,b.length)<=1)return true;
+ return sim(a,b)>=s;
+};
 
 function getWords(e){
  const T=[];let final=true;
