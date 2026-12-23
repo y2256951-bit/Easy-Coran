@@ -60,20 +60,21 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
 /* ===== TAJWID COLORÉ ===== */
 @font-face{font-family:'KFGQPC';src:local('KFGQPC Uthmanic Script HAFS'),url('https://cdn.jsdelivr.net/gh/quran/quran.com-images/fonts/UthmanicHafs1Ver18.woff2') format('woff2');font-display:swap}
 .mushaf{font-family:'KFGQPC','Amiri','Scheherazade New',serif!important;font-size:2.25rem!important;line-height:2.9!important}
-.tj-madda_normal{color:#537fff!important}
-.tj-madda_permissible{color:#4050ff!important}
-.tj-madda_necessary{color:#000000!important}
-.tj-ghunnah{color:#00a3a3!important}
-.tj-qalaqah{color:#dd0008!important}
-.tj-ikhfa_shafawi{color:#d500b7!important}
-.tj-ikhfa{color:#9400a8!important}
-.tj-idgham_shafawi{color:#58b800!important}
-.tj-idgham_with_ghunnah{color:#169200!important}
-.tj-idgham_without_ghunnah{color:#58b800!important}
-.tj-iqlab{color:#26bffd!important}
-.tj-silent{color:#999999!important}
-.tj-ham_wasl{color:#999999!important}
-.tj-laam_shamsiyah{color:#999999!important}
+tajweed{font-weight:normal}
+tajweed[class~="madda_normal"]{color:#537fff}
+tajweed[class~="madda_permissible"]{color:#4050ff}
+tajweed[class~="madda_necessary"]{color:#000000}
+tajweed[class~="ghunnah"]{color:#00a3a3}
+tajweed[class~="qalaqah"]{color:#dd0008}
+tajweed[class~="ikhfa_shafawi"]{color:#d500b7}
+tajweed[class~="ikhfa"]{color:#9400a8}
+tajweed[class~="idgham_shafawi"]{color:#58b800}
+tajweed[class~="idgham_with_ghunnah"]{color:#169200}
+tajweed[class~="idgham_without_ghunnah"]{color:#58b800}
+tajweed[class~="iqlab"]{color:#26bffd}
+tajweed[class~="silent"]{color:#999999}
+tajweed[class~="ham_wasl"]{color:#999999}
+tajweed[class~="laam_shamsiyah"]{color:#999999}
 </style>
 </head>
 <body>
@@ -301,9 +302,19 @@ async function loadSura(startAyah){
  updateDlButton();
 }
 
+/* ====== FONCTION RANGE CORRIGÉE ====== */
+function range(){
+ const s=+$("sura").value;
+ if(!s||!suras||!suras[s-1])return [1,1,1];
+ const max=suras[s-1].numberOfAyahs;
+ const a=Math.max(1,Math.min(+$("from").value||1,max));
+ const b=Math.max(a,Math.min(+$("to").value||a,max));
+ return [s,a,b];
+}
+
 function render(){
  if(!window.cur||!$("sura").value)return;
- const[s,a,b]=range();ayat=[];words=[];fw=[];let h="";const memo=$("memo").checked,showTr=$("trans").checked&&window.tr&&tr.length;
+ const[s,a,b]=range();ayat=[];words=[];fw=[];let h="";const memo=$("memo").checked,showTr=$("trans").checked&&window.tr&&window.tr.length;
  const useTaj=$("tajweed")&&$("tajweed").checked&&window.tajweedData&&window.tajweedData.s===s;
  const container=$("text");
  container.classList.toggle("mushaf",!!useTaj);
@@ -322,7 +333,7 @@ function render(){
    ws.forEach((w,kk)=>{h+=`<span class="w${memo?" h":""}" id="w${words.length}" data-v="${i}" data-k="${kk+1}">${w}</span> `;words.push(norm(w));fw.push(ws.length===1&&FAW[norm(w)]?FAW[norm(w)]:null)});
   }
   h+=`<span class="n">﴿${i}﴾</span></span> `;ayat.push(i);
-  if(showTr)h+=`<div class="tr">${i}. ${tr[i-1]||""}</div>`;
+  if(showTr)h+=`<div class="tr">${i}. ${window.tr[i-1]||""}</div>`;
  }
  container.innerHTML=h;
 }
