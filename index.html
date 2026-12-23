@@ -302,7 +302,7 @@ async function loadSura(startAyah){
  updateDlButton();
 }
 
-/* ====== FONCTION RANGE CORRIGÉE ====== */
+/* ====== FONCTION RANGE ====== */
 function range(){
  const s=+$("sura").value;
  if(!s||!suras||!suras[s-1])return [1,1,1];
@@ -310,6 +310,68 @@ function range(){
  const a=Math.max(1,Math.min(+$("from").value||1,max));
  const b=Math.max(a,Math.min(+$("to").value||a,max));
  return [s,a,b];
+}
+
+/* ====== DÉCOUPAGE TAJWID EN MOTS (pour la récitation) ====== */
+function splitTajweedHTML(html){
+ const tmp=document.createElement("div");
+ tmp.innerHTML=html;
+ const wordsOut=[]; // chaque élément = HTML d'un mot avec ses balises <tajweed>
+ let cur="";
+ const pushWord=()=>{
+  if(cur.trim()!==""){wordsOut.push(cur.trim());cur="";}
+ };
+ const walk=(node,tagClass)=>{
+  if(node.nodeType===3){
+   const parts=node.textContent.split(/(\s+)/);
+   parts.forEach(p=>{
+    if(/^\s+$/.test(p)){pushWord();}
+    else{cur+=p;}
+   });
+  }else if(node.nodeType===1){
+   // On ouvre une balise autour du contenu : on traite les enfants en accumulant
+   const tag=node.tagName.toLowerCase();
+   const cls=node.getAttribute("class")||"";
+   const before=cur;
+   let inner="";
+   // Découper les enfants de ce nœud en mots
+   const subWords=[];
+   let sub="";
+   const pushSub=()=>{if(sub.trim()!==""){subWords.push(sub.trim());sub="";}};
+   node.childNodes.forEach(ch=>{
+    if(ch.nodeType===3){
+     const parts=ch.textContent.split(/(\s+)/);
+     parts.forEach(p=>{
+      if(/^\s+$/.test(p)){pushSub();}
+      else{sub+=p;}
+     });
+    }else if(ch.nodeType===1){
+     const subHtml=splitTajweedHTML(ch.outerHTML);
+     // ch.outerHTML sans espaces internes → on l'ajoute tel quel
+     if(subHtml.length===1){sub+=subHtml[0];}
+     else{
+      // plusieurs mots dans ce sous-nœud
+      if(sub){pushSub();}
+      subWords.push(...subHtml);
+     }
+    }
+   });
+   pushSub();
+   if(subWords.length===0)return;
+   if(subWords.length===1){
+    cur+=(before?"":"")+`<${tag}${cls?` class="${cls}"`:""}>${subWords[0]}</${tag}>`;
+   }else{
+    // plusieurs mots : le premier continue le mot courant, les suivants sont poussés
+    subWords.forEach((w,i)=>{
+     if(i===0){cur+=`<${tag}${cls?` class="${cls}"`:""}>${w}</${tag}>`;}
+     else{pushWord();cur=`<${tag}${cls?` class="${cls}"`:""}>${w}</${tag}>`;}
+    });
+   }
+  }
+ };
+ tmp.childNodes.forEach(walk);
+ pushWord();
+ return wordsOut;
 }
 
 function render(){
@@ -327,7 +389,13 @@ function render(){
   }
   h+=`<span class="v" id="v${i}">`;
   if(useTaj){
-   h+=verseHtml;
+   const twords=splitTajweedHTML(verseHtml);
+   twords.forEach((wHtml,kk)=>{
+    const plain=document.createElement("div");plain.innerHTML=wHtml;
+    words.push(norm(plain.textContent||""));
+    fw.push(null);
+    h+=`<span class="w${memo?" h":""}" id="w${words.length-1}" data-v="${i}" data-k="${kk+1}">${wHtml}</span> `;
+   });
   }else{
    const ws=verseHtml.split(" ").filter(Boolean);
    ws.forEach((w,kk)=>{h+=`<span class="w${memo?" h":""}" id="w${words.length}" data-v="${i}" data-k="${kk+1}">${w}</span> `;words.push(norm(w));fw.push(ws.length===1&&FAW[norm(w)]?FAW[norm(w)]:null)});
