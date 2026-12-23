@@ -373,9 +373,18 @@ $("play").onclick=()=>{
  userPause=false;$("pause").textContent="⏸ Pause";stopRec();audio.pause();playing=true;loops=0;render();document.querySelectorAll(".w.h").forEach(e=>e.classList.remove("h"));if($("reciter").value==="hs")playWhole();else playAt(0)};
 $("stop").onclick=()=>{playing=false;userPause=false;releaseWakeLock();$("pause").textContent="⏸ Pause";audio.pause();document.querySelectorAll(".v").forEach(e=>e.classList.remove("cur"));status("")};
 
-/* ---------- Récitation (ordre strict + resynchronisation) ---------- */
+/* ---------- Récitation : méthode de fenêtre glissante ---------- */
 let pos=0,errAt=-1,lastLen=0,beepedThis=false,allowBism=false,detect=false,detKey="";
-function stopRec(){recOn=false;releaseWakeLock();if(rec){rec.onend=null;rec.onresult=null;try{rec.stop()}catch(e){}rec=null}$("rec").classList.remove("on");$("rec").setAttribute("aria-pressed","false");$("rec").textContent="🎤 Réciter"}
+let blockTimer=null;
+
+function stopRec(){
+ recOn=false;releaseWakeLock();
+ if(blockTimer){clearTimeout(blockTimer);blockTimer=null}
+ if(rec){rec.onend=null;rec.onresult=null;try{rec.stop()}catch(e){}rec=null}
+ $("rec").classList.remove("on");
+ $("rec").setAttribute("aria-pressed","false");
+ $("rec").textContent="🎤 Réciter";
+}
 const setCls=(i,c)=>{const e=$("w"+i);if(e)e.className=c};
 const okW=i=>{setCls(i,"w ok");beepedThis=false};
 const hit=(a,b)=>sim(a,b)>=+$("sens").value;
@@ -392,6 +401,8 @@ function getWords(e){
 
 function advance(R,final){
  if(!R.length)return;
+
+ // Gestion du Bismillah au début
  if(allowBism){
   if(sim(R[0],"بسم")>=.6){
    if(R.length<4&&!final)return;
@@ -399,62 +410,71 @@ function advance(R,final){
   }
   allowBism=false;
  }
+
  const isGo=$("emode").value==="go";
+ const WIN_BACK=2, WIN_FWD=4;
 
- while(lastLen<R.length&&pos<words.length){
-  const r=R[lastLen],isLast=lastLen===R.length-1,w=words[pos],w2=words[pos+1];
+ while(lastLen<R.length && pos<words.length){
+  const r=R[lastLen];
+  const isLast=lastLen===R.length-1;
 
-  // 1) Mot correct → vert, on avance
-  if(hit(r,w)){okW(pos);pos++;errAt=-1;lastLen++;beepedThis=false;continue}
-
-  // 2) Lettres isolées (fawātih)
-  if(fw[pos]&&sim(r,fw[pos][0])>=.5){
-   const nm=fw[pos],rest=R.length-lastLen;
-   if(rest<nm.length&&!final)break;
-   if(rest>=nm.length&&nm.every((n,k)=>sim(R[lastLen+k],n)>=.5)){
-    okW(pos);pos++;errAt=-1;lastLen+=nm.length;continue;
+  // 1) Chercher le mot reconnu dans la fenêtre autour de pos
+  let found=-1;
+  for(let d=0;d<=WIN_FWD;d++){
+   const p=pos+d;
+   if(p>=words.length)break;
+   if(hit(r,words[p])){found=p;break}
+  }
+  if(found<0){
+   for(let d=1;d<=WIN_BACK;d++){
+    const p=pos-d;
+    if(p<0)break;
+    if(hit(r,words[p])){found=p;break}
    }
   }
 
-  // 3) Petit mot (1-2 lettres) : tolérance mot suivant
-  if(w.length<=2&&w2&&hit(r,w2)){okW(pos);okW(pos+1);pos+=2;errAt=-1;lastLen++;continue}
-
-  // 4) Fusion de deux mots en un
-  if(!isLast&&hit(r+R[lastLen+1],w)){okW(pos);pos++;errAt=-1;lastLen+=2;continue}
-
-  // 5) Résultat intermédiaire : on attend
-  if(isLast&&!final)break;
-
-  // 6) 🔄 RESYNCHRONISATION : le mot reconnu correspond-il à un des 3 mots suivants ?
-  let resync=-1;
-  for(let look=1;look<=3&&pos+look<words.length;look++){
-   if(hit(r,words[pos+look])){resync=look;break}
-  }
-  if(resync>0){
-   for(let k=0;k<resync;k++)setCls(pos+k,"w bad");
-   pos+=resync;
-   errAt=-1;beepedThis=false;
+  if(found>=0){
+   if(found>=pos){
+    // Les mots sautés entre pos et found restent neutres
+    okW(found);
+    pos=found+1;
+   }else{
+    okW(found);
+   }
+   errAt=-1;lastLen++;beepedThis=false;
+   if(blockTimer){clearTimeout(blockTimer);blockTimer=null}
    continue;
   }
 
-  // 7) ERREUR réelle
+  // 2) Mot NON trouvé
+  if(isLast && !final)break; // résultat intermédiaire : on attend
+
   if(isGo){
+   // MODE A — continuer
    setCls(pos,"w bad");
    if(!beepedThis){beepedThis=true;beep();vibrate()}
-   pos++;errAt=-1;lastLen++;continue;
+   pos++;errAt=-1;lastLen++;beepedThis=false;
+   continue;
   }
 
-  // Mode B — bloquer
+  // MODE B — bloquer avec délai anti-hésitation
   if(errAt!==pos){
    errAt=pos;
    setCls(pos,"w bad");
-   if(!beepedThis){beepedThis=true;beep();vibrate()}
+   if(blockTimer)clearTimeout(blockTimer);
+   blockTimer=setTimeout(()=>{
+    if(errAt===pos&&!beepedThis){
+     beepedThis=true;beep();vibrate();
+     status("❌ Répétez le mot en rouge pour continuer");
+    }
+    blockTimer=null;
+   },1200);
   }
-  break;
+  break; // on reste bloqué sur pos
  }
 }
 
-/* Détection automatique de la sourate (attend plus de mots si Bismillah) */
+/* Détection automatique de la sourate */
 function collapse(R){const C=[],L=[];let i=0;
  while(i<R.length){let done=false;
   for(const k of FK){const n=FAW[k],t=n.length===1?.85:.6;
@@ -522,6 +542,7 @@ $("rec").onclick=async()=>{
  if(detect){if(!Q)status("Chargement du Coran…");try{await loadQ()}catch(e){status("Impossible de charger le Coran (internet requis)");return}hint()}
  else render();
  pos=0;errAt=-1;lastLen=0;beepedThis=false;detKey="";
+ if(blockTimer){clearTimeout(blockTimer);blockTimer=null}
  allowBism=!detect&&ayat[0]===1&&+$("sura").value!==1;
  const start=()=>{
   const me=rec=new SR();me.lang="ar-SA";me.continuous=true;me.interimResults=true;lastLen=0;
