@@ -453,7 +453,9 @@ function advance(R,final){
  }
 }
 
-/* Détection automatique de la sourate (toujours au début de la sourate) */
+/* ============================================================
+   DÉTECTION DE SOURATE — version stricte anti-saut
+   ============================================================ */
 function collapse(R){const C=[],L=[];let i=0;
  while(i<R.length){let done=false;
   for(const k of FK){const n=FAW[k],t=n.length===1?.85:.6;
@@ -469,26 +471,52 @@ async function loadQ0(silent){
  const r=await (await fetch("https://api.alquran.cloud/v1/quran/quran-simple")).json();
  Q=[];r.data.surahs.forEach(s=>s.ayahs.forEach(a=>{let t=a.text;if(a.numberInSurah==1&&s.number!=1)t=stripBism(t);
   Q.push({s:s.number,a:a.numberInSurah,w:t.split(" ").filter(Boolean).map(norm)})}));
- Q.forEach((v,i)=>{const e=[...v.w];for(let j=i+1;j<Q.length&&Q[j].s===v.s&&e.length<8;j++)e.push(...Q[j].w);v.e=e});
+ Q.forEach((v,i)=>{const e=[...v.w];for(let j=i+1;j<Q.length&&Q[j].s===v.s&&e.length<12;j++)e.push(...Q[j].w);v.e=e});
 }
 function detectSura(R0){
- const{C:R,L}=collapse(R0);let off=0;
+ const{C:R,L}=collapse(R0);
+ let off=0;
  if(R.length>=4&&BISM.split(" ").every((w,k)=>sim(R[k],w)>=.55))off=4;
- const X=R.slice(off,off+8);if(X.length<2)return null;
- let best=null,second=0;
- for(const v of Q){const m=Math.min(X.length,v.e.length);if(m<2)continue;
-  let sc=sim(X[0],v.e[0]);if(sc<.3)continue;for(let k=1;k<m;k++)sc+=sim(X[k],v.e[k]);sc/=m;
-  if(!best||sc>best.sc){if(best&&best.v.s!==v.s)second=Math.max(second,best.sc);best={v,sc,m}}
-  else if(v.s!==best.v.s&&sc>second)second=sc}
- const sn=+$("sens").value;
- const minSc=.35+.4*sn, minGap=Math.max(.03,sn*.10);
- const strong2=X.length>=2&&best&&best.sc>=.85;
- const strong3=X.length>=3&&best&&best.sc>=.7&&best.sc-second>=minGap;
- if(best&&best.sc>=minSc&&(best.sc-second>=minGap||X.length>=6||strong2||strong3)){
-  let raw=0;for(let k=0;k<off+best.m;k++)raw+=L[k];
-  return{...best,off,raw};
+ const X=R.slice(off,off+12);
+ // Minimum 3 mots — pas de détection sur 1 ou 2 mots (trop ambigu)
+ if(X.length<3)return null;
+ // Calcule le score de TOUTES les sourates sur les X.length premiers mots
+ const scores=[];
+ for(const v of Q){
+  const m=Math.min(X.length,v.e.length);
+  if(m<3)continue;
+  let sc=0,cnt=0;
+  for(let k=0;k<m;k++){
+   const s=sim(X[k],v.e[k]);
+   // Poids plus fort sur le 1er mot (très discriminant en général)
+   const w=k===0?1.5:1;
+   sc+=s*w;cnt+=w;
+  }
+  sc/=cnt;
+  if(sc>.35)scores.push({v,sc,m});
  }
- return null;
+ if(scores.length===0)return null;
+ scores.sort((a,b)=>b.sc-a.sc);
+ const best=scores[0];
+ const second=scores[1]?scores[1].sc:0;
+ const gap=best.sc-second;
+ // ---- Règles de décision ----
+ // Cas 1 : écart NET (≥ 0.15) → on peut déclencher avec un score modeste (0.55)
+ //          + au moins 3 mots, ET le best doit être > 0.55
+ // Cas 2 : écart MOYEN (0.08 à 0.15) → score ≥ 0.65 ET au moins 4 mots
+ // Cas 3 : écart FAIBLE (< 0.08) → score ≥ 0.75 ET au moins 5 mots
+ //          (c'est le cas des débuts "الم" ambigus)
+ let ok=false;
+ if(gap>=0.15 && best.sc>=0.55 && X.length>=3) ok=true;
+ else if(gap>=0.08 && best.sc>=0.65 && X.length>=4) ok=true;
+ else if(gap<0.08 && best.sc>=0.75 && X.length>=5) ok=true;
+ // Cas 4 : le meilleur a un score ULTRA-ÉLEVÉ (≥ 0.90) sur ≥ 3 mots → on déclenche
+ //          même si le gap est moyen (rare mais possible sur débuts uniques)
+ if(!ok && best.sc>=0.90 && X.length>=3 && gap>=0.05) ok=true;
+ if(!ok)return null;
+ let raw=0;
+ for(let k=0;k<off+best.m;k++)raw+=L[k];
+ return{...best,off,raw};
 }
 async function onDetected(d){
  busy=true;detect=false;
@@ -531,7 +559,7 @@ $("rec").onclick=async()=>{
    if(final)beepedThis=false;
   };
   me.onerror=e=>{if(e.error!=="no-speech"&&e.error!=="aborted")status("Erreur micro : "+e.error)};
-  me.onend=()=>{if(recOn&&me===rec)setTimeout(()=>{if(recOn){if(pos>0)allowBism=false;start()}},50)};
+  me.onend=()=>{if(recOn&&me===rec)setTimeout(()=>{if(recOn){if(pos>0)allowBism=false;start()}},60)};
   me.start();
  };
  recOn=true;requestWakeLock();$("rec").classList.add("on");$("rec").setAttribute("aria-pressed","true");$("rec").textContent="⏹ Arrêter";
