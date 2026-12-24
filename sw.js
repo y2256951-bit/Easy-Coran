@@ -1,4 +1,4 @@
-const C="easy-coran-v5";
+const C="easy-coran-v6";
 const SHELL=["./","index.html","manifest.webmanifest"];
 const CACHEABLE_HOSTS=["api.alquran.cloud","everyayah.com","cdn.mp3quran.net","audio.qurancdn.com","api.aladhan.com"];
 const MAX_ENTRIES=1500;
