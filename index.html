@@ -469,20 +469,22 @@ async function loadQ0(silent){
  const r=await (await fetch("https://api.alquran.cloud/v1/quran/quran-simple")).json();
  Q=[];r.data.surahs.forEach(s=>s.ayahs.forEach(a=>{let t=a.text;if(a.numberInSurah==1&&s.number!=1)t=stripBism(t);
   Q.push({s:s.number,a:a.numberInSurah,w:t.split(" ").filter(Boolean).map(norm)})}));
- Q.forEach((v,i)=>{const e=[...v.w];for(let j=i+1;j<Q.length&&Q[j].s===v.s&&e.length<6;j++)e.push(...Q[j].w);v.e=e});
+ Q.forEach((v,i)=>{const e=[...v.w];for(let j=i+1;j<Q.length&&Q[j].s===v.s&&e.length<8;j++)e.push(...Q[j].w);v.e=e});
 }
 function detectSura(R0){
  const{C:R,L}=collapse(R0);let off=0;
  if(R.length>=4&&BISM.split(" ").every((w,k)=>sim(R[k],w)>=.55))off=4;
- const X=R.slice(off,off+6);if(X.length<3)return null;
+ const X=R.slice(off,off+8);if(X.length<2)return null;
  let best=null,second=0;
- for(const v of Q){const m=Math.min(X.length,v.e.length);if(m<3)continue;
+ for(const v of Q){const m=Math.min(X.length,v.e.length);if(m<2)continue;
   let sc=sim(X[0],v.e[0]);if(sc<.3)continue;for(let k=1;k<m;k++)sc+=sim(X[k],v.e[k]);sc/=m;
   if(!best||sc>best.sc){if(best&&best.v.s!==v.s)second=Math.max(second,best.sc);best={v,sc,m}}
   else if(v.s!==best.v.s&&sc>second)second=sc}
  const sn=+$("sens").value;
- const minSc=.5+.5*sn, minGap=Math.max(.05,sn*.15);
- if(best&&best.sc>=minSc&&(best.sc-second>=minGap||X.length>=6)){
+ const minSc=.35+.4*sn, minGap=Math.max(.03,sn*.10);
+ const strong2=X.length>=2&&best&&best.sc>=.85;
+ const strong3=X.length>=3&&best&&best.sc>=.7&&best.sc-second>=minGap;
+ if(best&&best.sc>=minSc&&(best.sc-second>=minGap||X.length>=6||strong2||strong3)){
   let raw=0;for(let k=0;k<off+best.m;k++)raw+=L[k];
   return{...best,off,raw};
  }
@@ -529,7 +531,7 @@ $("rec").onclick=async()=>{
    if(final)beepedThis=false;
   };
   me.onerror=e=>{if(e.error!=="no-speech"&&e.error!=="aborted")status("Erreur micro : "+e.error)};
-  me.onend=()=>{if(recOn&&me===rec)setTimeout(()=>{if(recOn){if(pos>0)allowBism=false;start()}},150)};
+  me.onend=()=>{if(recOn&&me===rec)setTimeout(()=>{if(recOn){if(pos>0)allowBism=false;start()}},50)};
   me.start();
  };
  recOn=true;requestWakeLock();$("rec").classList.add("on");$("rec").setAttribute("aria-pressed","true");$("rec").textContent="⏹ Arrêter";
