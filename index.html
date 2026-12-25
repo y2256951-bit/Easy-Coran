@@ -192,7 +192,7 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
   <div id="text"></div>
 </div>
 
-<p class="note">Correction : reconnaissance vocale du navigateur (Chrome, Edge ou Safari, micro requis, internet nécessaire). Un mot en <b style="color:var(--bad)">rouge</b> + bip = mot faux ou oublié : répétez-le pour continuer. Cet outil aide à la mémorisation mais ne remplace pas un enseignant qualifié pour le tajwid.</p>
+<p class="note">Correction : reconnaissance vocale du navigateur (Chrome, Edge ou Safari, micro requis, internet nécessaire). Un mot en <b style="color:var(--bad)">rouge</b> = mot faux ou oublié : répétez-le pour continuer. Cet outil aide à la mémorisation mais ne remplace pas un enseignant qualifié pour le tajwid.</p>
 
 </div>
 
@@ -213,10 +213,11 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
     <option value="0.55">Normal</option>
     <option value="0.7">Strict</option>
   </select>
-  <label>Quand je me trompe</label>
-  <select id="emode">
-    <option value="wait">Signaler l'erreur et attendre le bon mot</option>
-    <option value="go">Signaler l'erreur et continuer</option>
+  <label>Alerte en cas d'erreur</label>
+  <select id="alert">
+    <option value="both">🔊 Bip + 📳 Vibration</option>
+    <option value="bip">🔊 Bip uniquement</option>
+    <option value="vib">📳 Vibration uniquement</option>
   </select>
 
   <div class="sect">📖 Affichage</div>
@@ -312,10 +313,9 @@ function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let 
 const sim=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1);
 
 /* ============================================================
-   BIP UNIQUE + DOUBLE VIBRATION
+   ALERTE D'ERREUR : bip et/ou vibration selon le choix
    ============================================================ */
-function beep(){
-  // 1 seul bip court (0.15s)
+function playBeep(){
   try{
     const c=new (window.AudioContext||window.webkitAudioContext)(),
           o=c.createOscillator(),g=c.createGain();
@@ -325,8 +325,14 @@ function beep(){
     o.connect(g);g.connect(c.destination);
     o.start();o.stop(c.currentTime+.15);
   }catch(e){}
-  // Double vibration : vibrer - pause - vibrer
+}
+function playVibration(){
   try{ if(navigator.vibrate) navigator.vibrate([60,80,60]); }catch(e){}
+}
+function beep(){
+  const mode=($("alert")&&$("alert").value)||"both";
+  if(mode==="bip"||mode==="both") playBeep();
+  if(mode==="vib"||mode==="both") playVibration();
 }
 
 function hint(){ayat=[];words=[];$("text").innerHTML='<div class="hint">Pour écouter, choisissez une sourate. Pour réciter, appuyez sur « Réciter » et commencez : la sourate sera reconnue automatiquement.</div>'}
@@ -508,20 +514,10 @@ function stopRec(){recOn=false;releaseWakeLock();if(rec){rec.onend=null;rec.onre
 
 /* ============================================================
    GESTION DES CLASSES DES MOTS
-   - setCls : applique une classe à un mot
-   - okW : marque un mot correct
-   - clearBadExcept : nettoie TOUS les rouges sauf celui indiqué
    ============================================================ */
 const setCls=(i,c)=>{const e=$("w"+i);if(e)e.className=c};
 const okW=i=>{setCls(i,"w ok");beepedThis=false};
 const hit=(a,b)=>sim(a,b)>=+$("sens").value;
-function clearBadExcept(keepId){
-  document.querySelectorAll(".w.bad").forEach(el=>{
-    if(el.id!==keepId){
-      el.className=el.className.replace(/\bbad\b/,"").trim();
-    }
-  });
-}
 
 function getWords(e){
  const T=[];let final=true;
@@ -553,18 +549,7 @@ function advance(R,final){
   if(!isLast&&hit(r+R[lastLen+1],w)){okW(pos);pos++;errAt=-1;lastLen+=2;continue}
   if(isLast&&!final)break;
 
-  /* ---- Mode "signaler et continuer" ---- */
-  if($("emode").value==="go"){
-    clearBadExcept("w"+pos);        // efface tous les anciens rouges
-    setCls(pos,"w bad");             // marque CE mot en rouge
-    if(!beepedThis){beepedThis=true;beep()}
-    pos++;                           // avance au mot suivant
-    errAt=-1;
-    lastLen++;
-    continue;
-  }
-
-  /* ---- Mode "attendre" ---- */
+  /* ---- Erreur : signaler et ATTENDRE le bon mot ---- */
   if(errAt!==pos){errAt=pos;setCls(pos,"w bad")}
   if(!beepedThis){beepedThis=true;beep()}
   lastLen++;
@@ -696,7 +681,7 @@ $("pause").onclick=()=>{
 };
 function initOptions(){
  ["rep","speed"].forEach(id=>{const v=store.get("o_"+id);if(v!==null&&v!==undefined)$(id).value=v;$(id).addEventListener("change",()=>store.set("o_"+id,$(id).value))});
- ["sens","emode"].forEach(id=>{const v=store.get("o_"+id);if(v!==null&&v!==undefined)$(id).value=v;$(id).addEventListener("change",()=>store.set("o_"+id,$(id).value))});
+ ["sens","alert"].forEach(id=>{const v=store.get("o_"+id);if(v!==null&&v!==undefined)$(id).value=v;$(id).addEventListener("change",()=>store.set("o_"+id,$(id).value))});
  ["trans","memo"].forEach(id=>{const v=store.get("o_"+id);if(v!==null&&v!==undefined)$(id).checked=!!v;$(id).addEventListener("change",()=>store.set("o_"+id,$(id).checked))});
 }
 $("trans").onchange=$("memo").onchange=()=>{stopRec();render()};
@@ -777,7 +762,7 @@ function initPrayer(){
 })();
 
 /* ============================================================
-   INSTALLATION ASSISTÉE (Android / Chromium / iOS / Firefox)
+   INSTALLATION ASSISTÉE
    ============================================================ */
 let deferredPrompt=null;
 const installBox=$("installbox");
@@ -823,7 +808,7 @@ setTimeout(()=>{
 },3500);
 
 /* ---------- Téléchargement hors ligne ---------- */
-const CACHE_NAME="easy-coran-v4";
+const CACHE_NAME="easy-coran-v6";
 function isWholeSura(s){const l=getList(),k=$("reciter").value;return !!(l[k]&&l[k][s]&&l[k][s].whole)}
 function markWhole(s){const l=getList(),k=$("reciter").value;l[k]=l[k]||{};l[k][s]={whole:true,t:Date.now()};setList(l)}
 function unmarkWhole(s){const l=getList(),k=$("reciter").value;if(l[k]&&l[k][s]){delete l[k][s];setList(l)}}
