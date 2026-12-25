@@ -31,8 +31,6 @@ select:focus,input:focus{outline:2px solid var(--pri);border-color:transparent}
 button{flex:1;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;font-size:1rem;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(14,92,64,.25);transition:transform .1s}
 button:active{transform:scale(.97)}
 button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd);box-shadow:none}
-button.rec{padding:18px;font-size:1.1rem;border-radius:18px;background:linear-gradient(135deg,#c9a24b,#a98128);box-shadow:0 6px 16px rgba(169,129,40,.35)}
-button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse 1.4s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(224,58,58,.5)}70%{box-shadow:0 0 0 14px rgba(224,58,58,0)}100%{box-shadow:0 0 0 0 rgba(224,58,58,0)}}
 #text{direction:rtl;font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;font-size:2.15rem;line-height:2.7;text-align:right}
 .hint{direction:ltr;text-align:center;font:1rem/1.6 system-ui,sans-serif;color:var(--mut);padding:18px 6px}
@@ -119,6 +117,7 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
 .modes{display:flex;gap:8px;margin:6px 0 4px}
 .modes button{flex:1;padding:10px;border-radius:12px;font-size:.9rem;font-weight:700;background:var(--bg);color:var(--mut);border:1px solid var(--bd);box-shadow:none;cursor:pointer;transition:all .15s}
 .modes button.on{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(14,92,64,.25)}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
@@ -195,14 +194,12 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
     <div id="dltxt" style="font-size:.8rem;color:var(--mut);text-align:center;margin-top:6px"></div>
   </div>
 
-  <div class="btns"><button id="rec" class="rec" aria-pressed="false">🎤 Réciter</button></div>
   <div id="st"></div>
 </div>
 
 <div class="card">
   <div id="stickybar">
-    <div class="btns">
-      <button id="play">▶ Écouter</button>
+    <div class="btns" id="playBtnsRow">
       <button id="pause" class="sec">⏸ Pause</button>
       <button id="stop" class="sec">⏹ Stop</button>
     </div>
@@ -252,6 +249,10 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
   <div class="help-card">
     <h2>📖 Écouter</h2>
     <div class="item">
+      <b>Mode Écoute</b>
+      <span>Choisissez le mode <b>▶ Écoute</b> en haut. La sourate choisie démarre automatiquement. Utilisez Pause / Stop pour contrôler la lecture.</span>
+    </div>
+    <div class="item">
       <b>Choix de la sourate</b>
       <span>Choisissez la sourate que vous voulez écouter. Vous pouvez préciser un verset de début et un verset de fin.</span>
     </div>
@@ -267,6 +268,10 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
 
   <div class="help-card">
     <h2>🎤 Réciter</h2>
+    <div class="item">
+      <b>Mode Récitation</b>
+      <span>Choisissez le mode <b>🎤 Récitation</b> en haut. Le micro démarre automatiquement : récitez et l'application vous corrige.</span>
+    </div>
     <div class="item">
       <b>Sensibilité de la correction</b>
       <span>Plus la sensibilité est « souple », plus l'application tolère de petites différences de prononciation. « Strict » exige une prononciation très proche du texte.</span>
@@ -363,7 +368,7 @@ const AUDIO="https://everyayah.com/data/",BISM="بسم الله الرحمن ا�
 const FAW={"الم":["الف","لام","ميم"],"المص":["الف","لام","ميم","صاد"],"الر":["الف","لام","را"],"المر":["الف","لام","ميم","را"],"كهيعص":["كاف","ها","يا","عين","صاد"],"طه":["طا","ها"],"طسم":["طا","سين","ميم"],"طس":["طا","سين"],"يس":["يا","سين"],"ص":["صاد"],"حم":["حا","ميم"],"عسق":["عين","سين","قاف"],"ق":["قاف"],"ن":["نون"]};
 const FK=Object.keys(FAW).sort((a,b)=>FAW[b].length-FAW[a].length);
 let fw=[],loops=0,ayat=[],words=[],audio=new Audio(),playing=false,recOn=false,rec=null,Q=null,busy=false;
-let currentMode="listen"; // "listen" | "recite"
+let currentMode="listen";
 const pad=n=>String(n).padStart(3,"0");
 const norm=s=>s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").trim();
 const status=t=>$("st").textContent=t;
@@ -397,7 +402,7 @@ function beep(){
 
 function hint(){
   ayat=[];words=[];
-  $("text").innerHTML='<div class="hint">Pour écouter, choisissez une sourate. Pour réciter, appuyez sur « Réciter » et commencez : la sourate sera reconnue automatiquement.</div>';
+  $("text").innerHTML='<div class="hint">Choisissez une sourate. Le mode <b>▶ Écoute</b> lance la lecture, le mode <b>🎤 Récitation</b> active le micro.</div>';
 }
 /* ---------- Cache applicatif (localStorage) ---------- */
 const store={
@@ -411,7 +416,7 @@ const setList=l=>{try{localStorage.setItem("dl_list",JSON.stringify(l))}catch(e)
 async function getJSON(url){const r=await fetch(url);if(!r.ok)throw 0;return await r.json()}
 
 /* ============================================================
-   CONSTRUCTION DE LA LISTE DES SOURATES (selon mode)
+   LISTE DES SOURATES (selon mode)
    ============================================================ */
 function buildSuraOptions(){
   if(!window.suras)return;
@@ -426,29 +431,25 @@ function buildSuraOptions(){
   if(prev&&$("sura").querySelector(`option[value="${prev}"]`))$("sura").value=prev;
 }
 
+/* ============================================================
+   MODE : Écoute / Récitation
+   ============================================================ */
 function setMode(m){
   currentMode=m;
   document.querySelectorAll(".modes button").forEach(b=>b.classList.toggle("on",b.dataset.mode===m));
-  // Adapter l'interface
-  const recBlock=$("rec");
-  const playBtns=document.querySelectorAll("#play,#pause,#stop");
-  if(m==="listen"){
-    recBlock.style.display="";
-    playBtns.forEach(b=>b.style.display="");
-  }else{
-    recBlock.style.display="";
-    playBtns.forEach(b=>b.style.display="");
-  }
-  // Filtrer/renommer les sourates
-  buildSuraOptions();
-  status("");
+  // Arrêter tout ce qui tourne
   stopRec();
-  audio.pause();playing=false;
+  playing=false;
+  try{audio.pause()}catch(e){}
+  status("");
+  buildSuraOptions();
   store.set("o_mode",m);
+  // En mode Écoute : si sourate choisie, lancer lecture
+  // En mode Récitation : le micro sera lancé par l'utilisateur en touchant à nouveau
 }
 
 document.querySelectorAll(".modes button").forEach(b=>{
-  b.onclick=()=>{setMode(b.dataset.mode);};
+  b.onclick=()=>setMode(b.dataset.mode);
 });
 
 async function init(){
@@ -528,10 +529,22 @@ function setupMS(){
  audio.addEventListener("play",()=>msState("playing"));
  audio.addEventListener("pause",()=>msState("paused"));
 }
-const resumeMsg=()=>status("Lecture bloquée : touchez ▶ Écouter pour reprendre");
+const resumeMsg=()=>status("Lecture bloquée : touchez ▶ Reprendre");
 let userPause=false;const pre=new Audio();pre.preload="auto";
 audio.addEventListener("pause",()=>{if(playing&&!userPause&&!audio.ended)setTimeout(()=>{if(playing&&!userPause&&audio.paused&&!audio.ended)audio.play().catch(()=>{})},300)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&playing&&!userPause&&audio.paused)audio.play().catch(()=>{})});
+
+function startListen(){
+ if(!$("sura").value){status("Choisissez d'abord une sourate pour l'écouter");return}
+ requestWakeLock();
+ userPause=false;$("pause").textContent="⏸ Pause";
+ stopRec();
+ audio.pause();
+ playing=true;loops=0;
+ render();
+ document.querySelectorAll(".w.h").forEach(e=>e.classList.remove("h"));
+ if($("reciter").value==="hs")playWhole();else playAt(0);
+}
 
 function playAt(k){
  if(!playing){status("");return}
@@ -607,15 +620,12 @@ function syncReciter(){
  buildSuraOptions();
 }
 $("reciter").onchange=syncReciter;
-$("play").onclick=()=>{
- if(!$("sura").value){status("Choisissez d'abord une sourate pour l'écouter");return}
- requestWakeLock();
- userPause=false;$("pause").textContent="⏸ Pause";stopRec();audio.pause();playing=true;loops=0;render();document.querySelectorAll(".w.h").forEach(e=>e.classList.remove("h"));if($("reciter").value==="hs")playWhole();else playAt(0)};
+
 $("stop").onclick=()=>{playing=false;userPause=false;releaseWakeLock();$("pause").textContent="⏸ Pause";audio.pause();document.querySelectorAll(".v").forEach(e=>e.classList.remove("cur"));status("")};
 
-/* ---------- Récitation (verrouillée, ordre strict, sans saut) ---------- */
+/* ---------- Récitation ---------- */
 let pos=0,errAt=-1,lastLen=0,beepedThis=false,allowBism=false,detect=false,detKey="";
-function stopRec(){recOn=false;releaseWakeLock();if(rec){rec.onend=null;rec.onresult=null;try{rec.stop()}catch(e){}rec=null}$("rec").classList.remove("on");$("rec").setAttribute("aria-pressed","false");$("rec").textContent="🎤 Réciter"}
+function stopRec(){recOn=false;releaseWakeLock();if(rec){rec.onend=null;rec.onresult=null;try{rec.stop()}catch(e){}rec=null}}
 
 const setCls=(i,c)=>{const e=$("w"+i);if(e)e.className=c};
 const okW=i=>{setCls(i,"w ok");beepedThis=false};
@@ -658,7 +668,7 @@ function advance(R,final){
 }
 
 /* ============================================================
-   DÉTECTION DE SOURATE — version stricte anti-saut
+   DÉTECTION DE SOURATE
    ============================================================ */
 function collapse(R){const C=[],L=[];let i=0;
  while(i<R.length){let done=false;
@@ -729,14 +739,16 @@ async function onDetected(d){
  busy=false;
 }
 
-$("rec").onclick=async()=>{
- if(recOn){stopRec();status("Récitation terminée");return}
+function startRecite(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){status("Reconnaissance vocale non supportée : utilisez Chrome, Edge ou Safari.");return}
  playing=false;audio.pause();
  detect=true;$("sura").value="";window.cur=null;
- if(detect){if(!Q)status("Chargement du Coran…");try{await loadQ()}catch(e){status("Impossible de charger le Coran (internet requis)");return}hint()}
- else render();
+ if(detect){
+   if(!Q)status("Chargement du Coran…");
+   try{loadQ().catch(()=>{})}catch(e){status("Impossible de charger le Coran (internet requis)");return}
+   hint();
+ }
  pos=0;errAt=-1;lastLen=0;beepedThis=false;detKey="";
  allowBism=!detect&&ayat[0]===1&&+$("sura").value!==1;
  const start=()=>{
@@ -756,10 +768,10 @@ $("rec").onclick=async()=>{
   me.onend=()=>{if(recOn&&me===rec)setTimeout(()=>{if(recOn){if(pos>0)allowBism=false;start()}},60)};
   me.start();
  };
- recOn=true;requestWakeLock();$("rec").classList.add("on");$("rec").setAttribute("aria-pressed","true");$("rec").textContent="⏹ Arrêter";
+ recOn=true;requestWakeLock();
  status(detect?"🎤 Commencez à réciter, la sourate sera reconnue…":"🎤 Récitez le passage affiché…");
  start();
-};
+}
 
 $("speed").onchange=()=>{audio.defaultPlaybackRate=audio.playbackRate=+$("speed").value};
 /* ---------- Pause / reprise, écoute d'un mot ---------- */
@@ -786,8 +798,16 @@ function initOptions(){
  ["trans","memo"].forEach(id=>{const v=store.get("o_"+id);if(v!==null&&v!==undefined)$(id).checked=!!v;$(id).addEventListener("change",()=>store.set("o_"+id,$(id).checked))});
 }
 $("trans").onchange=$("memo").onchange=()=>{stopRec();render()};
-$("sura").onchange=()=>{stopRec();store.set("o_last_sura",$("sura").value);loadSura();updateDlButton()};
+$("sura").onchange=()=>{
+ stopRec();
+ store.set("o_last_sura",$("sura").value);
+ loadSura().then(()=>{
+   if(currentMode==="listen")startListen();
+ }).catch(()=>{});
+ updateDlButton();
+};
 $("from").onchange=$("to").onchange=()=>{stopRec();render()};
+
 /* ---------- Heures de prière ---------- */
 const PR=[["Fajr","الفجر","Fajr"],["Dhuhr","الظهر","Dhuhr"],["Asr","العصر","Asr"],["Maghrib","المغرب","Maghrib"],["Isha","العشاء","Isha"]];
 let ptimes=null;
@@ -1034,19 +1054,11 @@ $("dl").onclick=downloadBtnHandler;
 initOptions();setupMS();init();initPrayer();
 setTimeout(()=>loadQ(true).catch(()=>{}),1500);
 setTimeout(updateDlButton,800);
-/* ---------- Service worker (robuste) ---------- */
+
+/* ---------- Service worker ---------- */
 if("serviceWorker"in navigator){
  navigator.serviceWorker.register("sw.js",{scope:"./"}).then(reg=>{
   console.log("SW enregistré, scope:",reg.scope);
-  reg.addEventListener("updatefound",()=>{
-   const nw=reg.installing;
-   if(!nw)return;
-   nw.addEventListener("statechange",()=>{
-    if(nw.state==="activated"&&navigator.serviceWorker.controller){
-     console.log("Nouveau SW activé — rechargement recommandé");
-    }
-   });
-  });
  }).catch(err=>console.warn("SW échec:",err));
  navigator.serviceWorker.addEventListener("message",e=>console.log("Message SW:",e.data));
 }
