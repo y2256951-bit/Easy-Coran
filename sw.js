@@ -1,43 +1,115 @@
-const C="easy-coran-v6";
-const SHELL=["./","index.html","manifest.webmanifest"];
-const CACHEABLE_HOSTS=["api.alquran.cloud","everyayah.com","cdn.mp3quran.net","audio.qurancdn.com","api.aladhan.com"];
-const MAX_ENTRIES=1500;
+/* Service Worker — Hafd al-Qur'an
+   Stratégie :
+   - App shell (HTML, manifest, icônes) : cache-first + revalidation
+   - API AlQuran Cloud : network-first, fallback cache
+   - Audio everyayah / mp3quran / qurancdn : cache-first (géré aussi par downloadRange)
+*/
+const VERSION = "hafd-v5";
+const SHELL = `${VERSION}-shell`;
+const API   = `${VERSION}-api`;
+const AUDIO = `${VERSION}-audio`;
 
-self.addEventListener("install",e=>{
-  e.waitUntil(caches.open(C).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>console.warn("SW: échec cache",u))))).then(()=>self.skipWaiting()));
+const SHELL_ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest"
+];
+
+const SHELL_HOSTS = [location.host];
+const API_HOSTS   = ["api.alquran.cloud"];
+const AUDIO_HOSTS = [
+  "everyayah.com",
+  "cdn.mp3quran.net",
+  "audio.qurancdn.com"
+];
+
+self.addEventListener("install", e => {
+  e.waitUntil(
+    caches.open(SHELL)
+      .then(c => c.addAll(SHELL_ASSETS).catch(() => {}))
+      .then(() => self.skipWaiting())
+  );
 });
-self.addEventListener("activate",e=>{
-  e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
-});
-async function trimCache(){
-  try{
-    const c=await caches.open(C);const keys=await c.keys();
-    if(keys.length<=MAX_ENTRIES)return;
-    const n=keys.length-MAX_ENTRIES;
-    await Promise.all(keys.slice(0,n).map(k=>c.delete(k)));
-  }catch(e){}
-}
-self.addEventListener("fetch",e=>{
-  const r=e.request;if(r.method!=="GET")return;
-  let u;try{u=new URL(r.url)}catch(_){return}
-  if(u.protocol!=="http:"&&u.protocol!=="https:")return;
-  const isSameOrigin=u.hostname===location.hostname;
-  const isCacheable=CACHEABLE_HOSTS.some(h=>u.hostname===h||u.hostname.endsWith("."+h));
-  if(!isSameOrigin&&!isCacheable)return;
-  e.respondWith((async()=>{
-    const cache=await caches.open(C);
-    const cached=await cache.match(r);
-    const preferCache=!isSameOrigin||r.destination==="audio"||r.destination==="";
-    if(preferCache&&cached)return cached;
-    try{
-      const res=await fetch(r);
-      if(res&&res.ok&&res.type!=="opaque"){await cache.put(r,res.clone());trimCache().catch(()=>{});}
-      return res;
-    }catch(err){
-      if(cached)return cached;
-      if(r.mode==="navigate"){const fb=await cache.match("index.html");if(fb)return fb;}
-      return new Response("",{status:504,statusText:"Offline"});
-    }
+
+self.addEventListener("activate", e => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys.filter(k => !k.startsWith(VERSION)).map(k => caches.delete(k))
+    );
+    await self.clients.claim();
   })());
 });
-self.addEventListener("message",e=>{if(e.data==="skipWaiting")self.skipWaiting();});
+
+self.addEventListener("message", e => {
+  if (e.data === "skipWaiting") self.skipWaiting();
+});
+
+self.addEventListener("fetch", event => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.protocol !== "http:" && url.protocol !== "https:") return;
+
+  // 1) API : network-first, cache en secours
+  if (API_HOSTS.includes(url.hostname)) {
+    event.respondWith(networkFirst(req, API));
+    return;
+  }
+
+  // 2) Audio : cache-first (les téléchargements offline passent par caches)
+  if (AUDIO_HOSTS.some(h => url.hostname.endsWith(h))) {
+    event.respondWith(cacheFirst(req, AUDIO));
+    return;
+  }
+
+  // 3) App shell : cache-first + revalidation en arrière-plan
+  if (SHELL_HOSTS.includes(url.hostname)) {
+    event.respondWith(staleWhileRevalidate(req, SHELL));
+    return;
+  }
+
+  // 4) Autres : réseau direct
+});
+
+async function networkFirst(req, cacheName) {
+  const cache = await caches.open(cacheName);
+  try {
+    const res = await fetch(req);
+    if (res && res.ok) cache.put(req, res.clone());
+    return res;
+  } catch (e) {
+    const cached = await cache.match(req);
+    if (cached) return cached;
+    return new Response(JSON.stringify({ error: "offline" }), {
+      status: 503, headers: { "Content-Type": "application/json" }
+    });
+  }
+}
+
+async function cacheFirst(req, cacheName) {
+  const cache = await caches.open(cacheName);
+  const hit = await cache.match(req, { ignoreVary: true });
+  if (hit) return hit;
+  try {
+    const res = await fetch(req);
+    if (res && res.ok) cache.put(req, res.clone());
+    return res;
+  } catch (e) {
+    return new Response("", { status: 504 });
+  }
+}
+
+async function staleWhileRevalidate(req, cacheName) {
+  const cache = await caches.open(cacheName);
+  const hit = await cache.match(req);
+  const network = fetch(req)
+    .then(res => {
+      if (res && res.ok) cache.put(req, res.clone());
+      return res;
+    })
+    .catch(() => null);
+  if (hit) return hit;
+  const res = await network;
+  return res || new Response("", { status: 504 });
+}
