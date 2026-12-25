@@ -119,6 +119,7 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
 .action-row{display:flex;gap:10px;margin-top:14px}
 .action-row button{padding:16px 10px;font-size:1rem;border-radius:16px}
 .action-row button.active{outline:3px solid var(--gold);outline-offset:2px}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
@@ -272,7 +273,7 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
     <h2>🎤 Réciter</h2>
     <div class="item">
       <b>Bouton 🎤 Récitation</b>
-      <span>Appuyez sur <b>🎤 Récitation</b> (sous la sourate) pour activer le micro. Récitez le passage affiché, l'application vous corrige.</span>
+      <span>Appuyez sur <b>🎤 Récitation</b> (sous la sourate) pour activer le micro. Récitez le passage affiché, l'application vous corrige. Le bouton devient <b>⏹ Arrêter</b> pendant la récitation.</span>
     </div>
     <div class="item">
       <b>Sensibilité de la correction</b>
@@ -577,7 +578,14 @@ $("stop").onclick=()=>{playing=false;userPause=false;releaseWakeLock();$("pause"
 
 /* ---------- Récitation ---------- */
 let pos=0,errAt=-1,lastLen=0,beepedThis=false,allowBism=false,detect=false,detKey="";
-function stopRec(){recOn=false;releaseWakeLock();if(rec){rec.onend=null;rec.onresult=null;try{rec.stop()}catch(e){}rec=null}}
+function stopRec(){
+  recOn=false;releaseWakeLock();
+  if(rec){rec.onend=null;rec.onresult=null;try{rec.stop()}catch(e){}rec=null}
+  // Restaurer l'affichage : boutons Pause/Stop visibles, bouton Récitation normal
+  $("playBtnsRow").classList.remove("hidden");
+  $("btnRecite").textContent="🎤 Récitation";
+  $("btnRecite").classList.remove("on");
+}
 
 const setCls=(i,c)=>{const e=$("w"+i);if(e)e.className=c};
 const okW=i=>{setCls(i,"w ok");beepedThis=false};
@@ -738,6 +746,8 @@ $("btnListen").onclick=()=>{
   stopRec();
   audio.pause();playing=false;userPause=false;
   $("pause").textContent="⏸ Pause";
+  // Afficher les boutons Pause/Stop pour l'écoute
+  $("playBtnsRow").classList.remove("hidden");
   requestWakeLock();
   playing=true;loops=0;
   render();
@@ -748,6 +758,9 @@ $("btnListen").onclick=()=>{
 $("btnRecite").onclick=()=>{
   if(recOn){stopRec();markActive(null);status("Récitation terminée");return}
   playing=false;audio.pause();
+  // Masquer Pause/Stop pendant la récitation
+  $("playBtnsRow").classList.add("hidden");
+  $("btnRecite").textContent="⏹ Arrêter";
   markActive("recite");
   startRecite();
 };
