@@ -312,10 +312,10 @@ function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let 
 const sim=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1);
 
 /* ============================================================
-   BIP UNIQUE + DOUBLE VIBRATION (correction d'erreur)
+   BIP UNIQUE + DOUBLE VIBRATION
    ============================================================ */
 function beep(){
-  // Un seul bip court (0.15s)
+  // 1 seul bip court (0.15s)
   try{
     const c=new (window.AudioContext||window.webkitAudioContext)(),
           o=c.createOscillator(),g=c.createGain();
@@ -507,21 +507,21 @@ let pos=0,errAt=-1,lastLen=0,beepedThis=false,allowBism=false,detect=false,detKe
 function stopRec(){recOn=false;releaseWakeLock();if(rec){rec.onend=null;rec.onresult=null;try{rec.stop()}catch(e){}rec=null}$("rec").classList.remove("on");$("rec").setAttribute("aria-pressed","false");$("rec").textContent="🎤 Réciter"}
 
 /* ============================================================
-   setCls : nettoie automatiquement les anciens mots rouges
-   quand on en marque un nouveau
+   GESTION DES CLASSES DES MOTS
+   - setCls : applique une classe à un mot
+   - okW : marque un mot correct
+   - clearBadExcept : nettoie TOUS les rouges sauf celui indiqué
    ============================================================ */
-const setCls=(i,c)=>{
-  const e=$("w"+i);
-  if(!e)return;
-  if(c.includes("bad")){
-    document.querySelectorAll(".w.bad").forEach(el=>{
-      if(el.id!=="w"+i) el.className=el.className.replace(/\bbad\b/,"").trim();
-    });
-  }
-  e.className=c;
-};
+const setCls=(i,c)=>{const e=$("w"+i);if(e)e.className=c};
 const okW=i=>{setCls(i,"w ok");beepedThis=false};
 const hit=(a,b)=>sim(a,b)>=+$("sens").value;
+function clearBadExcept(keepId){
+  document.querySelectorAll(".w.bad").forEach(el=>{
+    if(el.id!==keepId){
+      el.className=el.className.replace(/\bbad\b/,"").trim();
+    }
+  });
+}
 
 function getWords(e){
  const T=[];let final=true;
@@ -555,9 +555,10 @@ function advance(R,final){
 
   /* ---- Mode "signaler et continuer" ---- */
   if($("emode").value==="go"){
-    setCls(pos,"w bad");        // marque CE mot en rouge (nettoie les précédents)
+    clearBadExcept("w"+pos);        // efface tous les anciens rouges
+    setCls(pos,"w bad");             // marque CE mot en rouge
     if(!beepedThis){beepedThis=true;beep()}
-    pos++;                       // passe au mot suivant
+    pos++;                           // avance au mot suivant
     errAt=-1;
     lastLen++;
     continue;
