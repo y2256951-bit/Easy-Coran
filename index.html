@@ -53,22 +53,6 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
 .pc.nx{background:rgba(246,227,168,.22);outline:1px solid #f6e3a8}
 .pinfo{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;margin-top:8px}
 .pray select{margin-top:8px;padding:6px 8px;font-size:.75rem;background:rgba(255,255,255,.92);color:#1b2a23;border:0}
-.hero .gear{
-  position:absolute;top:12px;right:14px;
-  width:48px;height:48px;padding:0;
-  display:flex;align-items:center;justify-content:center;
-  border:2px solid #fff;border-radius:50%;
-  background:linear-gradient(135deg,#e03a3a,#b82020);
-  color:#fff;font-size:1.35rem;line-height:1;
-  box-shadow:0 4px 14px rgba(184,32,32,.45);
-  cursor:pointer;z-index:2;
-}
-.hero .gear:active{transform:scale(.94)}
-.hero .gear.pulse{animation:gearp 1.5s ease-in-out 3}
-@keyframes gearp{
-  0%,100%{box-shadow:0 4px 14px rgba(184,32,32,.45)}
-  50%{box-shadow:0 4px 14px rgba(184,32,32,.45),0 0 0 8px rgba(224,58,58,.25)}
-}
 #gearbar{
   display:flex;align-items:center;justify-content:center;gap:8px;
   width:100%;padding:12px;margin:0 0 14px;
@@ -131,11 +115,14 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
 .help-card .item b{display:block;font-size:.95rem;margin-bottom:4px;color:var(--tx)}
 .help-card .item span{font-size:.85rem;color:var(--mut);line-height:1.5}
 .help-card .tip{margin-top:14px;padding:10px 12px;background:rgba(201,162,75,.12);border-left:3px solid var(--gold);border-radius:8px;font-size:.82rem;color:var(--mut);line-height:1.5}
+/* ---------- Mode (Écoute / Récitation) ---------- */
+.modes{display:flex;gap:8px;margin:6px 0 4px}
+.modes button{flex:1;padding:10px;border-radius:12px;font-size:.9rem;font-weight:700;background:var(--bg);color:var(--mut);border:1px solid var(--bd);box-shadow:none;cursor:pointer;transition:all .15s}
+.modes button.on{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(14,92,64,.25)}
 </style>
 </head>
 <body>
 <header class="hero">
-  <button id="gear" class="gear" aria-label="Réglages">⚙️</button>
   <div class="ar">حفظ القرآن</div>
   <h1>Apprendre le Coran</h1>
   <div class="sub">Hafd al-Qur'an · Écouter · Réciter · Corriger</div>
@@ -175,7 +162,14 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
 
 <div id="mainpage">
 <div class="card">
-  <div class="sect">📖 Écoute</div>
+  <div class="sect">📖 Écoute / Récitation</div>
+
+  <label>Mode</label>
+  <div class="modes">
+    <button id="mode-listen" class="on" data-mode="listen">▶ Écoute</button>
+    <button id="mode-recite" data-mode="recite">🎤 Récitation</button>
+  </div>
+
   <label>Sourate</label>
   <select id="sura"></select>
   <div class="row">
@@ -308,7 +302,7 @@ window.addEventListener("error",e=>{
 window.addEventListener("unhandledrejection",e=>{console.error("Promise rejection:",e.reason)});
 
 /* ============================================================
-   CORRECTIF DÉFENSIF : Bouton ⚙️ et page Options
+   NAVIGATION : page principale / options / aide
    ============================================================ */
 (function(){
   function showPage(){
@@ -325,87 +319,51 @@ window.addEventListener("unhandledrejection",e=>{console.error("Promise rejectio
   window.showPage=showPage;
   window.addEventListener("hashchange",showPage);
 
-  function attachGear(){
-    const g=document.getElementById("gear");
-    const b=document.getElementById("gearbar");
-    const openOpt=function(e){
-      e.preventDefault();e.stopPropagation();
-      window.__optOpen=true;window.__helpOpen=false;
-      try{location.hash="options"}catch(_){}
-      showPage();
-    };
-    if(g&&!g.__attached){g.__attached=true;g.onclick=openOpt}
-    if(b&&!b.__attached){b.__attached=true;b.onclick=openOpt}
-    try{
-      const st=window.localStorage;
-      if(st&&!st.getItem("o_gear_hint")&&g){
-        g.classList.add("pulse");
-        st.setItem("o_gear_hint","1");
-        setTimeout(()=>g.classList.remove("pulse"),5000);
-      }
-    }catch(_){}
-    return !!(g||b);
-  }
-  window.attachGear=attachGear;
-
-  function attachBack(){
-    const b=document.getElementById("back");
-    if(!b)return false;
-    if(b.__attached)return true;
+  function attachOpen(id,flag,hash){
+    const b=document.getElementById(id);
+    if(!b||b.__attached)return !!b;
     b.__attached=true;
     b.onclick=function(e){
       e.preventDefault();e.stopPropagation();
-      window.__optOpen=false;
+      window[flag]=true;
+      if(flag==="__optOpen")window.__helpOpen=false;
+      if(flag==="__helpOpen")window.__optOpen=false;
+      try{location.hash=hash}catch(_){}
+      showPage();
+    };
+    return true;
+  }
+  function attachBack(id,flag){
+    const b=document.getElementById(id);
+    if(!b||b.__attached)return !!b;
+    b.__attached=true;
+    b.onclick=function(e){
+      e.preventDefault();e.stopPropagation();
+      window[flag]=false;
       try{history.replaceState(null,"",location.pathname+location.search)}catch(_){}
       showPage();
     };
     return true;
   }
 
-  function attachHelp(){
-    const b=document.getElementById("helpbar");
-    if(!b||b.__attached)return !!b;
-    b.__attached=true;
-    b.onclick=function(e){
-      e.preventDefault();e.stopPropagation();
-      window.__helpOpen=true;window.__optOpen=false;
-      try{location.hash="help"}catch(_){}
-      showPage();
-    };
-    return true;
-  }
+  const g=()=>attachOpen("gearbar","__optOpen","options");
+  const h=()=>attachOpen("helpbar","__helpOpen","help");
+  const bb=()=>attachBack("back","__optOpen");
+  const hb=()=>attachBack("helpback","__helpOpen");
 
-  function attachHelpBack(){
-    const b=document.getElementById("helpback");
-    if(!b||b.__attached)return !!b;
-    b.__attached=true;
-    b.onclick=function(e){
-      e.preventDefault();e.stopPropagation();
-      window.__helpOpen=false;
-      try{history.replaceState(null,"",location.pathname+location.search)}catch(_){}
-      showPage();
-    };
-    return true;
-  }
-
-  if(!attachGear())document.addEventListener("DOMContentLoaded",attachGear);
-  if(!attachBack())document.addEventListener("DOMContentLoaded",attachBack);
-  if(!attachHelp())document.addEventListener("DOMContentLoaded",attachHelp);
-  if(!attachHelpBack())document.addEventListener("DOMContentLoaded",attachHelpBack);
-  setTimeout(attachGear,300);
-  setTimeout(attachBack,300);
-  setTimeout(attachHelp,300);
-  setTimeout(attachHelpBack,300);
-  setTimeout(attachGear,1000);
-  setTimeout(attachBack,1000);
-  setTimeout(attachHelp,1000);
-  setTimeout(attachHelpBack,1000);
+  if(!g())document.addEventListener("DOMContentLoaded",g);
+  if(!h())document.addEventListener("DOMContentLoaded",h);
+  if(!bb())document.addEventListener("DOMContentLoaded",bb);
+  if(!hb())document.addEventListener("DOMContentLoaded",hb);
+  setTimeout(()=>{g();h();bb();hb()},300);
+  setTimeout(()=>{g();h();bb();hb()},1000);
 })();
 
 const AUDIO="https://everyayah.com/data/",BISM="بسم الله الرحمن الرحيم";
 const FAW={"الم":["الف","لام","ميم"],"المص":["الف","لام","ميم","صاد"],"الر":["الف","لام","را"],"المر":["الف","لام","ميم","را"],"كهيعص":["كاف","ها","يا","عين","صاد"],"طه":["طا","ها"],"طسم":["طا","سين","ميم"],"طس":["طا","سين"],"يس":["يا","سين"],"ص":["صاد"],"حم":["حا","ميم"],"عسق":["عين","سين","قاف"],"ق":["قاف"],"ن":["نون"]};
 const FK=Object.keys(FAW).sort((a,b)=>FAW[b].length-FAW[a].length);
 let fw=[],loops=0,ayat=[],words=[],audio=new Audio(),playing=false,recOn=false,rec=null,Q=null,busy=false;
+let currentMode="listen"; // "listen" | "recite"
 const pad=n=>String(n).padStart(3,"0");
 const norm=s=>s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").trim();
 const status=t=>$("st").textContent=t;
@@ -437,7 +395,10 @@ function beep(){
   if(mode==="vib"||mode==="both") playVibration();
 }
 
-function hint(){ayat=[];words=[];$("text").innerHTML='<div class="hint">Pour écouter, choisissez une sourate. Pour réciter, appuyez sur « Réciter » et commencez : la sourate sera reconnue automatiquement.</div>'}
+function hint(){
+  ayat=[];words=[];
+  $("text").innerHTML='<div class="hint">Pour écouter, choisissez une sourate. Pour réciter, appuyez sur « Réciter » et commencez : la sourate sera reconnue automatiquement.</div>';
+}
 /* ---------- Cache applicatif (localStorage) ---------- */
 const store={
  get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
@@ -448,13 +409,54 @@ const getList=()=>{try{return JSON.parse(localStorage.getItem("dl_list"))||{}}ca
 const setList=l=>{try{localStorage.setItem("dl_list",JSON.stringify(l))}catch(e){}};
 
 async function getJSON(url){const r=await fetch(url);if(!r.ok)throw 0;return await r.json()}
+
+/* ============================================================
+   CONSTRUCTION DE LA LISTE DES SOURATES (selon mode)
+   ============================================================ */
+function buildSuraOptions(){
+  if(!window.suras)return;
+  const dl=getList(),rec=$("reciter").value;
+  const isDl=n=>dl[rec]&&dl[rec][n]&&dl[rec][n].whole;
+  const prev=$("sura").value;
+  const placeholder = currentMode==="listen"
+    ? "— Choisir une sourate (écoute) —"
+    : "— Choisir une sourate (récitation) —";
+  $("sura").innerHTML='<option value="">'+placeholder+'</option>'+
+    window.suras.map(s=>`<option value="${s.number}">${isDl(s.number)?"✅ ":""}${s.number}. ${s.englishName} — ${s.name} (${s.numberOfAyahs})</option>`).join("");
+  if(prev&&$("sura").querySelector(`option[value="${prev}"]`))$("sura").value=prev;
+}
+
+function setMode(m){
+  currentMode=m;
+  document.querySelectorAll(".modes button").forEach(b=>b.classList.toggle("on",b.dataset.mode===m));
+  // Adapter l'interface
+  const recBlock=$("rec");
+  const playBtns=document.querySelectorAll("#play,#pause,#stop");
+  if(m==="listen"){
+    recBlock.style.display="";
+    playBtns.forEach(b=>b.style.display="");
+  }else{
+    recBlock.style.display="";
+    playBtns.forEach(b=>b.style.display="");
+  }
+  // Filtrer/renommer les sourates
+  buildSuraOptions();
+  status("");
+  stopRec();
+  audio.pause();playing=false;
+  store.set("o_mode",m);
+}
+
+document.querySelectorAll(".modes button").forEach(b=>{
+  b.onclick=()=>{setMode(b.dataset.mode);};
+});
+
 async function init(){
  try{
   const r=await getJSON("https://api.alquran.cloud/v1/surah");
   window.suras=r.data;
-  const dl=getList(),rec=$("reciter").value;
-  const isDl=n=>dl[rec]&&dl[rec][n]&&dl[rec][n].whole;
-  $("sura").innerHTML='<option value="">— Choisir une sourate (écoute) —</option>'+r.data.map(s=>`<option value="${s.number}">${isDl(s.number)?"✅ ":""}${s.number}. ${s.englishName} — ${s.name} (${s.numberOfAyahs})</option>`).join("");
+  const savedMode=store.get("o_mode")||"listen";
+  setMode(savedMode);
   const lastSura=store.get("o_last_sura");
   if(lastSura&&suras[+lastSura-1]){$("sura").value=lastSura;loadSura().catch(()=>{})}
   else hint();
@@ -602,6 +604,7 @@ function syncReciter(){
  if(hs&&$("sura").value){$("from").value=1;$("to").value=suras[+$("sura").value-1].numberOfAyahs;render()}
  status(hs?"Ce récitant lit la sourate entière (pas de choix de versets).":"");
  updateDlButton();
+ buildSuraOptions();
 }
 $("reciter").onchange=syncReciter;
 $("play").onclick=()=>{
@@ -614,9 +617,6 @@ $("stop").onclick=()=>{playing=false;userPause=false;releaseWakeLock();$("pause"
 let pos=0,errAt=-1,lastLen=0,beepedThis=false,allowBism=false,detect=false,detKey="";
 function stopRec(){recOn=false;releaseWakeLock();if(rec){rec.onend=null;rec.onresult=null;try{rec.stop()}catch(e){}rec=null}$("rec").classList.remove("on");$("rec").setAttribute("aria-pressed","false");$("rec").textContent="🎤 Réciter"}
 
-/* ============================================================
-   GESTION DES CLASSES DES MOTS
-   ============================================================ */
 const setCls=(i,c)=>{const e=$("w"+i);if(e)e.className=c};
 const okW=i=>{setCls(i,"w ok");beepedThis=false};
 const hit=(a,b)=>sim(a,b)>=+$("sens").value;
@@ -651,7 +651,6 @@ function advance(R,final){
   if(!isLast&&hit(r+R[lastLen+1],w)){okW(pos);pos++;errAt=-1;lastLen+=2;continue}
   if(isLast&&!final)break;
 
-  /* ---- Erreur : signaler et ATTENDRE le bon mot ---- */
   if(errAt!==pos){errAt=pos;setCls(pos,"w bad")}
   if(!beepedThis){beepedThis=true;beep()}
   lastLen++;
