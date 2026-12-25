@@ -310,8 +310,24 @@ const stripBism=t=>{const p=t.split(" ");return norm(p.slice(0,4).join(" "))===B
 function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=new Array(n+1),c=new Array(n+1);for(let j=0;j<=n;j++)p[j]=j;
  for(let i=1;i<=m;i++){c[0]=i;const ai=a.charCodeAt(i-1);for(let j=1;j<=n;j++){const t=p[j-1]+(ai===b.charCodeAt(j-1)?0:1),u=p[j]+1,v=c[j-1]+1;c[j]=t<u?(t<v?t:v):(u<v?u:v)}const x=p;p=c;c=x}return p[n]}
 const sim=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1);
-function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();
- o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.25)}catch(e){}}
+
+/* ============================================================
+   BIP UNIQUE + DOUBLE VIBRATION (correction d'erreur)
+   ============================================================ */
+function beep(){
+  // Un seul bip court (0.15s)
+  try{
+    const c=new (window.AudioContext||window.webkitAudioContext)(),
+          o=c.createOscillator(),g=c.createGain();
+    o.frequency.value=880;
+    g.gain.setValueAtTime(.25,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.15);
+    o.connect(g);g.connect(c.destination);
+    o.start();o.stop(c.currentTime+.15);
+  }catch(e){}
+  // Double vibration : vibrer - pause - vibrer
+  try{ if(navigator.vibrate) navigator.vibrate([60,80,60]); }catch(e){}
+}
 
 function hint(){ayat=[];words=[];$("text").innerHTML='<div class="hint">Pour écouter, choisissez une sourate. Pour réciter, appuyez sur « Réciter » et commencez : la sourate sera reconnue automatiquement.</div>'}
 /* ---------- Cache applicatif (localStorage) ---------- */
@@ -489,7 +505,21 @@ $("stop").onclick=()=>{playing=false;userPause=false;releaseWakeLock();$("pause"
 /* ---------- Récitation (verrouillée, ordre strict, sans saut) ---------- */
 let pos=0,errAt=-1,lastLen=0,beepedThis=false,allowBism=false,detect=false,detKey="";
 function stopRec(){recOn=false;releaseWakeLock();if(rec){rec.onend=null;rec.onresult=null;try{rec.stop()}catch(e){}rec=null}$("rec").classList.remove("on");$("rec").setAttribute("aria-pressed","false");$("rec").textContent="🎤 Réciter"}
-const setCls=(i,c)=>{const e=$("w"+i);if(e)e.className=c};
+
+/* ============================================================
+   setCls : nettoie automatiquement les anciens mots rouges
+   quand on en marque un nouveau
+   ============================================================ */
+const setCls=(i,c)=>{
+  const e=$("w"+i);
+  if(!e)return;
+  if(c.includes("bad")){
+    document.querySelectorAll(".w.bad").forEach(el=>{
+      if(el.id!=="w"+i) el.className=el.className.replace(/\bbad\b/,"").trim();
+    });
+  }
+  e.className=c;
+};
 const okW=i=>{setCls(i,"w ok");beepedThis=false};
 const hit=(a,b)=>sim(a,b)>=+$("sens").value;
 
@@ -522,7 +552,18 @@ function advance(R,final){
   if(w.length<=2&&w2&&hit(r,w2)){okW(pos);okW(pos+1);pos+=2;errAt=-1;lastLen++;continue}
   if(!isLast&&hit(r+R[lastLen+1],w)){okW(pos);pos++;errAt=-1;lastLen+=2;continue}
   if(isLast&&!final)break;
-  if($("emode").value==="go"){setCls(pos,"w bad");if(!beepedThis){beepedThis=true;beep()}pos++;errAt=-1;lastLen++;continue}
+
+  /* ---- Mode "signaler et continuer" ---- */
+  if($("emode").value==="go"){
+    setCls(pos,"w bad");        // marque CE mot en rouge (nettoie les précédents)
+    if(!beepedThis){beepedThis=true;beep()}
+    pos++;                       // passe au mot suivant
+    errAt=-1;
+    lastLen++;
+    continue;
+  }
+
+  /* ---- Mode "attendre" ---- */
   if(errAt!==pos){errAt=pos;setCls(pos,"w bad")}
   if(!beepedThis){beepedThis=true;beep()}
   lastLen++;
