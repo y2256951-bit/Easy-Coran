@@ -54,3 +54,41 @@ self.addEventListener("fetch", event => {
             // Ne mettre en cache que les réponses valides
             if (res && res.ok) {
               cache.put(req, res.clone()).catch(() => {});
+            }
+            return res;
+          }).catch(() => hit);
+        })
+      )
+    );
+    return;
+  }
+
+  // 2) API (AlQuran, AlAdhan) → réseau d'abord, cache en secours
+  const isAPI =
+    url.hostname.includes("api.alquran.cloud") ||
+    url.hostname.includes("api.aladhan.com");
+
+  if (isAPI) {
+    event.respondWith(
+      fetch(req).then(res => {
+        const copy = res.clone();
+        caches.open(CACHE_STATIC).then(c => c.put(req, copy)).catch(() => {});
+        return res;
+      }).catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // 3) Reste (HTML, JS, CSS, images) → réseau d'abord, cache en secours
+  event.respondWith(
+    fetch(req).then(res => {
+      if (res && res.ok && req.destination !== "document") {
+        const copy = res.clone();
+        caches.open(CACHE_STATIC).then(c => c.put(req, copy)).catch(() => {});
+      }
+      return res;
+    }).catch(() =>
+      caches.match(req).then(hit => hit || caches.match("./index.html"))
+    )
+  );
+});
