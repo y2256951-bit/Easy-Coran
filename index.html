@@ -115,7 +115,7 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
 .help-card .item b{display:block;font-size:.95rem;margin-bottom:4px;color:var(--tx)}
 .help-card .item span{font-size:.85rem;color:var(--mut);line-height:1.5}
 .help-card .tip{margin-top:14px;padding:10px 12px;background:rgba(201,162,75,.12);border-left:3px solid var(--gold);border-radius:8px;font-size:.82rem;color:var(--mut);line-height:1.5}
-/* ---------- Actions : Écoute / Récitation (sous la sourate) ---------- */
+/* ---------- Actions : Écoute / Récitation ---------- */
 .action-row{display:flex;gap:10px;margin-top:14px}
 .action-row button{padding:16px 10px;font-size:1rem;border-radius:16px}
 .action-row button.active{outline:3px solid var(--gold);outline-offset:2px}
@@ -190,7 +190,7 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
     <div id="dltxt" style="font-size:.8rem;color:var(--mut);text-align:center;margin-top:6px"></div>
   </div>
 
-  <!-- ⬇️ Boutons Écoute / Récitation SOUS le choix de la sourate ⬇️ -->
+  <!-- Boutons Écoute / Récitation sous la sourate -->
   <div class="action-row">
     <button id="btnListen">▶ Écoute</button>
     <button id="btnRecite" class="rec">🎤 Récitation</button>
@@ -256,7 +256,7 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
     </div>
     <div class="item">
       <b>Choix de la sourate</b>
-      <span>Choisissez la sourate que vous voulez écouter. Vous pouvez préciser un verset de début et un verset de fin.</span>
+      <span>Choisissez la sourate que vous voulez écouter, soit dans la liste, soit en commençant à réciter (reconnaissance vocale). Vous pouvez préciser un verset de début et un verset de fin.</span>
     </div>
     <div class="item">
       <b>Choix du récitateur</b>
@@ -726,7 +726,7 @@ function startRecite(){
 }
 
 /* ============================================================
-   BOUTONS : Écoute / Récitation (sous le choix de la sourate)
+   BOUTONS : Écoute / Récitation
    ============================================================ */
 function markActive(which){
   $("btnListen").classList.toggle("active",which==="listen");
@@ -747,16 +747,10 @@ $("btnListen").onclick=()=>{
 };
 $("btnRecite").onclick=()=>{
   if(recOn){stopRec();markActive(null);status("Récitation terminée");return}
-  // Arrêter l'écoute éventuelle
   playing=false;audio.pause();
   markActive("recite");
   startRecite();
 };
-function markActive(which){
-  $("btnListen").classList.toggle("active",which==="listen");
-  $("btnRecite").classList.toggle("active",which==="recite");
-  $("btnRecite").classList.toggle("on",which==="recite"&&recOn);
-}
 
 $("speed").onchange=()=>{audio.defaultPlaybackRate=audio.playbackRate=+$("speed").value};
 /* ---------- Pause / reprise, écoute d'un mot ---------- */
