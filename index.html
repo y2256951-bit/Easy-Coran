@@ -85,7 +85,6 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
 #stickybar{position:sticky;top:0;z-index:50;background:var(--card);padding:10px 0 8px;margin:0 -16px 8px;padding-left:16px;padding-right:16px;border-bottom:1px solid var(--bd);box-shadow:0 4px 12px rgba(14,60,42,.06)}
 #stickybar .btns{margin-top:0}
 #stickybar #pause,#stickybar #stop{padding:14px 8px}
-/* ---------- Bannière d'installation Android / Chromium ---------- */
 #installbox{
   display:none;margin:0 0 14px;padding:14px;border-radius:16px;
   background:linear-gradient(135deg,#16805a,#0e5c40);color:#fff;
@@ -101,7 +100,6 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
   background:#fff;color:#0e5c40;font-weight:800;box-shadow:none;border:0;
 }
 #installbox button.ghost{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.5)}
-/* ---------- Guide iOS / Firefox ---------- */
 #iosguide{
   display:none;margin:0 0 14px;padding:14px;border-radius:16px;
   background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);
@@ -133,7 +131,6 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
   <span>Réglages — Écoute & Récitation</span>
 </button>
 
-<!-- Bannière d'installation Android / Chromium -->
 <div id="installbox">
   <span class="ic">📲</span>
   <div class="txt">
@@ -144,7 +141,6 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
   <button id="installdismiss" class="ghost" aria-label="Plus tard">✕</button>
 </div>
 
-<!-- Guide iOS / Firefox Android -->
 <div id="iosguide">
   <button class="close" id="iosclose" aria-label="Fermer">✕</button>
   <b>Installer sur Android (Firefox) :</b><br>
@@ -344,7 +340,9 @@ async function loadSura(startAyah){
  const v=$("sura").value;
  if(!v){window.cur=null;hint();return}
  const n=+v,N=suras[n-1].numberOfAyahs;
- $("from").max=$("to").max=N;$("from").value=startAyah||1;$("to").value=N;
+ $("from").max=$("to").max=N;
+ $("from").value = (startAyah && startAyah<=N) ? startAyah : 1;
+ $("to").value=N;
  $("text").innerHTML='<div class="hint">Chargement…</div>';
  const pT=getJSON(`https://api.alquran.cloud/v1/surah/${n}/fr.hamidullah`).catch(()=>null);
  const r=await getJSON(`https://api.alquran.cloud/v1/surah/${n}/quran-simple`);
@@ -357,7 +355,9 @@ function range(){const s=+$("sura").value,max=suras[s-1].numberOfAyahs;
  const a=Math.max(1,Math.min(+$("from").value||1,max)),b=Math.max(a,Math.min(+$("to").value||a,max));return[s,a,b]}
 function render(){
  if(!window.cur||!$("sura").value)return;
- const[s,a,b]=range();ayat=[];words=[];fw=[];let h="";const memo=$("memo").checked,showTr=$("trans").checked&&window.tr&&tr.length;
+ const[s,a,b]=range();ayat=[];words=[];fw=[];let h="";
+ const memo=$("memo").checked;
+ const showTr=$("trans").checked&&Array.isArray(window.tr)&&window.tr.length>0;
  for(let i=a;i<=b;i++){
   h+=`<span class="v" id="v${i}">`;
   const ws=cur[i-1].split(" ").filter(Boolean);ws.forEach((w,kk)=>{h+=`<span class="w${memo?" h":""}" id="w${words.length}" data-v="${i}" data-k="${kk+1}">${w}</span> `;words.push(norm(w));fw.push(ws.length===1&&FAW[norm(w)]?FAW[norm(w)]:null)});
@@ -406,6 +406,7 @@ const resumeMsg=()=>status("Lecture bloquée : touchez ▶ Écouter pour reprend
 let userPause=false;const pre=new Audio();pre.preload="auto";
 audio.addEventListener("pause",()=>{if(playing&&!userPause&&!audio.ended)setTimeout(()=>{if(playing&&!userPause&&audio.paused&&!audio.ended)audio.play().catch(()=>{})},300)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&playing&&!userPause&&audio.paused)audio.play().catch(()=>{})});
+
 function playAt(k){
  if(!playing){status("");return}
  if(k>=ayat.length){const r=$("rep").value;loops++;
@@ -417,10 +418,26 @@ function playAt(k){
  audio.src=`${AUDIO}${$("reciter").value}/${pad(s)}${pad(i)}.mp3`;
  audio.defaultPlaybackRate=audio.playbackRate=+$("speed").value;
  audio.onended=()=>{playAt(k+1)};
- const nj=ayat[k+1];if(nj){pre.src=`${AUDIO}${$("reciter").value}/${pad(s)}${pad(nj)}.mp3`;pre.load()}
- audio.onerror=()=>{status("Audio indisponible");playing=false;releaseWakeLock()};
- audio.play().catch(resumeMsg);status(`Verset ${i}`+($("rep").value==="1"?"":` — passage ${loops+1}${$("rep").value==="inf"?"":"/"+$("rep").value}`));
+
+ const saveData = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType||""));
+ const nj=ayat[k+1];
+ if(nj && !saveData){pre.src=`${AUDIO}${$("reciter").value}/${pad(s)}${pad(nj)}.mp3`;pre.load()}
+
+ let retried=false;
+ audio.onerror=()=>{
+  if(!retried && playing){
+   retried=true;
+   status("⚠️ Audio indisponible, tentative suivante…");
+   setTimeout(()=>{ if(playing) playAt(k+1); }, 700);
+   return;
+  }
+  status("Audio indisponible");
+  playing=false; releaseWakeLock();
+ };
+ audio.play().catch(resumeMsg);
+ status(`Verset ${i}`+($("rep").value==="1"?"":` — passage ${loops+1}${$("rep").value==="inf"?"":"/"+$("rep").value}`));
 }
+
 let wholeW=[],wholeTot=1;
 function prepWhole(){
  wholeW=ayat.map(i=>Math.max(1,norm(cur[i-1]).replace(/\s/g,"").length+8));
@@ -438,6 +455,7 @@ function trackWhole(){
  }
 }
 audio.addEventListener("timeupdate",trackWhole);
+
 function playWhole(){
  prepWhole();
  const s=+$("sura").value;
@@ -445,7 +463,12 @@ function playWhole(){
  audio.defaultPlaybackRate=audio.playbackRate=+$("speed").value;
  audio.onended=()=>{const r=$("rep").value;loops++;
   if(playing&&(r==="inf"||loops<+r))playWhole();else{playing=false;releaseWakeLock();status("")}};
- audio.onerror=()=>{status("Audio indisponible");playing=false;releaseWakeLock()};
+ audio.onerror=()=>{
+  if(playing){
+   status("⚠️ Sourate indisponible — réessai dans 2 s…");
+   setTimeout(()=>{ if(playing) playWhole(); }, 2000);
+  }
+ };
  audio.play().catch(resumeMsg);
  status("Sourate entière"+($("rep").value==="1"?"":` — passage ${loops+1}${$("rep").value==="inf"?"":"/"+$("rep").value}`));
 }
@@ -475,7 +498,7 @@ function getWords(e){
  for(let i=0;i<e.results.length;i++){T.push(e.results[i][0].transcript.split(/\s+/).filter(Boolean).map(norm));if(!e.results[i].isFinal)final=false}
  const R=[];
  for(let i=0;i<T.length;i++){const a=T[i],b=T[i+1];
-  if(b&&b.length>=a.length&&a.slice(0,3).every((w,k)=>sim(w,b[k])>=.6))continue;
+  if(b&&b.length>=a.length&&a.every((w,k)=>sim(w,b[k])>=.6))continue;
   R.push(...a)}
  return{R,final};
 }
@@ -485,9 +508,10 @@ function advance(R,final){
  if(allowBism){
   if(sim(R[0],"بسم")>=.6){
    if(R.length<4&&!final)return;
-   if(R.length>=4&&BISM.split(" ").every((w,k)=>sim(R[k],w)>=.5))lastLen=4;
+   if(R.length>=4&&BISM.split(" ").every((w,k)=>sim(R[k],w)>=.5)){lastLen=4;allowBism=false}
+  } else {
+   allowBism=false;
   }
-  allowBism=false;
  }
  while(lastLen<R.length&&pos<words.length){
   const r=R[lastLen],isLast=lastLen===R.length-1,w=words[pos],w2=words[pos+1];
@@ -563,15 +587,16 @@ async function onDetected(d){
  busy=true;detect=false;
  let startA=1;
  if(d.v.s===1){
-  startA = (d.off===4) ? 1 : (d.v.a>=2?d.v.a:2);
+  startA = (d.off===4) ? 1 : Math.max(2, d.v.a);
  } else {
-  startA=d.v.a;
+  startA = d.v.a;
  }
  $("sura").value=d.v.s;
  try{await loadSura(1)}catch(e){status("Erreur de chargement");busy=false;return}
- let before=0;for(let i=1;i<startA;i++)before+=cur[i-1].split(" ").filter(Boolean).length;
- pos=before+d.m;lastLen=d.raw;errAt=-1;allowBism=false;
- for(let i=before;i<pos;i++)okW(i);
+ let before=0;
+ for(let i=1;i<startA;i++) before+=cur[i-1].split(" ").filter(Boolean).length;
+ pos=before+d.m; lastLen=d.raw; errAt=-1; allowBism=false;
+ for(let i=before;i<pos;i++) okW(i);
  status(`✅ Sourate reconnue : ${suras[d.v.s-1].englishName} — continuez`);
  busy=false;
 }
@@ -719,21 +744,11 @@ function isStandalone(){
   return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
       || window.navigator.standalone === true;
 }
-function isIOS(){
-  return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-}
-function isFirefoxAndroid(){
-  return /Android/.test(navigator.userAgent) && /Firefox/.test(navigator.userAgent);
-}
-function isChromiumAndroid(){
-  return /Android/.test(navigator.userAgent) && /Chrome|Edg|SamsungBrowser|OPR/.test(navigator.userAgent);
-}
-function installDismissed(){
-  try{return localStorage.getItem("o_install_dismissed")==="1"}catch(e){return false}
-}
-function setInstallDismissed(){
-  try{localStorage.setItem("o_install_dismissed","1")}catch(e){}
-}
+function isIOS(){return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream}
+function isFirefoxAndroid(){return /Android/.test(navigator.userAgent) && /Firefox/.test(navigator.userAgent)}
+function isChromiumAndroid(){return /Android/.test(navigator.userAgent) && /Chrome|Edg|SamsungBrowser|OPR/.test(navigator.userAgent)}
+function installDismissed(){try{return localStorage.getItem("o_install_dismissed")==="1"}catch(e){return false}}
+function setInstallDismissed(){try{localStorage.setItem("o_install_dismissed","1")}catch(e){}}
 window.addEventListener("beforeinstallprompt", e=>{
   e.preventDefault();
   deferredPrompt=e;
@@ -758,76 +773,110 @@ $("installbtn").onclick=async()=>{
   }catch(e){}
   deferredPrompt=null;
 };
-$("installdismiss").onclick=()=>{
-  installBox.classList.remove("on");
-  setInstallDismissed();
-};
-$("iosclose").onclick=()=>{
-  iosGuide.classList.remove("on");
-  setInstallDismissed();
-};
-/* Affiche le guide iOS / Firefox Android si l'utilisateur en a besoin */
+$("installdismiss").onclick=()=>{installBox.classList.remove("on");setInstallDismissed()};
+$("iosclose").onclick=()=>{iosGuide.classList.remove("on");setInstallDismissed()};
 setTimeout(()=>{
   if(isStandalone()||installDismissed())return;
-  if(isIOS()||isFirefoxAndroid()){
-    iosGuide.classList.add("on");
-  }
+  if(isIOS()||isFirefoxAndroid()){iosGuide.classList.add("on")}
 },3500);
-/* Si Chromium Android mais beforeinstallprompt tardif, on garde la bannière cachée par défaut */
-if(isChromiumAndroid() && !isStandalone() && !installDismissed()){
-  /* rien à faire : beforeinstallprompt affichera la bannière quand prêt */
-}
 
 /* ---------- Téléchargement hors ligne ---------- */
 const CACHE_NAME="easy-coran-v4";
 function isWholeSura(s){const l=getList(),k=$("reciter").value;return !!(l[k]&&l[k][s]&&l[k][s].whole)}
 function markWhole(s){const l=getList(),k=$("reciter").value;l[k]=l[k]||{};l[k][s]={whole:true,t:Date.now()};setList(l)}
 function unmarkWhole(s){const l=getList(),k=$("reciter").value;if(l[k]&&l[k][s]){delete l[k][s];setList(l)}}
+
+async function verifyCacheIntegrity(s){
+ const rec=$("reciter").value;
+ if(rec==="hs") return true;
+ try{
+  const cache=await caches.open(CACHE_NAME);
+  const N=suras[s-1].numberOfAyahs;
+  for(let a=1;a<=N;a++){
+   const url=`https://everyayah.com/data/${rec}/${pad(s)}${pad(a)}.mp3`;
+   const hit=await cache.match(url);
+   if(!hit) return false;
+  }
+  return true;
+ }catch(e){return false}
+}
+
 function updateDlButton(){
  const b=$("dl"),s=+$("sura").value;
  if(!b)return;
  if(!s){b.textContent="⬇️ Télécharger hors ligne";b.style.borderColor="var(--gold)";b.style.color="var(--gold)";return}
  if($("reciter").value==="hs"){
   b.textContent="ℹ️ Hassan Saleh : lecture en ligne uniquement";
-  b.style.borderColor="var(--bd)";b.style.color="var(--mut)";
-  return;
+  b.style.borderColor="var(--bd)";b.style.color="var(--mut)";return;
  }
  if(isWholeSura(s)){
   b.textContent="✅ Sourate téléchargée (toucher pour supprimer)";
   b.style.borderColor="var(--ok)";b.style.color="var(--ok)";
+  verifyCacheIntegrity(s).then(ok=>{
+   if(!ok){
+    unmarkWhole(s);
+    b.textContent="⚠️ Cache incomplet — retélécharger";
+    b.style.borderColor="var(--bad)";b.style.color="var(--bad)";
+   }
+  });
  }else{
   b.textContent="⬇️ Télécharger la sourate pour hors ligne";
   b.style.borderColor="var(--gold)";b.style.color="var(--gold)";
  }
 }
+
+let dlAbort=null;
 async function downloadRange(s,a1,a2){
  const rec=$("reciter").value;
  const bar=$("dlbar"),prog=$("dlprog"),txt=$("dltxt");
  bar.style.display="block";
- const total=a2-a1+1;let done=0,ok=0,fail=0;
+ const total=a2-a1+1; let done=0, ok=0, fail=0;
  let cache;
  try{cache=await caches.open(CACHE_NAME)}catch(e){txt.textContent="❌ Cache indisponible";return}
+ dlAbort=new AbortController();
  txt.textContent=`Téléchargement 0/${total}…`;
+ const btn=$("dl"); btn.textContent="⏹ Annuler";
+ const cancelHandler=()=>{ if(dlAbort) dlAbort.abort(); };
+ btn.onclick=cancelHandler;
+
  for(let a=a1;a<=a2;a++){
+  if(dlAbort.signal.aborted){ txt.textContent="⏹ Annulé"; break }
   const url=`https://everyayah.com/data/${rec}/${pad(s)}${pad(a)}.mp3`;
   try{
    const has=await cache.match(url);
-   if(!has){const r=await fetch(url);if(r.ok){await cache.put(url,r.clone());ok++}else{fail++}}
-   else{ok++}
-  }catch(e){fail++}
+   if(has){ok++}
+   else{
+    const r=await fetch(url,{signal:dlAbort.signal});
+    if(r.ok){await cache.put(url,r.clone());ok++}
+    else fail++;
+   }
+  }catch(e){ if(e.name==="AbortError"){break} fail++; }
   done++;
   prog.style.width=Math.round(done/total*100)+"%";
   txt.textContent=`Téléchargement ${done}/${total} (${ok} en cache${fail?`, ${fail} échecs`:""})`;
   if(done%5===0)await new Promise(r=>setTimeout(r,30));
  }
- if(fail===0){markWhole(s);txt.textContent=`✅ ${total} versets téléchargés`}
- else{txt.textContent=`⚠️ ${ok}/${total} réussis (${fail} échecs — vérifiez la connexion)`}
+ const aborted=dlAbort.signal.aborted;
+ dlAbort=null;
+ btn.onclick=null;
+ if(!aborted && fail===0){
+  markWhole(s);
+  txt.textContent=`✅ ${total} versets téléchargés`;
+ } else if(!aborted){
+  txt.textContent=`⚠️ ${ok}/${total} réussis (${fail} échecs — vérifiez la connexion)`;
+ } else {
+  txt.textContent=`⏹ Annulé (${ok}/${total} en cache)`;
+ }
  const opt=$("sura").querySelector(`option[value="${s}"]`);
- if(opt&&fail===0&&!opt.textContent.startsWith("✅"))opt.textContent="✅ "+opt.textContent;
+ if(opt && fail===0 && !aborted && !opt.textContent.startsWith("✅")){
+  opt.textContent="✅ "+opt.textContent;
+ }
  setTimeout(()=>{bar.style.display="none";prog.style.width="0%"},3000);
+ $("dl").onclick=downloadBtnHandler;
  updateDlButton();
 }
-$("dl").onclick=async()=>{
+
+async function downloadBtnHandler(){
  const v=$("sura").value;
  if(!v){status("Choisissez une sourate d'abord");return}
  const s=+v;
@@ -851,7 +900,8 @@ $("dl").onclick=async()=>{
  const[_,a1,a2]=range();
  if(!confirm(`Télécharger ${a2-a1+1} verset(s) de la sourate ${s} pour l'écoute hors ligne ?\n\nCela peut prendre quelques minutes.`))return;
  await downloadRange(s,a1,a2);
-};
+}
+$("dl").onclick=downloadBtnHandler;
 
 initOptions();setupMS();init();initPrayer();
 setTimeout(()=>loadQ(true).catch(()=>{}),1500);
