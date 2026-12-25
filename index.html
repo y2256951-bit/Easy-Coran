@@ -80,6 +80,17 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
 }
 #gearbar .ico{font-size:1.15rem}
 #gearbar:active{transform:scale(.98)}
+#helpbar{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:12px;margin:0 0 14px;
+  background:linear-gradient(135deg,#3a7de0,#1f57b8);
+  color:#fff;font-weight:700;font-size:.95rem;
+  border:0;border-radius:14px;cursor:pointer;
+  box-shadow:0 4px 14px rgba(31,87,184,.35);
+  letter-spacing:.3px;transition:transform .1s;
+}
+#helpbar .ico{font-size:1.15rem}
+#helpbar:active{transform:scale(.98)}
 #pause,#stop{padding:14px 8px}
 .tr{direction:ltr;text-align:left;font-family:system-ui,sans-serif;font-size:.95rem;line-height:1.6;color:var(--mut);margin:0 0 16px;padding:0 4px}
 #stickybar{position:sticky;top:0;z-index:50;background:var(--card);padding:10px 0 8px;margin:0 -16px 8px;padding-left:16px;padding-right:16px;border-bottom:1px solid var(--bd);box-shadow:0 4px 12px rgba(14,60,42,.06)}
@@ -112,6 +123,14 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
   color:var(--mut);font-size:1.2rem;cursor:pointer;padding:0 6px;box-shadow:none;
   flex:none;width:auto;
 }
+/* ---------- Page d'aide ---------- */
+#helppage{padding:0 0 24px}
+.help-card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:var(--sh)}
+.help-card h2{font-size:1.05rem;margin:0 0 10px;color:var(--pri);display:flex;align-items:center;gap:8px}
+.help-card .item{margin:12px 0;padding:10px 12px;background:var(--bg);border-radius:12px;border:1px solid var(--bd)}
+.help-card .item b{display:block;font-size:.95rem;margin-bottom:4px;color:var(--tx)}
+.help-card .item span{font-size:.85rem;color:var(--mut);line-height:1.5}
+.help-card .tip{margin-top:14px;padding:10px 12px;background:rgba(201,162,75,.12);border-left:3px solid var(--gold);border-radius:8px;font-size:.82rem;color:var(--mut);line-height:1.5}
 </style>
 </head>
 <body>
@@ -129,6 +148,11 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
 <button id="gearbar" aria-label="Ouvrir les réglages">
   <span class="ico">⚙️</span>
   <span>Réglages — Écoute & Récitation</span>
+</button>
+
+<button id="helpbar" aria-label="Aide">
+  <span class="ico">❓</span>
+  <span>Aide — Comment utiliser l'application</span>
 </button>
 
 <div id="installbox">
@@ -230,6 +254,49 @@ button.rec.on{background:linear-gradient(135deg,#e03a3a,#b82020);animation:pulse
  <div class="btns"><button id="back">✔ Terminer</button></div>
 </div>
 
+<div id="helppage" style="display:none">
+  <div class="help-card">
+    <h2>📖 Écouter</h2>
+    <div class="item">
+      <b>Choix de la sourate</b>
+      <span>Choisissez la sourate que vous voulez écouter. Vous pouvez préciser un verset de début et un verset de fin.</span>
+    </div>
+    <div class="item">
+      <b>Choix du récitateur</b>
+      <span>Choisissez la voix du récitateur. « Hassan Saleh » lit la sourate entière d'un seul fichier audio.</span>
+    </div>
+    <div class="item">
+      <b>Vitesse d'écoute</b>
+      <span>Réglez la vitesse : 1× (normale), 1,5× ou 2× (plus rapide).</span>
+    </div>
+  </div>
+
+  <div class="help-card">
+    <h2>🎤 Réciter</h2>
+    <div class="item">
+      <b>Sensibilité de la correction</b>
+      <span>Plus la sensibilité est « souple », plus l'application tolère de petites différences de prononciation. « Strict » exige une prononciation très proche du texte.</span>
+    </div>
+    <div class="item">
+      <b>Alerte en cas d'erreur</b>
+      <span>Choisissez comment l'application vous prévient quand un mot est mal prononcé : 🔔 bip sonore, 📳 vibration, ou les deux.</span>
+    </div>
+    <div class="item">
+      <b>Traduction</b>
+      <span>Cochez pour afficher la traduction française sous chaque verset. Décochez pour un affichage plus épuré.</span>
+    </div>
+    <div class="item">
+      <b>Mode mémorisation</b>
+      <span>Les mots sont cachés (gris) : à vous de les réciter de mémoire. Touchez un mot caché pour l'entendre.</span>
+    </div>
+    <div class="tip">
+      💡 Astuce : commencez par la sensibilité « Souple » pour vous habituer, puis passez à « Normal » ou « Strict » quand vous êtes plus à l'aise.
+    </div>
+  </div>
+
+  <div class="btns"><button id="helpback">✔ Fermer l'aide</button></div>
+</div>
+
 <script>
 const $=id=>document.getElementById(id);
 
@@ -246,10 +313,13 @@ window.addEventListener("unhandledrejection",e=>{console.error("Promise rejectio
 (function(){
   function showPage(){
     const o=location.hash==="#options"||window.__optOpen===true;
+    const h=location.hash==="#help"||window.__helpOpen===true;
     const m=document.getElementById("mainpage");
     const p=document.getElementById("optpage");
-    if(m)m.style.display=o?"none":"block";
-    if(p)p.style.display=o?"block":"none";
+    const hp=document.getElementById("helppage");
+    if(m)m.style.display=(o||h)?"none":"block";
+    if(p)p.style.display=(o&&!h)?"block":"none";
+    if(hp)hp.style.display=h?"block":"none";
     window.scrollTo(0,0);
   }
   window.showPage=showPage;
@@ -260,7 +330,7 @@ window.addEventListener("unhandledrejection",e=>{console.error("Promise rejectio
     const b=document.getElementById("gearbar");
     const openOpt=function(e){
       e.preventDefault();e.stopPropagation();
-      window.__optOpen=true;
+      window.__optOpen=true;window.__helpOpen=false;
       try{location.hash="options"}catch(_){}
       showPage();
     };
@@ -292,12 +362,44 @@ window.addEventListener("unhandledrejection",e=>{console.error("Promise rejectio
     return true;
   }
 
+  function attachHelp(){
+    const b=document.getElementById("helpbar");
+    if(!b||b.__attached)return !!b;
+    b.__attached=true;
+    b.onclick=function(e){
+      e.preventDefault();e.stopPropagation();
+      window.__helpOpen=true;window.__optOpen=false;
+      try{location.hash="help"}catch(_){}
+      showPage();
+    };
+    return true;
+  }
+
+  function attachHelpBack(){
+    const b=document.getElementById("helpback");
+    if(!b||b.__attached)return !!b;
+    b.__attached=true;
+    b.onclick=function(e){
+      e.preventDefault();e.stopPropagation();
+      window.__helpOpen=false;
+      try{history.replaceState(null,"",location.pathname+location.search)}catch(_){}
+      showPage();
+    };
+    return true;
+  }
+
   if(!attachGear())document.addEventListener("DOMContentLoaded",attachGear);
   if(!attachBack())document.addEventListener("DOMContentLoaded",attachBack);
+  if(!attachHelp())document.addEventListener("DOMContentLoaded",attachHelp);
+  if(!attachHelpBack())document.addEventListener("DOMContentLoaded",attachHelpBack);
   setTimeout(attachGear,300);
   setTimeout(attachBack,300);
+  setTimeout(attachHelp,300);
+  setTimeout(attachHelpBack,300);
   setTimeout(attachGear,1000);
   setTimeout(attachBack,1000);
+  setTimeout(attachHelp,1000);
+  setTimeout(attachHelpBack,1000);
 })();
 
 const AUDIO="https://everyayah.com/data/",BISM="بسم الله الرحمن الرحيم";
