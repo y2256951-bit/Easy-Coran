@@ -581,10 +581,10 @@ let pos=0,errAt=-1,lastLen=0,beepedThis=false,allowBism=false,detect=false,detKe
 function stopRec(){
   recOn=false;releaseWakeLock();
   if(rec){rec.onend=null;rec.onresult=null;try{rec.stop()}catch(e){}rec=null}
-  // Restaurer l'affichage : boutons Pause/Stop visibles, bouton Récitation normal
   $("playBtnsRow").classList.remove("hidden");
   $("btnRecite").textContent="🎤 Récitation";
   $("btnRecite").classList.remove("on");
+  detect=true;detKey="";
 }
 
 const setCls=(i,c)=>{const e=$("w"+i);if(e)e.className=c};
@@ -746,7 +746,6 @@ $("btnListen").onclick=()=>{
   stopRec();
   audio.pause();playing=false;userPause=false;
   $("pause").textContent="⏸ Pause";
-  // Afficher les boutons Pause/Stop pour l'écoute
   $("playBtnsRow").classList.remove("hidden");
   requestWakeLock();
   playing=true;loops=0;
@@ -758,7 +757,6 @@ $("btnListen").onclick=()=>{
 $("btnRecite").onclick=()=>{
   if(recOn){stopRec();markActive(null);status("Récitation terminée");return}
   playing=false;audio.pause();
-  // Masquer Pause/Stop pendant la récitation
   $("playBtnsRow").classList.add("hidden");
   $("btnRecite").textContent="⏹ Arrêter";
   markActive("recite");
@@ -777,8 +775,13 @@ function sayWord(el){
  wa.playbackRate=+$("speed").value;
  wa.play().then(()=>{if(!recOn)status("🔊 Mot isolé (voix wbw)")}).catch(fallback);
 }
-$("text").onclick=e=>{const el=e.target.closest(".w");if(!el)return;el.classList.remove("h");
- if(recOn)return;if(playing&&!audio.paused)return;sayWord(el)};
+/* Toucher un mot : UNIQUEMENT en mode Récitation (recOn) */
+$("text").onclick=e=>{
+  const el=e.target.closest(".w");if(!el)return;
+  el.classList.remove("h");
+  if(!recOn)return;             // ⛔ hors récitation : on ignore
+  sayWord(el);
+};
 $("pause").onclick=()=>{
  if(!playing)return;
  if(audio.paused){userPause=false;requestWakeLock();audio.play().catch(resumeMsg);$("pause").textContent="⏸ Pause"}
