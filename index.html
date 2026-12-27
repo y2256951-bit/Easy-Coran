@@ -855,7 +855,6 @@ window.addEventListener("unhandledrejection",e=>{console.error("Promise rejectio
     if(m)m.style.display=(o||h)?"none":"block";
     if(p)p.style.display=(o&&!h)?"block":"none";
     if(hp)hp.style.display=h?"block":"none";
-    /* ✅ Masquer les boutons flottants sur Options et Aide */
     const fab=document.getElementById("fab");
     const fm=document.getElementById("fabmenu");
     const lb=document.getElementById("leftbar");
@@ -1146,6 +1145,18 @@ function getWords(e){
  return{R,final};
 }
 
+/* ✅ NOUVEAU : détection d'un retour en arrière */
+function findBacktrack(r){
+  const start=Math.max(0,pos-18);
+  for(let i=pos-1;i>=start;i--){
+    if(words[i] && sim(r,words[i])>=0.72){
+      const okPrev = i===0 || (words[i-1] && sim(r,words[i-1])<0.55);
+      if(okPrev || (i>=2 && lastLen>=2)) return i;
+    }
+  }
+  return -1;
+}
+
 function advance(R,final){
  if(!R.length)return;
  if(allowBism){
@@ -1156,7 +1167,6 @@ function advance(R,final){
  }
  const sensVal = +$("sens").value;
 
- /* ✅ MODE SANS CORRECTION : ni rouge, ni vibration — avance en vert uniquement */
  if(sensVal === 0){
   while(lastLen < R.length && pos < words.length){
    okW(pos);
@@ -1167,7 +1177,17 @@ function advance(R,final){
 
  while(lastLen<R.length&&pos<words.length){
   const r=R[lastLen],isLast=lastLen===R.length-1,w=words[pos],w2=words[pos+1];
+
   if(hit(r,w)){okW(pos);pos++;errAt=-1;lastLen++;beepedThis=false;continue}
+
+  /* ✅ Retour en arrière : si on reconnaît un mot déjà validé avant le mot courant */
+  const back = findBacktrack(r);
+  if(back>=0){
+    pos = back;
+    errAt = -1;
+    continue;
+  }
+
   if(fw[pos]&&sim(r,fw[pos][0])>=.5){const nm=fw[pos],rest=R.length-lastLen;
    if(rest<nm.length&&!final)break;
    if(rest>=nm.length&&nm.every((n,k)=>sim(R[lastLen+k],n)>=.5)){okW(pos);pos++;errAt=-1;lastLen+=nm.length;continue}}
