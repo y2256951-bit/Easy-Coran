@@ -736,9 +736,10 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   <div class="sect">🎤 Réglage de la récitation</div>
   <label>Sensibilité de la correction</label>
   <select id="sens">
+    <option value="0">Sans correction</option>
     <option value="0.35">Très souple</option>
-    <option value="0.45" selected>Souple</option>
-    <option value="0.55">Normal</option>
+    <option value="0.45">Souple</option>
+    <option value="0.55" selected>Normal</option>
     <option value="0.7">Strict</option>
   </select>
   <label>Alerte en cas d'erreur</label>
@@ -802,7 +803,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
       </div>
       <div class="item">
         <b>Sensibilité de la correction</b>
-        <span>Plus la sensibilité est « souple », plus l'application tolère de petites différences de prononciation. « Strict » exige une prononciation très proche du texte.</span>
+        <span>Plus la sensibilité est « souple », plus l'application tolère de petites différences de prononciation. « Strict » exige une prononciation très proche du texte. <b>Sans correction</b> : la récitation ne s'arrête jamais ; le mot douteux devient rouge avec une simple vibration, puis la lecture continue normalement.</span>
       </div>
       <div class="item">
         <b>Alerte en cas d'erreur</b>
@@ -860,7 +861,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
       </div>
       <div class="item">
         <b>حساسية التصحيح</b>
-        <span>كلما كانت الحساسية « مرنة »، تقبّل التطبيق فروقًا صغيرة في النطق. « صارم » يتطلب نطقًا قريبًا جدًا من النص.</span>
+        <span>كلما كانت الحساسية « مرنة »، تقبّل التطبيق فروقًا صغيرة في النطق. « صارم » يتطلب نطقًا قريبًا جدًا من النص. <b>بدون تصحيح</b>: لا تتوقف التلاوة أبدًا؛ تصبح الكلمة المشكوك فيها حمراء مع اهتزاز خفيف، ثم تستمر القراءة طبيعيًا.</span>
       </div>
       <div class="item">
         <b>التنبيه عند الخطأ</b>
@@ -1007,6 +1008,10 @@ function beep(){
   const mode=($("alert")&&$("alert").value)||"both";
   if(mode==="bip"||mode==="both") playBeep();
   if(mode==="vib"||mode==="both") playVibration();
+}
+/* Vibration seule (mode Sans correction) */
+function vibOnly(){
+  try{ if(navigator.vibrate) navigator.vibrate(40); }catch(e){}
 }
 
 function hint(){
@@ -1221,6 +1226,35 @@ function advance(R,final){
    allowBism=false;
   }
  }
+ const sensVal = +$("sens").value;
+
+ /* ============================================================
+    MODE "SANS CORRECTION" (sens === 0)
+    - Le texte avance toujours, jamais de blocage.
+    - Le mot mal prononcé / omis devient rouge (seulement lui).
+    - Vibration uniquement (pas de bip).
+    - Le mot suivant correct redevient vert normalement.
+    ============================================================ */
+ if(sensVal === 0){
+  while(lastLen < R.length && pos < words.length){
+   const r = R[lastLen];
+   const w = words[pos];
+   // On considère "correct" si la similarité est raisonnable (>= 0.5)
+   const isGood = sim(r, w) >= 0.5;
+   if(isGood){
+     okW(pos);
+   } else {
+     // Mot douteux : rouge + vibration, mais on continue
+     setCls(pos, "w bad");
+     vibOnly();
+   }
+   pos++;
+   lastLen++;
+  }
+  return;
+ }
+
+ /* ===== Modes avec correction (inchangés) ===== */
  while(lastLen<R.length&&pos<words.length){
   const r=R[lastLen],isLast=lastLen===R.length-1,w=words[pos],w2=words[pos+1];
   if(hit(r,w)){okW(pos);pos++;errAt=-1;lastLen++;beepedThis=false;continue}
@@ -1342,7 +1376,12 @@ function startRecite(){
    const el=$("w"+Math.min(pos,words.length-1));if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
    if(pos>=words.length){stopRec();status("✅ Passage terminé");return}
    const pct=Math.min(100,Math.round(pos/words.length*100));
-   status(errAt>=0?"❌ Répétez le mot en rouge pour continuer":`🎤 Récitez… ${pct}% (${pos}/${words.length})`);
+   const sc = +$("sens").value;
+   if(sc === 0){
+     status(`🎤 Récitez… ${pct}% (${pos}/${words.length}) — sans correction`);
+   } else {
+     status(errAt>=0?"❌ Répétez le mot en rouge pour continuer":`🎤 Récitez… ${pct}% (${pos}/${words.length})`);
+   }
    if(final)beepedThis=false;
   };
   me.onerror=e=>{if(e.error!=="no-speech"&&e.error!=="aborted")status("Erreur micro : "+e.error)};
@@ -1470,7 +1509,12 @@ $("text").onclick=e=>{
 
 function initOptions(){
  ["rep","speed"].forEach(id=>{const v=store.get("o_"+id);if(v!==null&&v!==undefined)$(id).value=v;$(id).addEventListener("change",()=>store.set("o_"+id,$(id).value))});
- ["sens","alert"].forEach(id=>{const v=store.get("o_"+id);if(v!==null&&v!==undefined)$(id).value=v;$(id).addEventListener("change",()=>store.set("o_"+id,$(id).value))});
+ ["sens","alert"].forEach(id=>{
+   const v=store.get("o_"+id);
+   if(v!==null&&v!==undefined)$(id).value=v;
+   else if(id==="sens")$(id).value="0.55"; /* Normal par défaut */
+   $(id).addEventListener("change",()=>store.set("o_"+id,$(id).value));
+ });
  ["trans","memo"].forEach(id=>{const v=store.get("o_"+id);if(v!==null&&v!==undefined)$(id).checked=!!v;$(id).addEventListener("change",()=>store.set("o_"+id,$(id).checked))});
  $("lb-book").classList.toggle("active",$("trans").checked);
  $("lb-eye").classList.toggle("active",$("memo").checked);
