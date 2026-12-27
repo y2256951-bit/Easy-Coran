@@ -100,7 +100,6 @@ button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd);box
   color:var(--mut);font-size:1.2rem;cursor:pointer;padding:0 6px;box-shadow:none;
   flex:none;width:auto;
 }
-/* ---------- Page d'aide ---------- */
 #helppage{padding:0 0 24px}
 .help-card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:var(--sh)}
 .help-card h2{font-size:1.05rem;margin:0 0 10px;color:var(--pri);display:flex;align-items:center;gap:8px}
@@ -322,7 +321,7 @@ button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd);box
     </div>
     <div class="item">
       <b>👁️ Œil</b>
-      <span>Bouton en bas à gauche : masque ou affiche le texte pendant la récitation (mode mémorisation).</span>
+      <span>Bouton en bas à gauche (visible uniquement pendant la récitation) : masque ou affiche le texte pour réciter de mémoire.</span>
     </div>
     <div class="tip">
       💡 Astuce : commencez par la sensibilité « Souple » pour vous habituer, puis passez à « Normal » ou « Strict » quand vous êtes plus à l'aise.
@@ -340,7 +339,7 @@ button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd);box
 
 <div id="leftbar">
   <button id="lb-book" aria-label="Traduction">📖</button>
-  <button id="lb-eye" aria-label="Masquer / afficher le texte">👁️</button>
+  <button id="lb-eye" aria-label="Masquer / afficher le texte" class="hidden">👁️</button>
 </div>
 
 <script>
@@ -424,7 +423,7 @@ function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let 
 const sim=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1);
 
 /* ============================================================
-   ANTI-MENU CONTEXTUEL sur les mots
+   ANTI-MENU CONTEXTUEL
    ============================================================ */
 document.addEventListener("contextmenu",e=>{
   if(e.target.closest && e.target.closest("#text")){ e.preventDefault(); return false; }
@@ -794,7 +793,7 @@ function startRecite(){
 }
 
 /* ============================================================
-   FAB + MENU + APPUI LONG
+   FAB + MENU + APPUI LONG + ŒIL contextuel
    ============================================================ */
 let fabMenuOpen=false;
 let pressTimer=null, longPressFired=false;
@@ -804,7 +803,7 @@ function updateFab(){
   if(recOn){ f.classList.add("red"); f.textContent="⏹"; }
   else if(playing){ f.classList.add("red"); f.textContent=audio.paused?"▶":"⏸"; }
   else{ f.classList.remove("red"); f.textContent="🎤"; }
-  // 👁️ Œil : visible seulement pendant la récitation
+  // 👁️ Œil : visible UNIQUEMENT pendant la récitation
   const eye=$("lb-eye");
   if(eye) eye.classList.toggle("hidden", !recOn);
 }
