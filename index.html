@@ -31,9 +31,9 @@ select:focus,input:focus{outline:2px solid var(--pri);border-color:transparent}
 button{flex:1;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;font-size:1rem;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(14,92,64,.25);transition:transform .1s}
 button:active{transform:scale(.97)}
 button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd);box-shadow:none}
-#text{direction:rtl;font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;font-size:2.15rem;line-height:2.7;text-align:right}
+#text{direction:rtl;font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;font-size:2.15rem;line-height:2.7;text-align:right;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .hint{direction:ltr;text-align:center;font:1rem/1.6 system-ui,sans-serif;color:var(--mut);padding:18px 6px}
-.w{padding:0 4px;border-radius:8px;transition:background .2s,color .2s}
+.w{padding:0 4px;border-radius:8px;transition:background .2s,color .2s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .w.ok{color:var(--ok)}.w.bad{color:#fff;background:var(--bad)}
 .v.cur{background:var(--cur);border-radius:12px}
 .n{font-family:system-ui,sans-serif;font-size:.95rem;color:var(--gold);margin:0 4px}
@@ -120,13 +120,12 @@ button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd);box
   box-shadow:0 6px 18px rgba(0,0,0,.28);
   background:linear-gradient(135deg,#2ecc71,#1e9e54);
   transition:transform .15s,background .2s;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
 }
 #fab:active{transform:scale(.93)}
 #fab.red{background:linear-gradient(135deg,#e03a3a,#b82020)}
 #fab.gray{background:linear-gradient(135deg,#9aa5a0,#6b7a72)}
-#fab.playing{background:linear-gradient(135deg,#e03a3a,#b82020)}
 
-/* Menu flottant vertical (au-dessus du FAB) */
 #fabmenu{
   position:fixed;right:18px;bottom:100px;
   display:flex;flex-direction:column;gap:10px;
@@ -147,7 +146,6 @@ button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd);box
   #fabmenu button{background:#26332c;color:#e8efe9}
 }
 
-/* Petits boutons en bas à gauche (style Tarteel) */
 #leftbar{
   position:fixed;left:14px;bottom:26px;
   display:flex;gap:10px;z-index:88;
@@ -289,6 +287,10 @@ button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd);box
       <span>Touchez le gros bouton vert en bas à droite pour ouvrir le menu et choisir <b>▶ Écoute</b>. La lecture démarre.</span>
     </div>
     <div class="item">
+      <b>Appui long sur le bouton flottant</b>
+      <span>Un appui long sur le bouton flottant ouvre le menu <b>Écoute / Réciter</b> à tout moment.</span>
+    </div>
+    <div class="item">
       <b>Choix de la sourate</b>
       <span>Choisissez la sourate que vous voulez écouter, soit dans la liste, soit en commençant à réciter (reconnaissance vocale). Vous pouvez préciser un verset de début et un verset de fin.</span>
     </div>
@@ -332,9 +334,6 @@ button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd);box
   <div class="btns"><button id="helpback">✔ Fermer l'aide</button></div>
 </div>
 
-<!-- ============================================================
-     BOUTONS FLOTTANTS (style Tarteel)
-     ============================================================ -->
 <div id="fabmenu" class="hidden">
   <button id="fm-listen"><span class="ico">▶</span> Écoute</button>
   <button id="fm-recite"><span class="ico">🎤</span> Réciter</button>
@@ -427,6 +426,23 @@ function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let 
 const sim=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1);
 
 /* ============================================================
+   ANTI-MENU CONTEXTUEL (Copier / Partager…) sur les mots
+   ============================================================ */
+document.addEventListener("contextmenu",e=>{
+  if(e.target.closest && e.target.closest("#text")){ e.preventDefault(); return false; }
+}, {capture:true});
+["selectstart","copy","cut"].forEach(ev=>{
+  document.addEventListener(ev,e=>{
+    if(e.target.closest && e.target.closest("#text")){ e.preventDefault(); return false; }
+  }, {capture:true});
+});
+document.addEventListener("touchstart",e=>{
+  if(e.target.closest && e.target.closest("#text")){
+    e.target.closest("#text").style.webkitUserSelect="none";
+  }
+}, {passive:true});
+
+/* ============================================================
    ALERTE D'ERREUR
    ============================================================ */
 function playBeep(){
@@ -453,7 +469,6 @@ function hint(){
   ayat=[];words=[];
   $("text").innerHTML='<div class="hint">Choisissez une sourate. Touchez le bouton vert en bas à droite pour choisir <b>▶ Écoute</b> ou <b>🎤 Réciter</b>.</div>';
 }
-/* ---------- Cache applicatif ---------- */
 const store={
  get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
@@ -786,42 +801,51 @@ function startRecite(){
 }
 
 /* ============================================================
-   FAB (bouton flottant) + MENU
+   FAB + MENU + APPUI LONG
    ============================================================ */
 let fabMenuOpen=false;
+let pressTimer=null, longPressFired=false;
 
 function updateFab(){
   const f=$("fab");
-  // État visuel : rouge si récitation active, sinon vert
-  if(recOn){
-    f.classList.add("red");
-    f.classList.remove("gray");
-    f.textContent="⏹";
-  }else if(playing){
-    f.classList.add("red");
-    f.classList.remove("gray");
-    f.textContent=audio.paused?"▶":"⏸";
-  }else{
-    f.classList.remove("red");
-    f.classList.remove("gray");
-    f.textContent="🎤";
-  }
+  if(recOn){ f.classList.add("red"); f.textContent="⏹"; }
+  else if(playing){ f.classList.add("red"); f.textContent=audio.paused?"▶":"⏸"; }
+  else{ f.classList.remove("red"); f.textContent="🎤"; }
 }
-
 function openFabMenu(){fabMenuOpen=true;$("fabmenu").classList.remove("hidden");}
 function closeFabMenu(){fabMenuOpen=false;$("fabmenu").classList.add("hidden");}
 
-$("fab").onclick=()=>{
-  // Si une action est en cours → l'utilisateur veut arrêter/mettre en pause
+/* --- Appui simple ou long sur le FAB --- */
+function fabDown(e){
+  e.preventDefault();
+  longPressFired=false;
+  pressTimer=setTimeout(()=>{ longPressFired=true; openFabMenu(); }, 450);
+}
+function fabUp(e){
+  e.preventDefault();
+  if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}
+  if(longPressFired) return; // appui long → déjà géré, on ne fait rien
+
+  // Appui court : selon l'état
   if(recOn){ stopRec(); markActive(null); status("Récitation terminée"); return; }
   if(playing){
     if(audio.paused){ userPause=false; requestWakeLock(); audio.play().catch(resumeMsg); }
     else{ userPause=true; releaseWakeLock(); audio.pause(); }
     updateFab(); return;
   }
-  // Sinon : ouvrir/fermer le menu
+  // Au repos : ouvrir/fermer le menu
   if(fabMenuOpen) closeFabMenu(); else openFabMenu();
-};
+}
+function fabCancel(){
+  if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}
+}
+
+const fab=$("fab");
+fab.addEventListener("pointerdown",fabDown);
+fab.addEventListener("pointerup",fabUp);
+fab.addEventListener("pointercancel",fabCancel);
+fab.addEventListener("pointerleave",fabCancel);
+fab.addEventListener("contextmenu",e=>e.preventDefault());
 
 $("fm-listen").onclick=()=>{
   closeFabMenu();
@@ -867,7 +891,7 @@ $("lb-eye").onclick=()=>{
 };
 
 /* ============================================================
-   RESTE DU CODE : options, prière, PWA, offline, SW
+   RESTE DU CODE (inchangé)
    ============================================================ */
 $("speed").onchange=()=>{audio.defaultPlaybackRate=audio.playbackRate=+$("speed").value};
 const wa=new Audio();
