@@ -110,7 +110,6 @@ button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd);box
 .help-card .tip{margin-top:14px;padding:10px 12px;background:rgba(201,162,75,.12);border-left:3px solid var(--gold);border-radius:8px;font-size:.82rem;color:var(--mut);line-height:1.5}
 .hidden{display:none!important}
 
-/* ---------- BOUTON FLOTTANT + MENU (style Tarteel) ---------- */
 #fab{
   position:fixed;right:18px;bottom:22px;
   width:68px;height:68px;border-radius:50%;
@@ -124,7 +123,6 @@ button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd);box
 }
 #fab:active{transform:scale(.93)}
 #fab.red{background:linear-gradient(135deg,#e03a3a,#b82020)}
-#fab.gray{background:linear-gradient(135deg,#9aa5a0,#6b7a72)}
 
 #fabmenu{
   position:fixed;right:18px;bottom:100px;
@@ -356,7 +354,7 @@ window.addEventListener("error",e=>{
 window.addEventListener("unhandledrejection",e=>{console.error("Promise rejection:",e.reason)});
 
 /* ============================================================
-   NAVIGATION : page principale / options / aide
+   NAVIGATION
    ============================================================ */
 (function(){
   function showPage(){
@@ -426,7 +424,7 @@ function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let 
 const sim=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1);
 
 /* ============================================================
-   ANTI-MENU CONTEXTUEL (Copier / Partager…) sur les mots
+   ANTI-MENU CONTEXTUEL sur les mots
    ============================================================ */
 document.addEventListener("contextmenu",e=>{
   if(e.target.closest && e.target.closest("#text")){ e.preventDefault(); return false; }
@@ -436,11 +434,6 @@ document.addEventListener("contextmenu",e=>{
     if(e.target.closest && e.target.closest("#text")){ e.preventDefault(); return false; }
   }, {capture:true});
 });
-document.addEventListener("touchstart",e=>{
-  if(e.target.closest && e.target.closest("#text")){
-    e.target.closest("#text").style.webkitUserSelect="none";
-  }
-}, {passive:true});
 
 /* ============================================================
    ALERTE D'ERREUR
@@ -811,11 +804,13 @@ function updateFab(){
   if(recOn){ f.classList.add("red"); f.textContent="⏹"; }
   else if(playing){ f.classList.add("red"); f.textContent=audio.paused?"▶":"⏸"; }
   else{ f.classList.remove("red"); f.textContent="🎤"; }
+  // 👁️ Œil : visible seulement pendant la récitation
+  const eye=$("lb-eye");
+  if(eye) eye.classList.toggle("hidden", !recOn);
 }
 function openFabMenu(){fabMenuOpen=true;$("fabmenu").classList.remove("hidden");}
 function closeFabMenu(){fabMenuOpen=false;$("fabmenu").classList.add("hidden");}
 
-/* --- Appui simple ou long sur le FAB --- */
 function fabDown(e){
   e.preventDefault();
   longPressFired=false;
@@ -824,16 +819,14 @@ function fabDown(e){
 function fabUp(e){
   e.preventDefault();
   if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}
-  if(longPressFired) return; // appui long → déjà géré, on ne fait rien
+  if(longPressFired) return;
 
-  // Appui court : selon l'état
   if(recOn){ stopRec(); markActive(null); status("Récitation terminée"); return; }
   if(playing){
     if(audio.paused){ userPause=false; requestWakeLock(); audio.play().catch(resumeMsg); }
     else{ userPause=true; releaseWakeLock(); audio.pause(); }
     updateFab(); return;
   }
-  // Au repos : ouvrir/fermer le menu
   if(fabMenuOpen) closeFabMenu(); else openFabMenu();
 }
 function fabCancel(){
@@ -875,7 +868,7 @@ function markActive(which){
 }
 
 /* ============================================================
-   BOUTONS BAS GAUCHE (📖 Livre / 👁️ Œil)
+   BOUTONS BAS GAUCHE
    ============================================================ */
 $("lb-book").onclick=()=>{
   const t=$("trans");t.checked=!t.checked;
@@ -891,7 +884,7 @@ $("lb-eye").onclick=()=>{
 };
 
 /* ============================================================
-   RESTE DU CODE (inchangé)
+   RESTE DU CODE
    ============================================================ */
 $("speed").onchange=()=>{audio.defaultPlaybackRate=audio.playbackRate=+$("speed").value};
 const wa=new Audio();
