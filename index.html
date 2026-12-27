@@ -18,9 +18,9 @@
   --bg:#f5f3ec;
   --bg2:#efece2;
   --card:#ffffff;
-  --tx:#1b2a23;
+  --tx:#101c16;
   --tx2:#2c3a33;
-  --mut:#6a7a72;
+  --mut:#5d6b63;
   --pri:#16805a;
   --pri2:#0e5c40;
   --pri3:#2a9d74;
@@ -41,9 +41,9 @@
     --bg:#0d1411;
     --bg2:#131b17;
     --card:#18231d;
-    --tx:#eaf1eb;
+    --tx:#f2f8f3;
     --tx2:#d6e0d9;
-    --mut:#94a69c;
+    --mut:#9fb0a6;
     --pri:#3fb386;
     --pri2:#1f7a57;
     --pri3:#57c79a;
@@ -347,19 +347,33 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 button.sec{background:var(--bg2);color:var(--tx);border:1.5px solid var(--bd);box-shadow:none}
 button.sec:hover{background:var(--card);border-color:var(--gold)}
 
-/* TEXTE CORANIQUE */
+/* TEXTE CORANIQUE — TRÈS BON CONTRASTE, POLICE ARABE CLASSIQUE */
 #text{
   direction:rtl;
-  font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;
-  font-size:2.2rem;line-height:2.75;text-align:right;color:var(--tx);
-  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  font-family:"Scheherazade New","Amiri","Traditional Arabic","Noto Naskh Arabic",serif;
+  font-size:2.3rem;
+  line-height:2.85;
+  text-align:right;
+  color:var(--tx);
+  font-weight:500;
+  letter-spacing:.2px;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+  -webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;
+}
+@media (prefers-color-scheme:dark){
+  #text{
+    color:#f5fbf6;
+    text-shadow:0 0 1px rgba(255,255,255,.05);
+  }
 }
 .hint{
   direction:ltr;text-align:center;font:1rem/1.7 system-ui,sans-serif;
   color:var(--mut);padding:24px 10px;
 }
 .w{
-  padding:0 4px;border-radius:8px;
+  padding:0 3px;border-radius:8px;
   transition:background .2s, color .2s;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
 }
@@ -973,6 +987,7 @@ async function init(){
  }catch(e){$("text").innerHTML='<div class="hint">Erreur de chargement (connexion internet requise).</div>'}
 }
 
+/* ✅ MODIFIÉ : affichage en texte Uthmani complet, mais normalisation pour la récitation */
 async function loadSura(startAyah){
  const v=$("sura").value;
  if(!v){window.cur=null;hint();return}
@@ -982,7 +997,7 @@ async function loadSura(startAyah){
  $("to").value=N;
  $("text").innerHTML='<div class="hint">Chargement…</div>';
  const pT=getJSON(`https://api.alquran.cloud/v1/surah/${n}/fr.hamidullah`).catch(()=>null);
- const r=await getJSON(`https://api.alquran.cloud/v1/surah/${n}/quran-simple`);
+ const r=await getJSON(`https://api.alquran.cloud/v1/surah/${n}/quran-uthmani`);
  window.cur=r.data.ayahs.map((a,i)=>i==0&&n!=1?stripBism(a.text):a.text);
  try{const t=await pT;window.tr=t?t.data.ayahs.map(a=>a.text):[]}catch(e){window.tr=[]}
  render();
