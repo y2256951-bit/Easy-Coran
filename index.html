@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Apprendre le Coran</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#16805a">
+<meta name="theme-color" content="#062a1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Hafd">
@@ -23,8 +23,12 @@
   --pri:#16805a;
   --pri2:#0e5c40;
   --pri3:#2a9d74;
-  --gold:#c9a24b;
-  --gold2:#e0c47a;
+  --deep:#062a1d;
+  --deep2:#0a3d2b;
+  --deep3:#0f5239;
+  --gold:#d4af37;
+  --gold2:#f0d57a;
+  --gold3:#b38b24;
   --bd:#e6e2d6;
   --bd2:#d9d4c4;
   --ok:#16805a;
@@ -33,7 +37,6 @@
   --sh:0 4px 18px rgba(14,60,42,.08);
   --sh2:0 8px 28px rgba(14,60,42,.12);
   --r:20px;
-  --r2:14px;
 }
 @media (prefers-color-scheme:dark){
   :root{
@@ -48,6 +51,7 @@
     --pri3:#57c79a;
     --gold:#d8b45e;
     --gold2:#e8c878;
+    --gold3:#c9a24b;
     --bd:#26352d;
     --bd2:#324239;
     --ok:#4cc38a;
@@ -64,162 +68,286 @@ body{
   background:var(--bg);
   color:var(--tx);
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  padding:0 14px 130px;
+  padding:0 12px 130px;
   max-width:720px;
   line-height:1.5;
   -webkit-font-smoothing:antialiased;
 }
-::selection{background:rgba(201,162,75,.35)}
+::selection{background:rgba(212,175,55,.35)}
 
 /* ============================================================
-   HERO
+   HERO ARCHÉ + LANTERNES + PRIÈRES
    ============================================================ */
 .hero{
   position:relative;
-  margin:0 -14px 18px;
-  padding:22px 18px 24px;
-  text-align:center;
-  color:#fff;
+  margin:0 -12px 18px;
+  padding:0 14px 16px;
   background:
-    radial-gradient(circle at 15% 15%, rgba(255,255,255,.10) 0 40%, transparent 41%),
-    radial-gradient(circle at 85% 85%, rgba(255,255,255,.07) 0 38%, transparent 39%),
-    linear-gradient(150deg,#0b4a34 0%,#12694a 45%,#1e8a63 100%);
-  border-radius:0 0 32px 32px;
-  box-shadow:0 10px 34px rgba(14,60,42,.28);
+    radial-gradient(ellipse at 50% 0%, rgba(212,175,55,.18) 0%, transparent 55%),
+    linear-gradient(180deg,#031710 0%,#062a1d 45%,#0a3d2b 100%);
+  border-radius:0 0 28px 28px;
+  box-shadow:0 10px 34px rgba(3,23,16,.55);
   overflow:hidden;
+  color:#fff;
 }
+/* Décor mosquée en bas */
 .hero:before{
   content:"";
   position:absolute;inset:0;
-  opacity:.12;
   background:
-    radial-gradient(circle at 20% 30%,#fff 0 1.5px,transparent 2.5px) 0 0/30px 30px,
-    radial-gradient(circle at 70% 70%,#fff 0 1.5px,transparent 2.5px) 15px 15px/30px 30px;
+    radial-gradient(circle at 50% 115%, rgba(212,175,55,.15) 0 40%, transparent 41%),
+    repeating-linear-gradient(60deg, rgba(212,175,55,.04) 0 2px, transparent 2px 26px),
+    repeating-linear-gradient(-60deg, rgba(212,175,55,.04) 0 2px, transparent 2px 26px);
   pointer-events:none;
 }
-.hero:after{
-  content:"";
-  position:absolute;
-  left:50%;bottom:-40px;
-  width:180px;height:80px;
-  transform:translateX(-50%);
-  background:radial-gradient(ellipse at center, rgba(246,227,168,.35), transparent 70%);
-  filter:blur(8px);
-  pointer-events:none;
+/* Arche dorée */
+.arch-wrap{
+  position:relative;
+  margin:0 -4px;
+  padding:0 0 4px;
 }
-.hero>*{position:relative}
+.arch-svg{
+  display:block;
+  width:100%;
+  height:auto;
+  filter:drop-shadow(0 0 10px rgba(212,175,55,.35));
+}
+.hero-inner{
+  position:relative;
+  margin:-100% 0 0;
+  padding:0 10px;
+  text-align:center;
+}
+/* Sceau supérieur */
+.seal-top{
+  width:74px;height:74px;
+  margin:0 auto 4px;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%, #1c6c4d, #05281c 75%);
+  border:2.5px solid var(--gold2);
+  box-shadow:0 0 0 4px rgba(212,175,55,.18), 0 0 24px rgba(212,175,55,.45);
+  position:relative;
+}
+.seal-top svg{width:44px;height:44px}
+/* Titre arabe */
 .hero .ar{
   font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;
-  font-size:2.7rem;
-  line-height:1.3;
-  color:#f6e3a8;
-  text-shadow:0 2px 10px rgba(0,0,0,.3);
-  letter-spacing:.5px;
+  font-size:3.1rem;
+  line-height:1.15;
+  font-weight:700;
+  background:linear-gradient(180deg,#fff6d5 0%,#f0d57a 45%,#c9a227 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,.55));
+  letter-spacing:1px;
 }
 .hero h1{
-  font-size:1.4rem;
-  margin:6px 0 2px;
-  font-weight:800;
-  letter-spacing:.3px;
-}
-.hero .sub{
-  font-size:.82rem;
-  opacity:.82;
-  letter-spacing:.2px;
-}
-
-/* Barre de prière */
-.pray{
-  margin-top:16px;
-  background:rgba(255,255,255,.13);
-  border:1px solid rgba(255,255,255,.22);
-  border-radius:20px;
-  padding:10px 10px 8px;
-  text-align:center;
-  backdrop-filter:blur(6px);
-  -webkit-backdrop-filter:blur(6px);
-}
-.prow{display:flex;gap:5px}
-.pc{
-  flex:1;
-  padding:7px 3px;
-  border-radius:12px;
-  font-size:.68rem;
-  color:#eafaf2;
-  transition:background .2s;
-}
-.pc b{
-  display:block;
-  font-family:"Amiri","Scheherazade New",serif;
-  font-size:1.05rem;
-  color:#f6e3a8;
-  font-weight:400;
-  line-height:1.2;
-}
-.pc span{display:block;opacity:.75;font-size:.62rem;letter-spacing:.3px;text-transform:uppercase}
-.pc i{
-  display:block;
-  font-style:normal;
+  font-family:"Playfair Display",Georgia,"Times New Roman",serif;
+  font-size:1.28rem;
+  margin:2px 0 6px;
   font-weight:700;
-  font-size:.85rem;
-  font-variant-numeric:tabular-nums;
-  margin-top:2px;
-  color:#fff;
+  color:#f7e7b3;
+  letter-spacing:.6px;
+  text-shadow:0 2px 6px rgba(0,0,0,.5);
 }
-.pc.nx{
-  background:rgba(246,227,168,.24);
-  outline:1px solid rgba(246,227,168,.85);
-  box-shadow:0 0 0 3px rgba(246,227,168,.12);
+.divider{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  margin:6px 0 12px;
 }
-.pinfo{
-  display:flex;justify-content:space-between;gap:8px;
-  font-size:.78rem;
-  margin-top:10px;
-  color:#f6f0dc;
+.divider:before,.divider:after{
+  content:"";height:1px;flex:1;max-width:90px;
+  background:linear-gradient(90deg,transparent,var(--gold));
 }
-#pnext{font-weight:600}
-#ptz{opacity:.75;font-variant-numeric:tabular-nums}
-.pray select{
-  margin-top:8px;
-  padding:6px 10px;
-  font-size:.75rem;
-  background:rgba(255,255,255,.95);
-  color:#1b2a23;
-  border:0;
-  border-radius:10px;
-  width:auto;
+.divider:after{background:linear-gradient(90deg,var(--gold),transparent)}
+.divider span{
+  width:12px;height:12px;transform:rotate(45deg);
+  background:var(--gold);
+  box-shadow:0 0 8px rgba(212,175,55,.7);
 }
 
 /* ============================================================
-   BOUTONS PRINCIPAUX
+   BARRE DE PRIÈRE
+   ============================================================ */
+.pray{
+  margin:0 auto 6px;
+  background:linear-gradient(180deg, rgba(9,49,35,.95), rgba(5,32,22,.98));
+  border:1.5px solid rgba(212,175,55,.65);
+  border-radius:18px;
+  padding:12px 8px 8px;
+  box-shadow:inset 0 0 24px rgba(0,0,0,.45), 0 6px 16px rgba(0,0,0,.35);
+}
+.prow{display:flex;gap:4px;align-items:stretch}
+.pc{
+  flex:1;
+  padding:6px 2px 7px;
+  border-radius:12px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  color:#eafaf2;
+  position:relative;
+  border:1.5px solid transparent;
+  transition:border-color .25s, background .25s;
+}
+.pc + .pc:before{
+  content:"";
+  position:absolute;left:-3px;top:14%;bottom:14%;
+  width:1px;
+  background:linear-gradient(180deg,transparent,rgba(212,175,55,.35),transparent);
+}
+.pc .ic{width:22px;height:22px;display:block}
+.pc .ic svg{width:100%;height:100%;display:block}
+.pc b{
+  display:block;
+  font-family:"Amiri","Scheherazade New",serif;
+  font-size:1.08rem;
+  color:#f6e3a8;
+  font-weight:700;
+  line-height:1.15;
+}
+.pc span{
+  display:block;
+  font-size:.6rem;
+  letter-spacing:.6px;
+  text-transform:uppercase;
+  color:#b9d6c8;
+  font-weight:600;
+}
+.pc i{
+  display:block;
+  font-style:normal;
+  font-weight:800;
+  font-size:.95rem;
+  font-variant-numeric:tabular-nums;
+  color:#fff;
+  letter-spacing:.3px;
+}
+.pc.nx{
+  background:linear-gradient(180deg, rgba(20,86,61,.85), rgba(10,54,38,.95));
+  border-color:var(--gold2);
+  box-shadow:0 0 0 2px rgba(212,175,55,.20), 0 0 18px rgba(212,175,55,.30) inset;
+}
+.pc.nx i{color:var(--gold2)}
+.pc.nx:before,.pc.nx + .pc:before{opacity:0}
+
+.pinfo{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  margin-top:8px;
+  padding-top:8px;
+  border-top:1px solid rgba(212,175,55,.22);
+  font-size:.78rem;
+  color:#e9f3ec;
+  flex-wrap:wrap;
+}
+.pinfo .sep{opacity:.35}
+.pinfo .pin{
+  display:inline-flex;align-items:center;gap:5px;
+  font-variant-numeric:tabular-nums;
+}
+.pinfo svg{width:14px;height:14px;flex:none}
+#pnext{font-weight:700;color:#f6e3a8}
+#ptz{opacity:.9}
+
+/* ============================================================
+   BOUTONS PRINCIPAUX (Réglages / Aide) — style maquette
    ============================================================ */
 #gearbar,#helpbar{
-  display:flex;align-items:center;justify-content:center;gap:10px;
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:14px;
   width:100%;
-  padding:14px 16px;
+  padding:14px 14px 14px 12px;
   margin:0 0 12px;
   color:#fff;
-  font-weight:700;
-  font-size:.95rem;
-  border:0;
-  border-radius:16px;
+  font-family:inherit;
+  border-radius:18px;
   cursor:pointer;
-  letter-spacing:.3px;
+  text-align:left;
   transition:transform .12s ease, box-shadow .2s ease, filter .2s;
+  overflow:hidden;
 }
 #gearbar{
-  background:linear-gradient(135deg,#e04646,#b82020);
-  box-shadow:0 6px 18px rgba(184,32,32,.30);
+  background:
+    radial-gradient(circle at 95% 50%, rgba(212,175,55,.14) 0 30%, transparent 31%),
+    linear-gradient(135deg,#0f5239 0%,#083a28 55%,#052a1c 100%);
+  border:1.5px solid rgba(212,175,55,.65);
+  box-shadow:0 6px 18px rgba(5,42,28,.45), inset 0 0 22px rgba(0,0,0,.35);
 }
-#gearbar:hover{filter:brightness(1.05)}
-#gearbar:active{transform:scale(.98)}
 #helpbar{
-  background:linear-gradient(135deg,#3d84e8,#1f57b8);
-  box-shadow:0 6px 18px rgba(31,87,184,.30);
+  background:
+    radial-gradient(circle at 95% 50%, rgba(212,175,55,.14) 0 30%, transparent 31%),
+    linear-gradient(135deg,#1c4458 0%,#103344 55%,#082230 100%);
+  border:1.5px solid rgba(212,175,55,.65);
+  box-shadow:0 6px 18px rgba(8,34,48,.45), inset 0 0 22px rgba(0,0,0,.35);
 }
-#helpbar:hover{filter:brightness(1.05)}
-#helpbar:active{transform:scale(.98)}
-#gearbar .ico,#helpbar .ico{font-size:1.2rem}
+#gearbar:hover,#helpbar:hover{filter:brightness(1.07)}
+#gearbar:active,#helpbar:active{transform:scale(.985)}
+
+/* Sceau octogonal doré */
+#gearbar .ico,
+#helpbar .ico{
+  flex:none;
+  width:52px;height:52px;
+  display:flex;align-items:center;justify-content:center;
+  background:
+    radial-gradient(circle at 35% 30%, #1d6d4e 0%, #062a1d 70%);
+  border:2px solid var(--gold2);
+  clip-path:polygon(30% 0%,70% 0%,100% 30%,100% 70%,70% 100%,30% 100%,0% 70%,0% 30%);
+  box-shadow:0 0 0 2px rgba(212,175,55,.25), 0 0 14px rgba(212,175,55,.35);
+  font-size:1.55rem;
+  color:var(--gold2);
+  position:relative;
+}
+#helpbar .ico{background:radial-gradient(circle at 35% 30%,#2a5c75 0%,#082230 70%)}
+#gearbar .ico:before,
+#helpbar .ico:before{
+  content:"";
+  position:absolute;inset:5px;
+  clip-path:polygon(30% 0%,70% 0%,100% 30%,100% 70%,70% 100%,30% 100%,0% 70%,0% 30%);
+  border:1px solid rgba(212,175,55,.55);
+  pointer-events:none;
+}
+
+/* Texte bilingue : ARABE EN PREMIER ET GRAND, FRANÇAIS EN PETIT */
+#gearbar .bi,
+#helpbar .bi{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:2px;
+  min-width:0;
+}
+#gearbar .bi .ar,
+#helpbar .bi .ar{
+  font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;
+  font-size:1.55rem;
+  line-height:1.15;
+  font-weight:700;
+  color:var(--gold2);
+  text-shadow:0 1px 4px rgba(0,0,0,.55);
+  letter-spacing:.3px;
+}
+#gearbar .bi .fr,
+#helpbar .bi .fr{
+  font-size:.82rem;
+  color:#e9f3ec;
+  opacity:.92;
+  font-weight:600;
+  letter-spacing:.2px;
+}
+/* Flèche > dorée */
+#gearbar .chev,
+#helpbar .chev{
+  flex:none;
+  font-size:1.4rem;
+  color:var(--gold2);
+  font-weight:700;
+  opacity:.9;
+  padding-left:6px;
+}
 
 /* ============================================================
    CARTES
@@ -249,9 +377,10 @@ body{
   font-weight:800;
   letter-spacing:.1em;
   text-transform:uppercase;
-  color:var(--gold);
+  color:#a17c1c;
   margin:16px 0 6px;
 }
+@media (prefers-color-scheme:dark){ .sect{color:var(--gold)} }
 .sect:first-child{margin-top:0}
 
 /* ============================================================
@@ -281,7 +410,7 @@ select:focus,input:focus{
   outline:none;
   border-color:var(--gold);
   background:var(--card);
-  box-shadow:0 0 0 3px rgba(201,162,75,.18);
+  box-shadow:0 0 0 3px rgba(212,175,55,.18);
 }
 .row{display:flex;gap:10px}
 .row>div{flex:1}
@@ -346,14 +475,15 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 .w.ok{color:var(--ok)}
 .w.bad{color:#fff;background:var(--bad);box-shadow:0 0 0 3px rgba(214,40,40,.18)}
 .w.h{color:transparent;background:var(--bd);cursor:pointer}
-.v.cur{background:var(--cur);border-radius:14px;box-shadow:0 0 0 2px rgba(201,162,75,.35)}
+.v.cur{background:var(--cur);border-radius:14px;box-shadow:0 0 0 2px rgba(212,175,55,.45)}
 .n{
   font-family:system-ui,sans-serif;
   font-size:.95rem;
-  color:var(--gold);
+  color:#a17c1c;
   margin:0 6px;
   font-weight:700;
 }
+@media (prefers-color-scheme:dark){ .n{color:var(--gold)} }
 #st{
   font-size:.9rem;
   color:var(--mut);
@@ -464,7 +594,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 .help-card .tip{
   margin-top:16px;
   padding:12px 14px;
-  background:rgba(201,162,75,.12);
+  background:rgba(212,175,55,.12);
   border-left:3px solid var(--gold);
   border-radius:10px;
   font-size:.84rem;
@@ -508,7 +638,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   display:flex;align-items:center;gap:10px;
   padding:13px 20px;
   border-radius:999px;
-  background:rgba(255,255,255,.92);
+  background:rgba(255,255,255,.94);
   color:#1b2a23;
   border:1px solid rgba(255,255,255,.6);
   font-weight:700;font-size:.95rem;
@@ -560,7 +690,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   #leftbar button.active{box-shadow:0 0 0 3px rgba(63,179,134,.25), 0 4px 14px rgba(0,0,0,.35)}
 }
 
-/* 👁️ Croix rouge quand le mode mémorisation est actif */
+/* Croix rouge sur l'œil quand le mode mémorisation est actif */
 #lb-eye.active{border-color:var(--bad)}
 #lb-eye.active:after{
   content:"";
@@ -572,28 +702,6 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   transform:translate(-50%,-50%) rotate(-45deg);
   box-shadow:0 0 0 1.5px var(--card);
   pointer-events:none;
-}
-
-/* ============================================================
-   BOUTONS BILINGUES (Réglages / Aide)
-   ============================================================ */
-#gearbar .bi,
-#helpbar .bi{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  line-height:1.25;
-  gap:1px;
-}
-#gearbar .bi .fr,
-#helpbar .bi .fr{font-size:.95rem}
-#gearbar .bi .ar,
-#helpbar .bi .ar{
-  font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;
-  font-size:.9rem;
-  opacity:.92;
-  letter-spacing:.3px;
 }
 
 /* ============================================================
@@ -640,29 +748,96 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 </head>
 <body>
 <header class="hero">
-  <div class="ar">حفظ القرآن</div>
-  <h1>Apprendre le Coran</h1>
-  <div class="sub">Hafd al-Qur'an · Écouter · Réciter · Corriger</div>
-  <div class="pray">
-   <div id="prow" class="prow"></div>
-   <div class="pinfo"><span id="pnext">…</span><span id="ptz"></span></div>
+  <div class="arch-wrap">
+    <svg class="arch-svg" viewBox="0 0 720 330" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="goldG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff3c4"/>
+          <stop offset="0.45" stop-color="#e5c158"/>
+          <stop offset="1" stop-color="#9a761a"/>
+        </linearGradient>
+        <linearGradient id="innerG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0d4a34"/>
+          <stop offset="1" stop-color="#031710"/>
+        </linearGradient>
+      </defs>
+      <!-- Arche extérieure -->
+      <path d="M20,330 L20,150 C20,80 110,42 180,42 C230,42 270,20 360,20 C450,20 490,42 540,42 C610,42 700,80 700,150 L700,330 Z"
+            fill="url(#innerG)" stroke="url(#goldG)" stroke-width="6"/>
+      <!-- Arche intérieure -->
+      <path d="M42,330 L42,158 C42,100 122,64 186,64 C238,64 276,42 360,42 C444,42 482,64 534,64 C598,64 678,100 678,158 L678,330 Z"
+            fill="none" stroke="url(#goldG)" stroke-width="2.5" opacity=".85"/>
+      <!-- Ornements latéraux -->
+      <g fill="url(#goldG)" opacity=".9">
+        <polygon points="360,32 368,42 360,52 352,42"/>
+        <circle cx="60" cy="158" r="3"/>
+        <circle cx="660" cy="158" r="3"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="hero-inner">
+    <div class="seal-top" aria-hidden="true">
+      <!-- Sceau : livre ouvert + croissant -->
+      <svg viewBox="0 0 64 64">
+        <defs>
+          <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff3c4"/>
+            <stop offset="1" stop-color="#c9a227"/>
+          </linearGradient>
+        </defs>
+        <!-- Croissant -->
+        <path d="M32 4 A10 10 0 1 0 42 16 A8 8 0 1 1 32 4 Z" fill="url(#sg)"/>
+        <!-- Livre -->
+        <path d="M10 30 Q22 26 32 32 Q42 26 54 30 L54 54 Q42 50 32 56 Q22 50 10 54 Z"
+              fill="#f6e3a8" stroke="url(#sg)" stroke-width="2"/>
+        <path d="M32 32 L32 56" stroke="#9a761a" stroke-width="1.5"/>
+        <path d="M16 36 Q24 33 30 37" fill="none" stroke="#9a761a" stroke-width="1.2"/>
+        <path d="M48 36 Q40 33 34 37" fill="none" stroke="#9a761a" stroke-width="1.2"/>
+      </svg>
+    </div>
+
+    <div class="ar">حفظ القرآن</div>
+    <h1>Apprendre le Coran</h1>
+    <div class="divider"><span></span></div>
+
+    <div class="pray">
+      <div id="prow" class="prow"></div>
+      <div class="pinfo">
+        <span class="pin" id="pnext-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#f0d57a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+          </svg>
+          <span id="pnext">…</span>
+        </span>
+        <span class="sep">|</span>
+        <span class="pin">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#f0d57a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>
+          </svg>
+          <span id="ptz">…</span>
+        </span>
+      </div>
+    </div>
   </div>
 </header>
 
 <button id="gearbar" aria-label="Ouvrir les réglages">
   <span class="ico">⚙️</span>
   <span class="bi">
-    <span class="fr">Réglages — Écoute & Récitation</span>
     <span class="ar">الإعدادات — الاستماع والتلاوة</span>
+    <span class="fr">Réglages — Écoute & Récitation</span>
   </span>
+  <span class="chev">›</span>
 </button>
 
 <button id="helpbar" aria-label="Aide">
-  <span class="ico">❓</span>
+  <span class="ico">؟</span>
   <span class="bi">
-    <span class="fr">Aide — Comment utiliser l'application</span>
     <span class="ar">المساعدة — كيفية استخدام التطبيق</span>
+    <span class="fr">Aide — Comment utiliser l'application</span>
   </span>
+  <span class="chev">›</span>
 </button>
 
 <div id="installbox">
@@ -704,7 +879,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   </select>
 
   <div class="btns">
-    <button id="dl" class="sec" style="border-color:var(--gold);color:var(--gold);margin-top:14px">⬇️ Télécharger hors ligne</button>
+    <button id="dl" class="sec" style="border-color:var(--gold);color:#a17c1c;margin-top:14px">⬇️ Télécharger hors ligne</button>
   </div>
   <div id="dlbar" style="display:none;margin-top:10px">
     <div style="background:var(--bd);border-radius:8px;height:8px;overflow:hidden">
@@ -1239,12 +1414,10 @@ function advance(R,final){
   while(lastLen < R.length && pos < words.length){
    const r = R[lastLen];
    const w = words[pos];
-   // On considère "correct" si la similarité est raisonnable (>= 0.5)
    const isGood = sim(r, w) >= 0.5;
    if(isGood){
      okW(pos);
    } else {
-     // Mot douteux : rouge + vibration, mais on continue
      setCls(pos, "w bad");
      vibOnly();
    }
@@ -1348,7 +1521,6 @@ function startRecite(){
  if(!SR){status("Reconnaissance vocale non supportée : utilisez Chrome, Edge ou Safari.");return}
  playing=false;audio.pause();
 
- /* ✅ MODIFIÉ : on garde la sourate choisie si elle existe déjà */
  const hasSura = !!$("sura").value;
  detect = !hasSura;
 
@@ -1359,10 +1531,8 @@ function startRecite(){
    hint();
    pos=0;errAt=-1;lastLen=0;beepedThis=false;detKey="";allowBism=false;
  } else {
-   /* Sourate déjà affichée : on récite à partir du premier mot du passage */
    pos=0;errAt=-1;lastLen=0;beepedThis=false;detKey="";
    allowBism = (ayat[0]===1 && +$("sura").value!==1);
-   /* Effacer les marques précédentes */
    document.querySelectorAll(".w.ok,.w.bad").forEach(e=>{e.classList.remove("ok","bad")});
    document.querySelectorAll(".w.h").forEach(e=>{e.classList.remove("h")});
  }
@@ -1407,7 +1577,6 @@ function updateFab(){
   else{ f.classList.remove("red"); f.textContent="🎤"; }
   const eye=$("lb-eye");
   if(eye) eye.classList.toggle("hidden", !recOn);
-  /* ✅ Croix rouge sur l'œil quand le mode mémorisation est actif */
   if(eye) eye.classList.toggle("active", $("memo").checked);
 }
 function openFabMenu(){fabMenuOpen=true;$("fabmenu").classList.remove("hidden");}
@@ -1512,7 +1681,7 @@ function initOptions(){
  ["sens","alert"].forEach(id=>{
    const v=store.get("o_"+id);
    if(v!==null&&v!==undefined)$(id).value=v;
-   else if(id==="sens")$(id).value="0.55"; /* Normal par défaut */
+   else if(id==="sens")$(id).value="0.55";
    $(id).addEventListener("change",()=>store.set("o_"+id,$(id).value));
  });
  ["trans","memo"].forEach(id=>{const v=store.get("o_"+id);if(v!==null&&v!==undefined)$(id).checked=!!v;$(id).addEventListener("change",()=>store.set("o_"+id,$(id).checked))});
@@ -1529,10 +1698,20 @@ $("sura").onchange=()=>{
 $("from").onchange=$("to").onchange=()=>{stopRec();render()};
 
 /* ---------- Heures de prière ---------- */
-const PR=[["Fajr","الفجر","Fajr"],["Dhuhr","الظهر","Dhuhr"],["Asr","العصر","Asr"],["Maghrib","المغرب","Maghrib"],["Isha","العشاء","Isha"]];
+const PR=[["Fajr","الفجر","FAJR"],["Dhuhr","الظهر","DHUHR"],["Asr","العصر","ASR"],["Maghrib","المغرب","MAGHRIB"],["Isha","العشاء","ISHA"]];
 let ptimes=null;
 const dstr=d=>String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear();
 const atTime=(d,hm)=>{const[h,m]=hm.split(":").map(Number),x=new Date(d);x.setHours(h,m,0,0);return x};
+
+/* Icônes dorées des prières */
+const PICONS={
+  Fajr:'<svg viewBox="0 0 32 32" fill="none" stroke="#f0d57a" stroke-width="2" stroke-linecap="round"><path d="M4 20h24"/><path d="M10 20a6 6 0 0 1 12 0"/><path d="M16 8v3M8.5 11l2 2M23.5 11l-2 2"/></svg>',
+  Dhuhr:'<svg viewBox="0 0 32 32" fill="none" stroke="#f0d57a" stroke-width="2" stroke-linecap="round"><circle cx="16" cy="16" r="6"/><path d="M16 4v3M16 25v3M4 16h3M25 16h3M7.5 7.5l2 2M22.5 22.5l2 2M24.5 7.5l-2 2M9.5 22.5l-2 2"/></svg>',
+  Asr:'<svg viewBox="0 0 32 32" fill="none" stroke="#f0d57a" stroke-width="2" stroke-linecap="round"><path d="M4 21h24"/><path d="M9 21a7 7 0 0 1 14 0"/><path d="M16 7v3M8 10l2 2M24 10l-2 2"/></svg>',
+  Maghrib:'<svg viewBox="0 0 32 32" fill="none" stroke="#f0d57a" stroke-width="2" stroke-linecap="round"><path d="M4 22h24"/><path d="M10 22a6 6 0 0 1 12 0"/><path d="M16 6v3M8.5 10l2 2M23.5 10l-2 2"/><path d="M12 26h8"/></svg>',
+  Isha:'<svg viewBox="0 0 32 32" fill="none" stroke="#f0d57a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10a8 8 0 1 0 0 14 6.5 6.5 0 1 1 0-14z"/><circle cx="24" cy="10" r="1.2" fill="#f0d57a" stroke="none"/></svg>'
+};
+
 async function fetchTimes(lat,lon,d,m){
  const key=`p_${dstr(d)}_${lat.toFixed(2)}_${lon.toFixed(2)}_${m}`;
  try{const r=await fetch(`https://api.aladhan.com/v1/timings/${dstr(d)}?latitude=${lat}&longitude=${lon}&method=${m}`);
@@ -1560,9 +1739,15 @@ function renderPrayer(){
  const now=new Date();let nx=null;
  for(const p of PR){const t=atTime(now,ptimes.today[p[0]]);if(t>now){nx={p,t};break}}
  if(!nx&&ptimes.tom)nx={p:PR[0],t:atTime(new Date(now.getTime()+864e5),ptimes.tom.Fajr)};
- $("prow").innerHTML=PR.map(p=>`<div class="pc${nx&&nx.p===p?" nx":""}"><b>${p[1]}</b><span>${p[2]}</span><i>${ptimes.today[p[0]]}</i></div>`).join("");
+ $("prow").innerHTML=PR.map(p=>`
+   <div class="pc${nx&&nx.p[0]===p[0]?" nx":""}">
+     <span class="ic">${PICONS[p[0]]}</span>
+     <b>${p[1]}</b>
+     <span>${p[2]}</span>
+     <i>${ptimes.today[p[0]]}</i>
+   </div>`).join("");
  if(nx){const mn=Math.max(0,Math.round((nx.t-now)/6e4)),h=Math.floor(mn/60);
-  $("pnext").textContent=`Prochaine : ${nx.p[2]} dans ${h?h+" h ":""}${mn%60} min`}
+  $("pnext").textContent=`Prochaine : ${nx.p[2].charAt(0)+nx.p[2].slice(1).toLowerCase()} dans ${h?h+" h ":""}${mn%60} min`}
 }
 async function usePos(lat,lon){
  try{const now=new Date(),tm=new Date(now.getTime()+864e5),m=+$("pm").value;
@@ -1594,7 +1779,7 @@ function initPrayer(){
   return c.toDataURL("image/png")};
  try{
   const i192=draw(192),i512=draw(512),base=location.href.split("#")[0].split("?")[0];
-  const m={name:"Apprendre le Coran - Hafd al-Qur'an",short_name:"Hafd",start_url:base,scope:base,display:"standalone",background_color:"#f3f1ea",theme_color:"#16805a",
+  const m={name:"Apprendre le Coran - Hafd al-Qur'an",short_name:"Hafd",start_url:base,scope:base,display:"standalone",background_color:"#f3f1ea",theme_color:"#062a1d",
    icons:[{src:i192,sizes:"192x192",type:"image/png",purpose:"any maskable"},{src:i512,sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
   const l=document.querySelector('link[rel="manifest"]');
   if(l)l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"}));
@@ -1672,7 +1857,7 @@ async function verifyCacheIntegrity(s){
 function updateDlButton(){
  const b=$("dl"),s=+$("sura").value;
  if(!b)return;
- if(!s){b.textContent="⬇️ Télécharger hors ligne";b.style.borderColor="var(--gold)";b.style.color="var(--gold)";return}
+ if(!s){b.textContent="⬇️ Télécharger hors ligne";b.style.borderColor="var(--gold)";b.style.color="#a17c1c";return}
  if($("reciter").value==="hs"){
   b.textContent="ℹ️ Hassan Saleh : lecture en ligne uniquement";
   b.style.borderColor="var(--bd)";b.style.color="var(--mut)";return;
@@ -1689,7 +1874,7 @@ function updateDlButton(){
   });
  }else{
   b.textContent="⬇️ Télécharger la sourate pour hors ligne";
-  b.style.borderColor="var(--gold)";b.style.color="var(--gold)";
+  b.style.borderColor="var(--gold)";b.style.color="#a17c1c";
  }
 }
 
