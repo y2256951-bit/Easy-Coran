@@ -575,6 +575,62 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 }
 
 /* ============================================================
+   BOUTONS BILINGUES (Réglages / Aide)
+   ============================================================ */
+#gearbar .bi,
+#helpbar .bi{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  line-height:1.25;
+  gap:1px;
+}
+#gearbar .bi .fr,
+#helpbar .bi .fr{font-size:.95rem}
+#gearbar .bi .ar,
+#helpbar .bi .ar{
+  font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;
+  font-size:.9rem;
+  opacity:.92;
+  letter-spacing:.3px;
+}
+
+/* ============================================================
+   PAGE AIDE — commutateur FR / AR
+   ============================================================ */
+.help-lang{
+  display:flex;
+  gap:8px;
+  justify-content:center;
+  margin:0 0 14px;
+}
+.help-lang button{
+  flex:none;
+  width:auto;
+  padding:9px 18px;
+  font-size:.88rem;
+  border-radius:999px;
+  background:var(--bg2);
+  color:var(--tx);
+  border:1.5px solid var(--bd);
+  box-shadow:none;
+  font-weight:700;
+  cursor:pointer;
+  transition:background .2s, border-color .2s, color .2s;
+}
+.help-lang button.active{
+  background:linear-gradient(135deg,var(--pri3),var(--pri2));
+  color:#fff;
+  border-color:transparent;
+  box-shadow:0 4px 12px rgba(14,92,64,.28);
+}
+.help-body[dir="rtl"]{direction:rtl;text-align:right}
+.help-body[dir="rtl"] .help-card h2{flex-direction:row-reverse}
+.help-body[dir="rtl"] .help-card .item b{text-align:right}
+.help-body[dir="rtl"] .help-card .tip{border-left:0;border-right:3px solid var(--gold)}
+
+/* ============================================================
    RÉDUCTION DES ANIMATIONS
    ============================================================ */
 @media (prefers-reduced-motion:reduce){
@@ -595,12 +651,18 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 
 <button id="gearbar" aria-label="Ouvrir les réglages">
   <span class="ico">⚙️</span>
-  <span>Réglages — Écoute & Récitation</span>
+  <span class="bi">
+    <span class="fr">Réglages — Écoute & Récitation</span>
+    <span class="ar">الإعدادات — الاستماع والتلاوة</span>
+  </span>
 </button>
 
 <button id="helpbar" aria-label="Aide">
   <span class="ico">❓</span>
-  <span>Aide — Comment utiliser l'application</span>
+  <span class="bi">
+    <span class="fr">Aide — Comment utiliser l'application</span>
+    <span class="ar">المساعدة — كيفية استخدام التطبيق</span>
+  </span>
 </button>
 
 <div id="installbox">
@@ -697,58 +759,124 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 </div>
 
 <div id="helppage" style="display:none">
-  <div class="help-card">
-    <h2>📖 Écouter</h2>
-    <div class="item">
-      <b>Bouton flottant vert ▶</b>
-      <span>Touchez le gros bouton vert en bas à droite pour ouvrir le menu et choisir <b>▶ Écoute</b>. La lecture démarre.</span>
+  <div class="help-lang">
+    <button id="hl-fr" class="active">Français</button>
+    <button id="hl-ar">العربية</button>
+  </div>
+
+  <!-- ================= VERSION FRANÇAISE ================= -->
+  <div id="help-fr" class="help-body">
+    <div class="help-card">
+      <h2>📖 Écouter</h2>
+      <div class="item">
+        <b>Bouton flottant vert ▶</b>
+        <span>Touchez le gros bouton vert en bas à droite pour ouvrir le menu et choisir <b>▶ Écoute</b>. La lecture démarre.</span>
+      </div>
+      <div class="item">
+        <b>Appui long sur le bouton flottant</b>
+        <span>Un appui long sur le bouton flottant ouvre le menu <b>Écoute / Réciter</b> à tout moment.</span>
+      </div>
+      <div class="item">
+        <b>Choix de la sourate</b>
+        <span>Choisissez la sourate que vous voulez écouter dans la liste. Vous pouvez préciser un verset de début et un verset de fin.</span>
+      </div>
+      <div class="item">
+        <b>Choix du récitateur</b>
+        <span>Choisissez la voix du récitateur. « Hassan Saleh » lit la sourate entière d'un seul fichier audio.</span>
+      </div>
+      <div class="item">
+        <b>Vitesse d'écoute</b>
+        <span>Réglez la vitesse dans les réglages : 1× (normale), 1,5× ou 2× (plus rapide).</span>
+      </div>
     </div>
-    <div class="item">
-      <b>Appui long sur le bouton flottant</b>
-      <span>Un appui long sur le bouton flottant ouvre le menu <b>Écoute / Réciter</b> à tout moment.</span>
-    </div>
-    <div class="item">
-      <b>Choix de la sourate</b>
-      <span>Choisissez la sourate que vous voulez écouter dans la liste. Vous pouvez préciser un verset de début et un verset de fin.</span>
-    </div>
-    <div class="item">
-      <b>Choix du récitateur</b>
-      <span>Choisissez la voix du récitateur. « Hassan Saleh » lit la sourate entière d'un seul fichier audio.</span>
-    </div>
-    <div class="item">
-      <b>Vitesse d'écoute</b>
-      <span>Réglez la vitesse dans les réglages : 1× (normale), 1,5× ou 2× (plus rapide).</span>
+
+    <div class="help-card">
+      <h2>🎤 Réciter</h2>
+      <div class="item">
+        <b>Deux façons de réciter</b>
+        <span>• <b>Avec une sourate choisie</b> : la sourate s'affiche et la récitation démarre directement sur le passage, avec défilement automatique mot par mot.<br>• <b>Sans sourate choisie</b> : récitez librement, la sourate est reconnue automatiquement et s'affiche.</span>
+      </div>
+      <div class="item">
+        <b>Bouton flottant rouge 🎤</b>
+        <span>Touchez le menu puis <b>🎤 Réciter</b> pour activer le micro. Le bouton devient rouge et affiche ⏹ pour arrêter la récitation.</span>
+      </div>
+      <div class="item">
+        <b>Sensibilité de la correction</b>
+        <span>Plus la sensibilité est « souple », plus l'application tolère de petites différences de prononciation. « Strict » exige une prononciation très proche du texte.</span>
+      </div>
+      <div class="item">
+        <b>Alerte en cas d'erreur</b>
+        <span>Choisissez comment l'application vous prévient quand un mot est mal prononcé : 🔔 bip sonore, 📳 vibration, ou les deux.</span>
+      </div>
+      <div class="item">
+        <b>📖 Livre</b>
+        <span>Bouton en bas à gauche : affiche ou masque la traduction française.</span>
+      </div>
+      <div class="item">
+        <b>👁️ Œil</b>
+        <span>Bouton en bas à gauche (visible uniquement pendant la récitation) : masque ou affiche le texte pour réciter de mémoire. Une croix rouge apparaît quand le texte est masqué.</span>
+      </div>
+      <div class="tip">
+        💡 Astuce : commencez par la sensibilité « Souple » pour vous habituer, puis passez à « Normal » ou « Strict » quand vous êtes plus à l'aise.
+      </div>
     </div>
   </div>
 
-  <div class="help-card">
-    <h2>🎤 Réciter</h2>
-    <div class="item">
-      <b>Deux façons de réciter</b>
-      <span>• <b>Avec une sourate choisie</b> : la sourate s'affiche et la récitation démarre directement sur le passage, avec défilement automatique mot par mot.<br>• <b>Sans sourate choisie</b> : récitez librement, la sourate est reconnue automatiquement et s'affiche.</span>
+  <!-- ================= النسخة العربية ================= -->
+  <div id="help-ar" class="help-body hidden" dir="rtl">
+    <div class="help-card">
+      <h2>📖 الاستماع</h2>
+      <div class="item">
+        <b>الزر الأخضر العائم ▶</b>
+        <span>اضغط على الزر الأخضر الكبير أسفل اليمين لفتح القائمة واختيار <b>▶ استماع</b>. تبدأ القراءة.</span>
+      </div>
+      <div class="item">
+        <b>الضغط المطوّل على الزر العائم</b>
+        <span>الضغط المطوّل على الزر العائم يفتح قائمة <b>استماع / تلاوة</b> في أي وقت.</span>
+      </div>
+      <div class="item">
+        <b>اختيار السورة</b>
+        <span>اختر السورة التي تريد الاستماع إليها من القائمة. يمكنك تحديد آية البداية وآية النهاية.</span>
+      </div>
+      <div class="item">
+        <b>اختيار القارئ</b>
+        <span>اختر صوت القارئ. « حسن صالح » يقرأ السورة كاملة في ملف صوتي واحد.</span>
+      </div>
+      <div class="item">
+        <b>سرعة الاستماع</b>
+        <span>اضبط السرعة في الإعدادات: 1× (عادية)، 1.5× أو 2× (أسرع).</span>
+      </div>
     </div>
-    <div class="item">
-      <b>Bouton flottant rouge 🎤</b>
-      <span>Touchez le menu puis <b>🎤 Réciter</b> pour activer le micro. Le bouton devient rouge et affiche ⏹ pour arrêter la récitation.</span>
-    </div>
-    <div class="item">
-      <b>Sensibilité de la correction</b>
-      <span>Plus la sensibilité est « souple », plus l'application tolère de petites différences de prononciation. « Strict » exige une prononciation très proche du texte.</span>
-    </div>
-    <div class="item">
-      <b>Alerte en cas d'erreur</b>
-      <span>Choisissez comment l'application vous prévient quand un mot est mal prononcé : 🔔 bip sonore, 📳 vibration, ou les deux.</span>
-    </div>
-    <div class="item">
-      <b>📖 Livre</b>
-      <span>Bouton en bas à gauche : affiche ou masque la traduction française.</span>
-    </div>
-    <div class="item">
-      <b>👁️ Œil</b>
-      <span>Bouton en bas à gauche (visible uniquement pendant la récitation) : masque ou affiche le texte pour réciter de mémoire. Une croix rouge apparaît quand le texte est masqué.</span>
-    </div>
-    <div class="tip">
-      💡 Astuce : commencez par la sensibilité « Souple » pour vous habituer, puis passez à « Normal » ou « Strict » quand vous êtes plus à l'aise.
+
+    <div class="help-card">
+      <h2>🎤 التلاوة</h2>
+      <div class="item">
+        <b>طريقتان للتلاوة</b>
+        <span>• <b>مع سورة مختارة</b>: تظهر السورة وتبدأ التلاوة مباشرة على المقطع، مع تمرير تلقائي كلمة بكلمة.<br>• <b>بدون سورة مختارة</b>: اتلُ بحرية، يتم التعرف على السورة تلقائيًا وتظهر.</span>
+      </div>
+      <div class="item">
+        <b>الزر الأحمر العائم 🎤</b>
+        <span>اضغط على القائمة ثم <b>🎤 تلاوة</b> لتفعيل الميكروفون. يصبح الزر أحمر ويعرض ⏹ لإيقاف التلاوة.</span>
+      </div>
+      <div class="item">
+        <b>حساسية التصحيح</b>
+        <span>كلما كانت الحساسية « مرنة »، تقبّل التطبيق فروقًا صغيرة في النطق. « صارم » يتطلب نطقًا قريبًا جدًا من النص.</span>
+      </div>
+      <div class="item">
+        <b>التنبيه عند الخطأ</b>
+        <span>اختر كيف ينبهك التطبيق عند نطق كلمة بشكل خاطئ: 🔔 صوت تنبيه، 📳 اهتزاز، أو كلاهما.</span>
+      </div>
+      <div class="item">
+        <b>📖 الكتاب</b>
+        <span>زر أسفل اليسار: يعرض أو يخفي الترجمة الفرنسية.</span>
+      </div>
+      <div class="item">
+        <b>👁️ العين</b>
+        <span>زر أسفل اليسار (يظهر فقط أثناء التلاوة): يخفي أو يعرض النص للتلاوة من الحفظ. تظهر علامة X حمراء عندما يكون النص مخفيًا.</span>
+      </div>
+      <div class="tip">
+        💡 نصيحة: ابدأ بحساسية « مرنة » للتعوّد، ثم انتقل إلى « عادية » أو « صارمة » عندما تصبح أكثر ارتياحًا.
+      </div>
     </div>
   </div>
 
@@ -1598,6 +1726,24 @@ async function downloadBtnHandler(){
  await downloadRange(s,a1,a2);
 }
 $("dl").onclick=downloadBtnHandler;
+
+/* ---------- Bascule FR / AR de la page Aide ---------- */
+(function(){
+  const saved = store.get("o_help_lang") || "fr";
+  const bFr = $("hl-fr"), bAr = $("hl-ar");
+  const pFr = $("help-fr"), pAr = $("help-ar");
+  function apply(lang){
+    const fr = lang !== "ar";
+    bFr.classList.toggle("active", fr);
+    bAr.classList.toggle("active", !fr);
+    pFr.classList.toggle("hidden", !fr);
+    pAr.classList.toggle("hidden", fr);
+    store.set("o_help_lang", fr ? "fr" : "ar");
+  }
+  bFr.onclick = () => apply("fr");
+  bAr.onclick = () => apply("ar");
+  apply(saved);
+})();
 
 initOptions();setupMS();init();initPrayer();
 setTimeout(()=>loadQ(true).catch(()=>{}),1500);
