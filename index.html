@@ -18,9 +18,9 @@
   --bg:#f5f3ec;
   --bg2:#efece2;
   --card:#ffffff;
-  --tx:#101c16;
+  --tx:#1b2a23;
   --tx2:#2c3a33;
-  --mut:#5d6b63;
+  --mut:#6a7a72;
   --pri:#16805a;
   --pri2:#0e5c40;
   --pri3:#2a9d74;
@@ -41,9 +41,9 @@
     --bg:#0d1411;
     --bg2:#131b17;
     --card:#18231d;
-    --tx:#f2f8f3;
+    --tx:#eaf1eb;
     --tx2:#d6e0d9;
-    --mut:#9fb0a6;
+    --mut:#94a69c;
     --pri:#3fb386;
     --pri2:#1f7a57;
     --pri3:#57c79a;
@@ -347,33 +347,19 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 button.sec{background:var(--bg2);color:var(--tx);border:1.5px solid var(--bd);box-shadow:none}
 button.sec:hover{background:var(--card);border-color:var(--gold)}
 
-/* TEXTE CORANIQUE — TRÈS BON CONTRASTE, POLICE ARABE CLASSIQUE */
+/* TEXTE CORANIQUE */
 #text{
   direction:rtl;
-  font-family:"Scheherazade New","Amiri","Traditional Arabic","Noto Naskh Arabic",serif;
-  font-size:2.3rem;
-  line-height:2.85;
-  text-align:right;
-  color:var(--tx);
-  font-weight:500;
-  letter-spacing:.2px;
-  text-rendering:optimizeLegibility;
-  -webkit-font-smoothing:antialiased;
-  -webkit-user-select:none;user-select:none;
-  -webkit-touch-callout:none;
-}
-@media (prefers-color-scheme:dark){
-  #text{
-    color:#f5fbf6;
-    text-shadow:0 0 1px rgba(255,255,255,.05);
-  }
+  font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;
+  font-size:2.2rem;line-height:2.75;text-align:right;color:var(--tx);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
 }
 .hint{
   direction:ltr;text-align:center;font:1rem/1.7 system-ui,sans-serif;
   color:var(--mut);padding:24px 10px;
 }
 .w{
-  padding:0 3px;border-radius:8px;
+  padding:0 4px;border-radius:8px;
   transition:background .2s, color .2s;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
 }
@@ -987,21 +973,17 @@ async function init(){
  }catch(e){$("text").innerHTML='<div class="hint">Erreur de chargement (connexion internet requise).</div>'}
 }
 
-/* ✅ DOUBLE SOURCE : Uthmani pour l'affichage + Simple pour la récitation */
 async function loadSura(startAyah){
  const v=$("sura").value;
- if(!v){window.cur=null;window.curRef=null;hint();return}
+ if(!v){window.cur=null;hint();return}
  const n=+v,N=suras[n-1].numberOfAyahs;
  $("from").max=$("to").max=N;
  $("from").value = (startAyah && startAyah<=N) ? startAyah : 1;
  $("to").value=N;
  $("text").innerHTML='<div class="hint">Chargement…</div>';
  const pT=getJSON(`https://api.alquran.cloud/v1/surah/${n}/fr.hamidullah`).catch(()=>null);
- const pU=getJSON(`https://api.alquran.cloud/v1/surah/${n}/quran-uthmani`);
- const pS=getJSON(`https://api.alquran.cloud/v1/surah/${n}/quran-simple`);
- const [rU,rS]=await Promise.all([pU,pS]);
- window.cur=rU.data.ayahs.map((a,i)=>i==0&&n!=1?stripBism(a.text):a.text);
- window.curRef=rS.data.ayahs.map((a,i)=>i==0&&n!=1?stripBism(a.text):a.text);
+ const r=await getJSON(`https://api.alquran.cloud/v1/surah/${n}/quran-simple`);
+ window.cur=r.data.ayahs.map((a,i)=>i==0&&n!=1?stripBism(a.text):a.text);
  try{const t=await pT;window.tr=t?t.data.ayahs.map(a=>a.text):[]}catch(e){window.tr=[]}
  render();
  updateDlButton();
@@ -1010,7 +992,6 @@ async function loadSura(startAyah){
 function range(){const s=+$("sura").value,max=suras[s-1].numberOfAyahs;
  const a=Math.max(1,Math.min(+$("from").value||1,max)),b=Math.max(a,Math.min(+$("to").value||a,max));return[s,a,b]}
 
-/* ✅ Alignement des mots : affichage Uthmani, référence simple pour la récitation */
 function render(){
  if(!window.cur||!$("sura").value)return;
  const[s,a,b]=range();ayat=[];words=[];fw=[];let h="";
@@ -1018,21 +999,14 @@ function render(){
  const showTr=$("trans").checked&&Array.isArray(window.tr)&&window.tr.length>0;
  for(let i=a;i<=b;i++){
   h+=`<span class="v" id="v${i}">`;
-  const wsU=cur[i-1].split(" ").filter(Boolean);
-  const wsS=(curRef&&curRef[i-1])?curRef[i-1].split(" ").filter(Boolean):wsU;
-  /* Map : pour chaque mot Uthmani (index k), trouver le mot simple correspondant */
-  const mapIdx=(k)=>{
-    if(wsU.length===wsS.length) return k;
-    return Math.min(wsS.length-1, Math.round(k*(wsS.length-1)/Math.max(1,wsU.length-1)));
-  };
-  wsU.forEach((w,kk)=>{
-    const wS = wsS[mapIdx(kk)] || w;
-    const nw = norm(wS);
-    const isSilent = !/[ء-ي]/.test(nw);
+  const ws=cur[i-1].split(" ").filter(Boolean);
+  ws.forEach((w,kk)=>{
+    const nw=norm(w);
+    const isSilent=!/[ء-ي]/.test(nw);
     h+=`<span class="w${memo?" h":""}${isSilent?" silent":""}" id="w${words.length}" data-v="${i}" data-k="${kk+1}">${w}</span> `;
     if(!isSilent){
       words.push(nw);
-      fw.push(wsS.length===1&&FAW[nw]?FAW[nw]:null);
+      fw.push(ws.length===1&&FAW[nw]?FAW[nw]:null);
     }
   });
   h+=`<span class="n" aria-hidden="true">﴿${i}﴾</span></span> `;ayat.push(i);
@@ -1303,7 +1277,7 @@ function startRecite(){
  detect = !hasSura;
 
  if(detect){
-   $("sura").value="";window.cur=null;window.curRef=null;
+   $("sura").value="";window.cur=null;
    if(!Q)status("Chargement du Coran…");
    try{loadQ().catch(()=>{})}catch(e){status("Impossible de charger le Coran (internet requis)");return}
    hint();
