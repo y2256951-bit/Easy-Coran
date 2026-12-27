@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Apprendre le Coran</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="167x167" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="120x120" href="apple-touch-icon.png">
 <meta name="theme-color" content="#062a1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1145,7 +1149,6 @@ function getWords(e){
  return{R,final};
 }
 
-/* ✅ NOUVEAU : détection d'un retour en arrière */
 function findBacktrack(r){
   const start=Math.max(0,pos-18);
   for(let i=pos-1;i>=start;i--){
@@ -1180,7 +1183,6 @@ function advance(R,final){
 
   if(hit(r,w)){okW(pos);pos++;errAt=-1;lastLen++;beepedThis=false;continue}
 
-  /* ✅ Retour en arrière : si on reconnaît un mot déjà validé avant le mot courant */
   const back = findBacktrack(r);
   if(back>=0){
     pos = back;
