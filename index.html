@@ -18,9 +18,9 @@
   --bg:#f5f3ec;
   --bg2:#efece2;
   --card:#ffffff;
-  --tx:#1b2a23;
+  --tx:#101c16;
   --tx2:#2c3a33;
-  --mut:#6a7a72;
+  --mut:#5d6b63;
   --pri:#16805a;
   --pri2:#0e5c40;
   --pri3:#2a9d74;
@@ -41,9 +41,9 @@
     --bg:#0d1411;
     --bg2:#131b17;
     --card:#18231d;
-    --tx:#eaf1eb;
+    --tx:#f2f8f3;
     --tx2:#d6e0d9;
-    --mut:#94a69c;
+    --mut:#9fb0a6;
     --pri:#3fb386;
     --pri2:#1f7a57;
     --pri3:#57c79a;
@@ -350,16 +350,30 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 /* TEXTE CORANIQUE */
 #text{
   direction:rtl;
-  font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;
-  font-size:2.2rem;line-height:2.75;text-align:right;color:var(--tx);
-  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  font-family:"Scheherazade New","Amiri","Traditional Arabic","Noto Naskh Arabic",serif;
+  font-size:2.3rem;
+  line-height:2.85;
+  text-align:right;
+  color:var(--tx);
+  font-weight:500;
+  letter-spacing:.2px;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+  -webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;
+}
+@media (prefers-color-scheme:dark){
+  #text{
+    color:#f5fbf6;
+    text-shadow:0 0 1px rgba(255,255,255,.05);
+  }
 }
 .hint{
   direction:ltr;text-align:center;font:1rem/1.7 system-ui,sans-serif;
   color:var(--mut);padding:24px 10px;
 }
 .w{
-  padding:0 4px;border-radius:8px;
+  padding:0 3px;border-radius:8px;
   transition:background .2s, color .2s;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
 }
@@ -992,23 +1006,42 @@ async function loadSura(startAyah){
 function range(){const s=+$("sura").value,max=suras[s-1].numberOfAyahs;
  const a=Math.max(1,Math.min(+$("from").value||1,max)),b=Math.max(a,Math.min(+$("to").value||a,max));return[s,a,b]}
 
+/* ✅ On stocke aussi les marques de waqf (index début de phrase) pour la logique de retour */
+let sentStart=[];  /* pour chaque mot : index du début de sa phrase */
+
 function render(){
  if(!window.cur||!$("sura").value)return;
- const[s,a,b]=range();ayat=[];words=[];fw=[];let h="";
+ const[s,a,b]=range();ayat=[];words=[];fw=[];sentStart=[];let h="";
  const memo=$("memo").checked;
  const showTr=$("trans").checked&&Array.isArray(window.tr)&&window.tr.length>0;
+ /* marques de waqf = signes qui ne contiennent pas de lettres arabes */
+ const isWaqfToken=(tok)=>{
+   const n=norm(tok);
+   if(!n) return true;
+   if(/[ۖۗۘۙۚۛۜ]/.test(tok)) return true;
+   return false;
+ };
  for(let i=a;i<=b;i++){
   h+=`<span class="v" id="v${i}">`;
   const ws=cur[i-1].split(" ").filter(Boolean);
+  let curStart=words.length;  /* début de phrase courant */
   ws.forEach((w,kk)=>{
     const nw=norm(w);
     const isSilent=!/[ء-ي]/.test(nw);
-    h+=`<span class="w${memo?" h":""}${isSilent?" silent":""}" id="w${words.length}" data-v="${i}" data-k="${kk+1}">${w}</span> `;
-    if(!isSilent){
-      words.push(nw);
-      fw.push(ws.length===1&&FAW[nw]?FAW[nw]:null);
+    /* si le mot est un signe de waqf → on termine la phrase courante, la suivante commence après */
+    if(isWaqfToken(w)){
+      h+=`<span class="w silent" id="w${words.length}" data-v="${i}" data-k="${kk+1}">${w}</span> `;
+      curStart = words.length + 1; /* le prochain mot réel sera le début d'une nouvelle phrase */
+    } else {
+      h+=`<span class="w${memo?" h":""}${isSilent?" silent":""}" id="w${words.length}" data-v="${i}" data-k="${kk+1}">${w}</span> `;
+      if(!isSilent){
+        words.push(nw);
+        sentStart.push(curStart);
+        fw.push(ws.length===1&&FAW[nw]?FAW[nw]:null);
+      }
     }
   });
+  /* Fin de verset = fin de phrase */
   h+=`<span class="n" aria-hidden="true">﴿${i}﴾</span></span> `;ayat.push(i);
   if(showTr)h+=`<div class="tr">${i}. ${tr[i-1]||""}</div>`;
  }
@@ -1149,14 +1182,26 @@ function getWords(e){
  return{R,final};
 }
 
-function findBacktrack(r){
-  const start=Math.max(0,pos-18);
-  for(let i=pos-1;i>=start;i--){
-    if(words[i] && sim(r,words[i])>=0.72){
-      const okPrev = i===0 || (words[i-1] && sim(r,words[i-1])<0.55);
-      if(okPrev || (i>=2 && lastLen>=2)) return i;
+/* ✅ NOUVEAU : retour en arrière intelligent.
+   - Se déclenche si 2 mots consécutifs correspondent à 2 mots déjà validés avant `pos`
+   - On ne remonte pas avant le début de la phrase qui contient le mot rouge
+   - Si la phrase n'a pas de waqf avant, on remonte jusqu'au début du verset/affichage
+*/
+function findBacktrack(R, fromIdx){
+  if(R.length - fromIdx < 2) return -1;
+  const r0 = R[fromIdx], r1 = R[fromIdx+1];
+  /* On cherche un couple (i, i+1) avant pos qui correspond à (r0, r1) */
+  for(let i=pos-1;i>=1;i--){
+    if(sim(r0,words[i-1])>=0.72 && sim(r1,words[i])>=0.72){
+      /* Vérifier qu'on ne remonte pas avant le début de la phrase du mot rouge (pos) */
+      const phraseStart = sentStart[pos] ?? 0;
+      /* i est le début du couple → on veut remonter à i-1 (mot r0) */
+      let target = i-1;
+      if(target < phraseStart) target = phraseStart;
+      return target;
     }
   }
+  /* Si pas de couple trouvé mais un seul mot qui correspond au début d'une phrase, ne rien faire */
   return -1;
 }
 
@@ -1183,8 +1228,9 @@ function advance(R,final){
 
   if(hit(r,w)){okW(pos);pos++;errAt=-1;lastLen++;beepedThis=false;continue}
 
-  const back = findBacktrack(r);
-  if(back>=0){
+  /* ✅ Retour en arrière : uniquement sur 2 mots consécutifs */
+  const back = findBacktrack(R, lastLen);
+  if(back>=0 && back<pos){
     pos = back;
     errAt = -1;
     continue;
