@@ -191,7 +191,7 @@ body{
 }
 
 /* ============================================================
-   BOUTONS PRINCIPAUX (gearbar / helpbar)
+   BOUTONS PRINCIPAUX
    ============================================================ */
 #gearbar,#helpbar{
   display:flex;align-items:center;justify-content:center;gap:10px;
@@ -537,6 +537,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   z-index:88;
 }
 #leftbar button{
+  position:relative;
   width:50px;height:50px;
   border-radius:50%;
   display:flex;align-items:center;justify-content:center;
@@ -557,6 +558,20 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 }
 @media (prefers-color-scheme:dark){
   #leftbar button.active{box-shadow:0 0 0 3px rgba(63,179,134,.25), 0 4px 14px rgba(0,0,0,.35)}
+}
+
+/* 👁️ Croix rouge quand le mode mémorisation est actif */
+#lb-eye.active{border-color:var(--bad)}
+#lb-eye.active:after{
+  content:"";
+  position:absolute;
+  top:50%;left:50%;
+  width:32px;height:3px;
+  background:var(--bad);
+  border-radius:2px;
+  transform:translate(-50%,-50%) rotate(-45deg);
+  box-shadow:0 0 0 1.5px var(--card);
+  pointer-events:none;
 }
 
 /* ============================================================
@@ -694,7 +709,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
     </div>
     <div class="item">
       <b>Choix de la sourate</b>
-      <span>Choisissez la sourate que vous voulez écouter, soit dans la liste, soit en commençant à réciter (reconnaissance vocale). Vous pouvez préciser un verset de début et un verset de fin.</span>
+      <span>Choisissez la sourate que vous voulez écouter dans la liste. Vous pouvez préciser un verset de début et un verset de fin.</span>
     </div>
     <div class="item">
       <b>Choix du récitateur</b>
@@ -708,6 +723,10 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 
   <div class="help-card">
     <h2>🎤 Réciter</h2>
+    <div class="item">
+      <b>Deux façons de réciter</b>
+      <span>• <b>Avec une sourate choisie</b> : la sourate s'affiche et la récitation démarre directement sur le passage, avec défilement automatique mot par mot.<br>• <b>Sans sourate choisie</b> : récitez librement, la sourate est reconnue automatiquement et s'affiche.</span>
+    </div>
     <div class="item">
       <b>Bouton flottant rouge 🎤</b>
       <span>Touchez le menu puis <b>🎤 Réciter</b> pour activer le micro. Le bouton devient rouge et affiche ⏹ pour arrêter la récitation.</span>
@@ -726,7 +745,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
     </div>
     <div class="item">
       <b>👁️ Œil</b>
-      <span>Bouton en bas à gauche (visible uniquement pendant la récitation) : masque ou affiche le texte pour réciter de mémoire.</span>
+      <span>Bouton en bas à gauche (visible uniquement pendant la récitation) : masque ou affiche le texte pour réciter de mémoire. Une croix rouge apparaît quand le texte est masqué.</span>
     </div>
     <div class="tip">
       💡 Astuce : commencez par la sensibilité « Souple » pour vous habituer, puis passez à « Normal » ou « Strict » quand vous êtes plus à l'aise.
@@ -748,7 +767,6 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 </div>
 
 <script>
-/* [Le JavaScript reste IDENTIQUE à votre version actuelle — aucune modification de logique] */
 const $=id=>document.getElementById(id);
 
 window.addEventListener("error",e=>{
@@ -1167,14 +1185,25 @@ function startRecite(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){status("Reconnaissance vocale non supportée : utilisez Chrome, Edge ou Safari.");return}
  playing=false;audio.pause();
- detect=true;$("sura").value="";window.cur=null;
+
+ /* ✅ MODIFIÉ : on garde la sourate choisie si elle existe déjà */
+ const hasSura = !!$("sura").value;
+ detect = !hasSura;
+
  if(detect){
+   $("sura").value="";window.cur=null;
    if(!Q)status("Chargement du Coran…");
    try{loadQ().catch(()=>{})}catch(e){status("Impossible de charger le Coran (internet requis)");return}
    hint();
+   pos=0;errAt=-1;lastLen=0;beepedThis=false;detKey="";allowBism=false;
+ } else {
+   /* Sourate déjà affichée : on récite à partir du premier mot du passage */
+   pos=0;errAt=-1;lastLen=0;beepedThis=false;detKey="";
+   allowBism = (ayat[0]===1 && +$("sura").value!==1);
+   /* Effacer les marques précédentes */
+   document.querySelectorAll(".w.ok,.w.bad").forEach(e=>{e.classList.remove("ok","bad")});
+   document.querySelectorAll(".w.h").forEach(e=>{e.classList.remove("h")});
  }
- pos=0;errAt=-1;lastLen=0;beepedThis=false;detKey="";
- allowBism=!detect&&ayat[0]===1&&+$("sura").value!==1;
  const start=()=>{
   const me=rec=new SR();me.lang="ar-SA";me.continuous=true;me.interimResults=true;lastLen=0;
   me.onresult=e=>{
@@ -1211,6 +1240,8 @@ function updateFab(){
   else{ f.classList.remove("red"); f.textContent="🎤"; }
   const eye=$("lb-eye");
   if(eye) eye.classList.toggle("hidden", !recOn);
+  /* ✅ Croix rouge sur l'œil quand le mode mémorisation est actif */
+  if(eye) eye.classList.toggle("active", $("memo").checked);
 }
 function openFabMenu(){fabMenuOpen=true;$("fabmenu").classList.remove("hidden");}
 function closeFabMenu(){fabMenuOpen=false;$("fabmenu").classList.add("hidden");}
@@ -1285,6 +1316,7 @@ $("lb-eye").onclick=()=>{
   store.set("o_memo",m.checked);
   render();
   $("lb-eye").classList.toggle("active",m.checked);
+  updateFab();
 };
 
 /* ============================================================
@@ -1315,7 +1347,7 @@ function initOptions(){
  $("lb-book").classList.toggle("active",$("trans").checked);
  $("lb-eye").classList.toggle("active",$("memo").checked);
 }
-$("trans").onchange=$("memo").onchange=()=>{stopRec();render();$("lb-book").classList.toggle("active",$("trans").checked);$("lb-eye").classList.toggle("active",$("memo").checked)};
+$("trans").onchange=$("memo").onchange=()=>{stopRec();render();$("lb-book").classList.toggle("active",$("trans").checked);$("lb-eye").classList.toggle("active",$("memo").checked);updateFab()};
 $("sura").onchange=()=>{
  stopRec();
  store.set("o_last_sura",$("sura").value);
