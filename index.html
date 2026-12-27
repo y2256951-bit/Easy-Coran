@@ -855,6 +855,14 @@ window.addEventListener("unhandledrejection",e=>{console.error("Promise rejectio
     if(m)m.style.display=(o||h)?"none":"block";
     if(p)p.style.display=(o&&!h)?"block":"none";
     if(hp)hp.style.display=h?"block":"none";
+    /* ✅ Masquer les boutons flottants sur Options et Aide */
+    const fab=document.getElementById("fab");
+    const fm=document.getElementById("fabmenu");
+    const lb=document.getElementById("leftbar");
+    const hide=(o||h);
+    if(fab)fab.style.display=hide?"none":"flex";
+    if(fm&&hide)fm.classList.add("hidden");
+    if(lb)lb.style.display=hide?"none":"flex";
     window.scrollTo(0,0);
   }
   window.showPage=showPage;
@@ -981,7 +989,6 @@ async function loadSura(startAyah){
 function range(){const s=+$("sura").value,max=suras[s-1].numberOfAyahs;
  const a=Math.max(1,Math.min(+$("from").value||1,max)),b=Math.max(a,Math.min(+$("to").value||a,max));return[s,a,b]}
 
-/* ✅ CORRECTION ICI : on ignore les signes de pause/waqf et symboles */
 function render(){
  if(!window.cur||!$("sura").value)return;
  const[s,a,b]=range();ayat=[];words=[];fw=[];let h="";
@@ -1149,12 +1156,10 @@ function advance(R,final){
  }
  const sensVal = +$("sens").value;
 
+ /* ✅ MODE SANS CORRECTION : ni rouge, ni vibration — avance en vert uniquement */
  if(sensVal === 0){
   while(lastLen < R.length && pos < words.length){
-   const r = R[lastLen];
-   const w = words[pos];
-   const isGood = sim(r, w) >= 0.5;
-   if(isGood){ okW(pos); } else { setCls(pos, "w bad"); vibOnly(); }
+   okW(pos);
    pos++; lastLen++;
   }
   return;
