@@ -178,8 +178,8 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 @media (prefers-color-scheme:dark){.mushaf-page{background:#16211b;border-color:var(--bd)}}
 #mainpage{flex:1;display:flex;flex-direction:column;min-height:0;}
 
-#text{direction:rtl;font-family:"Amiri Quran","Scheherazade New","Amiri","Traditional Arabic","Noto Naskh Arabic",serif;
-  font-size:2.15rem;line-height:2.6;text-align:justify;text-align-last:center;color:#0d1a13;font-weight:500;
+#text{direction:rtl;font-family:"Scheherazade New","Amiri","Traditional Arabic","Noto Naskh Arabic",serif;
+  font-size:2.2rem;line-height:2.75;text-align:right;color:#0d1a13;font-weight:500;
   letter-spacing:.2px;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;padding:6px 4px;flex:1;}
 @media (prefers-color-scheme:dark){#text{color:#f5fbf6;text-shadow:0 0 1px rgba(255,255,255,.05)}}
@@ -191,7 +191,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 .w.h{color:transparent;background:var(--bd);cursor:pointer}
 .w.silent{pointer-events:none;opacity:.78;color:var(--gold)}
 .v.cur{background:var(--cur);border-radius:14px;box-shadow:0 0 0 2px rgba(201,162,39,.45)}
-.n{display:inline-flex;align-items:center;justify-content:center;min-width:1.6em;height:1.6em;padding:0 .2em;margin:0 4px;
+.n{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;height:1.7em;padding:0 .2em;margin:0 4px;
   font-family:"Amiri","Scheherazade New",serif;font-size:.85em;font-weight:700;color:#a17c1c;
   border:1.5px solid #c9a227;border-radius:50%;background:rgba(201,162,39,.08);vertical-align:middle;}
 @media (prefers-color-scheme:dark){.n{color:var(--gold2);border-color:var(--gold)}}
@@ -229,7 +229,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 .help-card .item b{display:block;font-size:.95rem;margin-bottom:5px;color:var(--tx);font-weight:700}
 .help-card .item span{font-size:.85rem;color:var(--mut);line-height:1.6}
 .help-card .tip{margin-top:16px;padding:12px 14px;background:rgba(201,162,39,.12);border-left:3px solid var(--gold);
-  border-radius:10px;font-size:.84rem;color:var(--mut);line-height:1.6}
+  border-radius:10px;font-size:.84rem;color:var(--mut);line-height:1.6;}
 
 .hidden{display:none!important}
 
@@ -595,7 +595,6 @@ window.addEventListener("error",e=>{
 });
 window.addEventListener("unhandledrejection",e=>{console.error("Promise rejection:",e.reason)});
 
-/* ===== Navigation entre pages (main / options / help) ===== */
 (function(){
   function showPage(){
     const o=location.hash==="#options"||window.__optOpen===true;
@@ -617,29 +616,45 @@ window.addEventListener("unhandledrejection",e=>{console.error("Promise rejectio
   }
   window.showPage=showPage;
   window.addEventListener("hashchange",showPage);
-  window.addEventListener("DOMContentLoaded",()=>{
-    const gb=document.getElementById("gearbar");
-    if(gb) gb.onclick=(e)=>{e.preventDefault();window.__optOpen=true;window.__helpOpen=false;try{location.hash="#options"}catch(_){}showPage();};
-    const back=document.getElementById("back");
-    if(back) back.onclick=(e)=>{e.preventDefault();window.__optOpen=false;try{history.replaceState(null,"",location.pathname+location.search)}catch(_){}showPage();};
-    const mb=document.getElementById("mb-menu");
-    if(mb) mb.onclick=(e)=>{e.preventDefault();window.__helpOpen=true;window.__optOpen=false;try{location.hash="#help"}catch(_){}showPage();};
-    const hb=document.getElementById("helpback");
-    if(hb) hb.onclick=(e)=>{e.preventDefault();window.__helpOpen=false;try{history.replaceState(null,"",location.pathname+location.search)}catch(_){}showPage();};
-    showPage();
-  });
-  // Si DOMContentLoaded est déjà passé (script en bas de page)
-  if(document.readyState!=="loading"){
-    const gb=document.getElementById("gearbar");
-    if(gb) gb.onclick=(e)=>{e.preventDefault();window.__optOpen=true;window.__helpOpen=false;try{location.hash="#options"}catch(_){}showPage();};
-    const back=document.getElementById("back");
-    if(back) back.onclick=(e)=>{e.preventDefault();window.__optOpen=false;try{history.replaceState(null,"",location.pathname+location.search)}catch(_){}showPage();};
-    const mb=document.getElementById("mb-menu");
-    if(mb) mb.onclick=(e)=>{e.preventDefault();window.__helpOpen=true;window.__optOpen=false;try{location.hash="#help"}catch(_){}showPage();};
-    const hb=document.getElementById("helpback");
-    if(hb) hb.onclick=(e)=>{e.preventDefault();window.__helpOpen=false;try{history.replaceState(null,"",location.pathname+location.search)}catch(_){}showPage();};
-    showPage();
+
+  function attachOpen(id,flag,hash){
+    const b=document.getElementById(id);
+    if(!b||b.__attached)return !!b;
+    b.__attached=true;
+    b.onclick=function(e){
+      e.preventDefault();e.stopPropagation();
+      window[flag]=true;
+      if(flag==="__optOpen")window.__helpOpen=false;
+      if(flag==="__helpOpen")window.__optOpen=false;
+      try{location.hash=hash}catch(_){}
+      showPage();
+    };
+    return true;
   }
+  function attachBack(id,flag){
+    const b=document.getElementById(id);
+    if(!b||b.__attached)return !!b;
+    b.__attached=true;
+    b.onclick=function(e){
+      e.preventDefault();e.stopPropagation();
+      window[flag]=false;
+      try{history.replaceState(null,"",location.pathname+location.search)}catch(_){}
+      showPage();
+    };
+    return true;
+  }
+
+  const g=()=>attachOpen("gearbar","__optOpen","options");
+  const mb=()=>attachOpen("mb-menu","__helpOpen","help");
+  const bb=()=>attachBack("back","__optOpen");
+  const hb=()=>attachBack("helpback","__helpOpen");
+
+  if(!g())document.addEventListener("DOMContentLoaded",g);
+  if(!mb())document.addEventListener("DOMContentLoaded",mb);
+  if(!bb())document.addEventListener("DOMContentLoaded",bb);
+  if(!hb())document.addEventListener("DOMContentLoaded",hb);
+  setTimeout(()=>{g();mb();bb();hb()},300);
+  setTimeout(()=>{g();mb();bb();hb()},1000);
 })();
 
 const AUDIO="https://everyayah.com/data/",BISM="بسم الله الرحمن الرحيم";
@@ -695,20 +710,18 @@ async function init(){
  }catch(e){$("text").innerHTML='<div class="hint">Erreur de chargement (connexion internet requise).</div>'}
 }
 
+/* ✅ Retour au texte SIMPLE pour affichage + récitation : zéro décalage */
 async function loadSura(startAyah){
  const v=$("sura").value;
- if(!v){window.cur=null;window.curU=null;hint();updateMushafBar();return}
+ if(!v){window.cur=null;hint();updateMushafBar();return}
  const n=+v,N=suras[n-1].numberOfAyahs;
  $("from").max=$("to").max=N;
  $("from").value=(startAyah&&startAyah<=N)?startAyah:1;
  $("to").value=N;
  $("text").innerHTML='<div class="hint">Chargement…</div>';
  const pT=getJSON(`https://api.alquran.cloud/v1/surah/${n}/fr.hamidullah`).catch(()=>null);
- const pS=getJSON(`https://api.alquran.cloud/v1/surah/${n}/quran-simple`);
- const pU=getJSON(`https://api.alquran.cloud/v1/surah/${n}/quran-uthmani`).catch(()=>null);
- const r=await pS;
+ const r=await getJSON(`https://api.alquran.cloud/v1/surah/${n}/quran-simple`);
  window.cur=r.data.ayahs.map((a,i)=>i==0&&n!=1?stripBism(a.text):a.text);
- try{const u=await pU;window.curU=u?u.data.ayahs.map((a,i)=>i==0&&n!=1?stripBism(a.text):a.text):null;}catch(e){window.curU=null;}
  try{const t=await pT;window.tr=t?t.data.ayahs.map(a=>a.text):[]}catch(e){window.tr=[]}
  render();
  updateDlButton();
@@ -724,11 +737,10 @@ function render(){
  const[s,a,b]=range();ayat=[];words=[];fw=[];sentStart=[];let h="";
  const memo=$("memo").checked;
  const showTr=$("trans").checked&&Array.isArray(window.tr)&&window.tr.length>0;
- const src=window.curU||window.cur;
  const isWaqfToken=(tok)=>{const n=norm(tok);if(!n)return true;if(/[ۖۗۘۙۚۛۜ]/.test(tok))return true;return false;};
  for(let i=a;i<=b;i++){
   h+=`<span class="v" id="v${i}">`;
-  const ws=src[i-1].split(" ").filter(Boolean);
+  const ws=cur[i-1].split(" ").filter(Boolean);
   let curStart=words.length;
   ws.forEach((w,kk)=>{
     const nw=norm(w);
@@ -849,7 +861,15 @@ $("reciter").onchange=syncReciter;
 function stopListen(){playing=false;userPause=false;releaseWakeLock();audio.pause();document.querySelectorAll(".v").forEach(e=>e.classList.remove("cur"));status("");updateFab();}
 
 let pos=0,errAt=-1,lastLen=0,beepedThis=false,allowBism=false,detect=false,detKey="";
-function stopRec(){recOn=false;releaseWakeLock();if(rec){rec.onend=null;rec.onresult=null;try{rec.stop()}catch(e){}rec=null}detect=true;detKey="";updateFab();}
+function stopRec(){
+  const wasRec=recOn;
+  recOn=false;releaseWakeLock();
+  if(rec){rec.onend=null;rec.onresult=null;try{rec.stop()}catch(e){}rec=null}
+  detect=true;detKey="";
+  updateFab();
+  /* ✅ Si on arrête la récitation → retour à l'écran de détection */
+  if(wasRec){ resetToDetect(); }
+}
 
 const setCls=(i,c)=>{const e=$("w"+i);if(e)e.className=c};
 const okW=i=>{setCls(i,"w ok");beepedThis=false};
@@ -968,7 +988,7 @@ function startRecite(){
  const hasSura=!!$("sura").value;
  detect=!hasSura;
  if(detect){
-   $("sura").value="";window.cur=null;window.curU=null;
+   $("sura").value="";window.cur=null;
    if(!Q)status("Chargement du Coran…");
    try{loadQ().catch(()=>{})}catch(e){status("Impossible de charger le Coran (internet requis)");return}
    hint();
@@ -1020,7 +1040,7 @@ function fabUp(e){
   e.preventDefault();
   if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}
   if(longPressFired)return;
-  if(recOn){stopRec();markActive(null);resetToDetect();return;}
+  if(recOn){stopRec();markActive(null);return;}
   if(playing){
     if(audio.paused){userPause=false;requestWakeLock();audio.play().catch(resumeMsg);}
     else{userPause=true;releaseWakeLock();audio.pause();}
@@ -1031,7 +1051,7 @@ function fabUp(e){
 function fabCancel(){if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}}
 
 function resetToDetect(){
-  $("sura").value="";window.cur=null;window.curU=null;ayat=[];words=[];
+  $("sura").value="";window.cur=null;ayat=[];words=[];
   hint();
   pos=0;errAt=-1;lastLen=0;beepedThis=false;detKey="";
   status("🎤 Commencez à réciter, la sourate sera reconnue…");
@@ -1058,7 +1078,7 @@ $("fm-listen").onclick=()=>{
 };
 $("fm-recite").onclick=()=>{
   closeFabMenu();
-  if(recOn){stopRec();markActive(null);resetToDetect();return}
+  if(recOn){stopRec();markActive(null);return;}
   playing=false;audio.pause();markActive("recite");startRecite();
 };
 function markActive(which){
