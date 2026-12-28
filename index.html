@@ -66,7 +66,7 @@ body{
   background:var(--bg);
   color:var(--tx);
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  padding:0 12px 130px;
+  padding:0 12px 150px;
   max-width:720px;
   line-height:1.5;
   -webkit-font-smoothing:antialiased;
@@ -347,20 +347,63 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 button.sec{background:var(--bg2);color:var(--tx);border:1.5px solid var(--bd);box-shadow:none}
 button.sec:hover{background:var(--card);border-color:var(--gold)}
 
+/* ===== VISUEL MUSHAF ===== */
+.mushaf-bar{
+  display:flex;align-items:center;gap:8px;
+  background:var(--card);border:1px solid var(--bd);
+  border-radius:14px;padding:8px 10px;margin:0 0 12px;
+  box-shadow:var(--sh);
+}
+.mushaf-bar .mb-ic{
+  flex:none;width:36px;height:36px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--bg2);border:1px solid var(--bd);
+  font-size:1.05rem;color:var(--tx);cursor:pointer;
+  transition:background .2s,border-color .2s;
+  padding:0;flex:none;
+}
+.mushaf-bar .mb-ic:hover{background:var(--card);border-color:var(--gold)}
+.mushaf-bar .mb-info{
+  flex:1;min-width:0;text-align:center;line-height:1.25;
+}
+.mushaf-bar .mb-title{
+  font-family:"Playfair Display",Georgia,serif;
+  font-size:1rem;font-weight:700;color:var(--tx);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.mushaf-bar .mb-sub{
+  font-size:.72rem;color:var(--mut);font-weight:600;
+  letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+.mushaf-page{
+  background:#fffdf6;
+  border:1px solid var(--bd);
+  border-radius:16px;
+  padding:18px 16px 20px;
+  box-shadow:var(--sh);
+  margin-bottom:16px;
+}
+@media (prefers-color-scheme:dark){
+  .mushaf-page{background:#16211b;border-color:var(--bd)}
+}
+
 /* TEXTE CORANIQUE */
 #text{
   direction:rtl;
-  font-family:"Scheherazade New","Amiri","Traditional Arabic","Noto Naskh Arabic",serif;
-  font-size:2.3rem;
-  line-height:2.85;
-  text-align:right;
-  color:var(--tx);
+  font-family:"Amiri Quran","Scheherazade New","Amiri","Traditional Arabic","Noto Naskh Arabic",serif;
+  font-size:2.15rem;
+  line-height:2.6;
+  text-align:justify;
+  text-align-last:center;
+  color:#0d1a13;
   font-weight:500;
   letter-spacing:.2px;
   text-rendering:optimizeLegibility;
   -webkit-font-smoothing:antialiased;
   -webkit-user-select:none;user-select:none;
   -webkit-touch-callout:none;
+  padding:6px 4px;
 }
 @media (prefers-color-scheme:dark){
   #text{
@@ -383,10 +426,20 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 .w.silent{pointer-events:none;opacity:.78;color:var(--gold)}
 .v.cur{background:var(--cur);border-radius:14px;box-shadow:0 0 0 2px rgba(201,162,39,.45)}
 .n{
-  font-family:system-ui,sans-serif;font-size:.95rem;
-  color:#a17c1c;margin:0 6px;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:1.6em;height:1.6em;padding:0 .2em;margin:0 4px;
+  font-family:"Amiri","Scheherazade New",serif;
+  font-size:.85em;font-weight:700;
+  color:#a17c1c;
+  border:1.5px solid #c9a227;
+  border-radius:50%;
+  background:rgba(201,162,39,.08);
+  vertical-align:middle;
 }
-@media (prefers-color-scheme:dark){ .n{color:var(--gold)} }
+@media (prefers-color-scheme:dark){
+  .n{color:var(--gold2);border-color:var(--gold)}
+}
+
 #st{
   font-size:.9rem;color:var(--mut);text-align:center;
   min-height:1.4em;margin-top:14px;font-weight:600;letter-spacing:.2px;
@@ -446,7 +499,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 
 .hidden{display:none!important}
 
-/* FAB + BARRE GAUCHE */
+/* FAB + BARRE BAS */
 #fab{
   position:fixed;right:20px;bottom:24px;width:72px;height:72px;border-radius:50%;
   display:flex;align-items:center;justify-content:center;font-size:2rem;color:#fff;
@@ -477,30 +530,40 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   #fabmenu button:hover{background:#26332c}
 }
 
-#leftbar{position:fixed;left:16px;bottom:28px;display:flex;gap:10px;z-index:88;}
-#leftbar button{
+/* Barre du bas (boutons ronds blancs à gauche) */
+#bottombar{
+  position:fixed;left:0;right:0;bottom:0;
+  display:flex;align-items:center;justify-content:flex-start;
+  padding:12px 16px 18px;
+  background:linear-gradient(180deg,transparent 0%,var(--bg) 45%);
+  z-index:88;pointer-events:none;
+}
+#bottombar > *{pointer-events:auto}
+#bb-left{display:flex;gap:10px;margin-left:6px}
+#bb-left button{
   position:relative;width:50px;height:50px;border-radius:50%;
   display:flex;align-items:center;justify-content:center;
-  background:var(--card);color:var(--tx);border:1px solid var(--bd);
+  background:#fff;color:#101c16;border:1px solid var(--bd);
   font-size:1.25rem;cursor:pointer;flex:none;padding:0;
   box-shadow:0 4px 14px rgba(0,0,0,.14);
   transition:transform .1s, box-shadow .2s, border-color .2s, background .2s;
 }
-#leftbar button:hover{box-shadow:0 6px 18px rgba(0,0,0,.20)}
-#leftbar button:active{transform:scale(.92)}
-#leftbar button.active{
+#bb-left button:hover{box-shadow:0 6px 18px rgba(0,0,0,.20)}
+#bb-left button:active{transform:scale(.92)}
+#bb-left button.active{
   outline:none;border-color:var(--pri);
   box-shadow:0 0 0 3px rgba(22,128,90,.20), 0 4px 14px rgba(0,0,0,.14);
 }
 @media (prefers-color-scheme:dark){
-  #leftbar button.active{box-shadow:0 0 0 3px rgba(63,179,134,.25), 0 4px 14px rgba(0,0,0,.35)}
+  #bb-left button{background:var(--card);color:var(--tx);border-color:var(--bd)}
+  #bb-left button.active{box-shadow:0 0 0 3px rgba(63,179,134,.25), 0 4px 14px rgba(0,0,0,.35)}
 }
-#lb-eye.active{border-color:var(--bad)}
-#lb-eye.active:after{
+#bb-eye.active{border-color:var(--bad)}
+#bb-eye.active:after{
   content:"";position:absolute;top:50%;left:50%;width:32px;height:3px;
   background:var(--bad);border-radius:2px;
   transform:translate(-50%,-50%) rotate(-45deg);
-  box-shadow:0 0 0 1.5px var(--card);pointer-events:none;
+  box-shadow:0 0 0 1.5px #fff;pointer-events:none;
 }
 
 /* AIDE COMMUTATEUR */
@@ -732,7 +795,18 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   <div id="st"></div>
 </div>
 
-<div class="card">
+<div class="mushaf-bar" id="mushaf-bar">
+  <button class="mb-ic" id="mb-menu" aria-label="Menu">☰</button>
+  <div class="mb-info">
+    <div class="mb-title" id="mb-title">Apprendre le Coran</div>
+    <div class="mb-sub" id="mb-sub">Choisissez une sourate</div>
+  </div>
+  <button class="mb-ic" id="mb-bookmark" aria-label="Marque-page">🔖</button>
+  <button class="mb-ic" id="mb-search" aria-label="Recherche">🔍</button>
+  <button class="mb-ic" id="mb-settings" aria-label="Réglages">⚙️</button>
+</div>
+
+<div class="mushaf-page">
   <div id="text"></div>
 </div>
 
@@ -849,9 +923,12 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 </div>
 <button id="fab" aria-label="Actions">🎤</button>
 
-<div id="leftbar">
-  <button id="lb-book" aria-label="Traduction">📖</button>
-  <button id="lb-eye" aria-label="Masquer / afficher le texte" class="hidden">👁️</button>
+<div id="bottombar">
+  <div id="bb-left">
+    <button id="bb-up" aria-label="Haut de page">⌃</button>
+    <button id="bb-book" aria-label="Traduction">📖</button>
+    <button id="bb-eye" aria-label="Masquer / afficher le texte" class="hidden">👁️</button>
+  </div>
 </div>
 
 <script>
@@ -876,11 +953,11 @@ window.addEventListener("unhandledrejection",e=>{console.error("Promise rejectio
     if(hp)hp.style.display=h?"block":"none";
     const fab=document.getElementById("fab");
     const fm=document.getElementById("fabmenu");
-    const lb=document.getElementById("leftbar");
+    const bb=document.getElementById("bottombar");
     const hide=(o||h);
     if(fab)fab.style.display=hide?"none":"flex";
     if(fm&&hide)fm.classList.add("hidden");
-    if(lb)lb.style.display=hide?"none":"flex";
+    if(bb)bb.style.display=hide?"none":"";
     window.scrollTo(0,0);
   }
   window.showPage=showPage;
@@ -956,6 +1033,7 @@ function vibOnly(){ try{ if(navigator.vibrate) navigator.vibrate(40); }catch(e){
 function hint(){
   ayat=[];words=[];
   $("text").innerHTML='<div class="hint">Choisissez une sourate. Touchez le bouton vert en bas à droite pour choisir <b>▶ Écoute</b> ou <b>🎤 Réciter</b>.</div>';
+  updateMushafBar();
 }
 const store={
  get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
@@ -990,18 +1068,25 @@ async function init(){
 
 async function loadSura(startAyah){
  const v=$("sura").value;
- if(!v){window.cur=null;hint();return}
+ if(!v){window.cur=null;window.curU=null;hint();updateMushafBar();return}
  const n=+v,N=suras[n-1].numberOfAyahs;
  $("from").max=$("to").max=N;
  $("from").value = (startAyah && startAyah<=N) ? startAyah : 1;
  $("to").value=N;
  $("text").innerHTML='<div class="hint">Chargement…</div>';
  const pT=getJSON(`https://api.alquran.cloud/v1/surah/${n}/fr.hamidullah`).catch(()=>null);
- const r=await getJSON(`https://api.alquran.cloud/v1/surah/${n}/quran-simple`);
+ const pS=getJSON(`https://api.alquran.cloud/v1/surah/${n}/quran-simple`);
+ const pU=getJSON(`https://api.alquran.cloud/v1/surah/${n}/quran-uthmani`).catch(()=>null);
+ const r=await pS;
  window.cur=r.data.ayahs.map((a,i)=>i==0&&n!=1?stripBism(a.text):a.text);
+ try{
+   const u=await pU;
+   window.curU = u ? u.data.ayahs.map((a,i)=>i==0&&n!=1?stripBism(a.text):a.text) : null;
+ }catch(e){ window.curU=null; }
  try{const t=await pT;window.tr=t?t.data.ayahs.map(a=>a.text):[]}catch(e){window.tr=[]}
  render();
  updateDlButton();
+ updateMushafBar();
 }
 
 function range(){const s=+$("sura").value,max=suras[s-1].numberOfAyahs;
@@ -1014,6 +1099,7 @@ function render(){
  const[s,a,b]=range();ayat=[];words=[];fw=[];sentStart=[];let h="";
  const memo=$("memo").checked;
  const showTr=$("trans").checked&&Array.isArray(window.tr)&&window.tr.length>0;
+ const src = window.curU || window.cur;
  const isWaqfToken=(tok)=>{
    const n=norm(tok);
    if(!n) return true;
@@ -1022,7 +1108,7 @@ function render(){
  };
  for(let i=a;i<=b;i++){
   h+=`<span class="v" id="v${i}">`;
-  const ws=cur[i-1].split(" ").filter(Boolean);
+  const ws=src[i-1].split(" ").filter(Boolean);
   let curStart=words.length;
   ws.forEach((w,kk)=>{
     const nw=norm(w);
@@ -1039,10 +1125,39 @@ function render(){
       }
     }
   });
-  h+=`<span class="n" aria-hidden="true">﴿${i}﴾</span></span> `;ayat.push(i);
+  h+=`<span class="n" aria-hidden="true">${i}</span></span> `;ayat.push(i);
   if(showTr)h+=`<div class="tr">${i}. ${tr[i-1]||""}</div>`;
  }
  $("text").innerHTML=h;
+ updateMushafBar();
+}
+
+/* ===== BARRE MUSHAF : Juz / Hizb / Page ===== */
+const JUZ_STARTS=[
+ [1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],
+ [9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],
+ [29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]
+];
+function computeJuzHizb(s,a){
+ let juz=1;
+ for(let i=0;i<JUZ_STARTS.length;i++){
+   const[J,AY]=JUZ_STARTS[i];
+   if(s>J || (s===J && a>=AY)) juz=i+1;
+   else break;
+ }
+ const pageApprox = Math.max(1,Math.min(604, Math.round((s-1)*20/20 + a/12)));
+ return {juz, hizb: Math.min(60, (juz-1)*2+1), page: pageApprox};
+}
+function updateMushafBar(){
+ const t=$("mb-title"), s=$("mb-sub");
+ if(!t) return;
+ const v=$("sura").value;
+ if(!v){ t.textContent="Apprendre le Coran"; s.textContent="Choisissez une sourate"; return; }
+ const info=suras[+v-1];
+ const[s_,a1,a2]=range();
+ const{juz,hizb,page}=computeJuzHizb(s_,a1);
+ t.textContent=info.englishName;
+ s.textContent=`Page ${page} | Juz ${juz} | Hizb ${hizb}`;
 }
 
 let wakeLock=null;
@@ -1313,7 +1428,7 @@ function startRecite(){
  detect = !hasSura;
 
  if(detect){
-   $("sura").value="";window.cur=null;
+   $("sura").value="";window.cur=null;window.curU=null;
    if(!Q)status("Chargement du Coran…");
    try{loadQ().catch(()=>{})}catch(e){status("Impossible de charger le Coran (internet requis)");return}
    hint();
@@ -1357,7 +1472,7 @@ function updateFab(){
   if(recOn){ f.classList.add("red"); f.textContent="⏹"; }
   else if(playing){ f.classList.add("red"); f.textContent=audio.paused?"▶":"⏸"; }
   else{ f.classList.remove("red"); f.textContent="🎤"; }
-  const eye=$("lb-eye");
+  const eye=$("bb-eye");
   if(eye) eye.classList.toggle("hidden", !recOn);
   if(eye) eye.classList.toggle("active", $("memo").checked);
 }
@@ -1378,11 +1493,12 @@ function fabUp(e){
 }
 function fabCancel(){ if(pressTimer){clearTimeout(pressTimer);pressTimer=null;} }
 
-/* ✅ NOUVEAU : réinitialise l'écran pour revenir en détection vocale */
+/* Réinitialise l'écran pour revenir en détection vocale (comportement conservé) */
 function resetToDetect(){
   $("sura").value="";
   window.cur=null;
-  ayatal=[];ayat=[];words=[];
+  window.curU=null;
+  ayat=[];words=[];
   hint();
   pos=0;errAt=-1;lastLen=0;beepedThis=false;detKey="";
   status("🎤 Commencez à réciter, la sourate sera reconnue…");
@@ -1422,19 +1538,27 @@ function markActive(which){
   $("fm-recite").classList.toggle("active",which==="recite");
 }
 
-$("lb-book").onclick=()=>{
+/* Nouveaux boutons barre du bas */
+$("bb-up").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+$("bb-book").onclick=()=>{
   const t=$("trans");t.checked=!t.checked;
   store.set("o_trans",t.checked);
   render();
-  $("lb-book").classList.toggle("active",t.checked);
+  $("bb-book").classList.toggle("active",t.checked);
 };
-$("lb-eye").onclick=()=>{
+$("bb-eye").onclick=()=>{
   const m=$("memo");m.checked=!m.checked;
   store.set("o_memo",m.checked);
   render();
-  $("lb-eye").classList.toggle("active",m.checked);
+  $("bb-eye").classList.toggle("active",m.checked);
   updateFab();
 };
+
+/* Icônes barre Mushaf */
+$("mb-settings").onclick=()=>{ window.__optOpen=true; window.__helpOpen=false; try{location.hash="#options"}catch(_){}; window.showPage&&window.showPage(); };
+$("mb-menu").onclick=()=>{ window.__helpOpen=true; window.__optOpen=false; try{location.hash="#help"}catch(_){}; window.showPage&&window.showPage(); };
+$("mb-bookmark").onclick=()=>{ status("🔖 Marque-page (fonction à venir)"); };
+$("mb-search").onclick=()=>{ status("🔍 Recherche (fonction à venir)"); };
 
 $("speed").onchange=()=>{audio.defaultPlaybackRate=audio.playbackRate=+$("speed").value};
 const wa=new Audio();
@@ -1463,10 +1587,10 @@ function initOptions(){
    $(id).addEventListener("change",()=>store.set("o_"+id,$(id).value));
  });
  ["trans","memo"].forEach(id=>{const v=store.get("o_"+id);if(v!==null&&v!==undefined)$(id).checked=!!v;$(id).addEventListener("change",()=>store.set("o_"+id,$(id).checked))});
- $("lb-book").classList.toggle("active",$("trans").checked);
- $("lb-eye").classList.toggle("active",$("memo").checked);
+ $("bb-book").classList.toggle("active",$("trans").checked);
+ $("bb-eye").classList.toggle("active",$("memo").checked);
 }
-$("trans").onchange=$("memo").onchange=()=>{stopRec();render();$("lb-book").classList.toggle("active",$("trans").checked);$("lb-eye").classList.toggle("active",$("memo").checked);updateFab()};
+$("trans").onchange=$("memo").onchange=()=>{stopRec();render();$("bb-book").classList.toggle("active",$("trans").checked);$("bb-eye").classList.toggle("active",$("memo").checked);updateFab()};
 $("sura").onchange=()=>{
  stopRec();
  store.set("o_last_sura",$("sura").value);
