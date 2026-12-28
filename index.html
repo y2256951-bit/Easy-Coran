@@ -1193,6 +1193,7 @@ function findBacktrack(R, fromIdx){
   return -1;
 }
 
+/* ✅ MODIFIÉ : un seul mot validé par événement + finaux uniquement */
 function advance(R,final){
  if(!R.length)return;
  if(allowBism){
@@ -1203,32 +1204,37 @@ function advance(R,final){
  }
  const sensVal = +$("sens").value;
 
+ /* On n'accepte que les résultats FINAUX pour la récitation (plus stables) */
+ if(!final) return;
+
  if(sensVal === 0){
-  while(lastLen < R.length && pos < words.length){
+  if(lastLen < R.length && pos < words.length){
    okW(pos);
    pos++; lastLen++;
   }
   return;
  }
 
- while(lastLen<R.length&&pos<words.length){
+ let matchedOnce=false;
+ while(lastLen<R.length && pos<words.length && !matchedOnce){
   const r=R[lastLen],isLast=lastLen===R.length-1,w=words[pos],w2=words[pos+1];
 
-  if(hit(r,w)){okW(pos);pos++;errAt=-1;lastLen++;beepedThis=false;continue}
+  if(hit(r,w)){okW(pos);pos++;errAt=-1;lastLen++;beepedThis=false;matchedOnce=true;continue}
 
   const back = findBacktrack(R, lastLen);
   if(back>=0 && back<pos){
     pos = back;
     errAt = -1;
+    matchedOnce=true;
     continue;
   }
 
   if(fw[pos]&&sim(r,fw[pos][0])>=.5){const nm=fw[pos],rest=R.length-lastLen;
-   if(rest<nm.length&&!final)break;
-   if(rest>=nm.length&&nm.every((n,k)=>sim(R[lastLen+k],n)>=.5)){okW(pos);pos++;errAt=-1;lastLen+=nm.length;continue}}
-  if(w.length<=2&&w2&&hit(r,w2)){okW(pos);okW(pos+1);pos+=2;errAt=-1;lastLen++;continue}
-  if(!isLast&&hit(r+R[lastLen+1],w)){okW(pos);pos++;errAt=-1;lastLen+=2;continue}
-  if(isLast&&!final)break;
+   if(rest<nm.length)break;
+   if(rest>=nm.length&&nm.every((n,k)=>sim(R[lastLen+k],n)>=.5)){okW(pos);pos++;errAt=-1;lastLen+=nm.length;matchedOnce=true;continue}}
+  if(w.length<=2&&w2&&hit(r,w2)){okW(pos);okW(pos+1);pos+=2;errAt=-1;lastLen++;matchedOnce=true;continue}
+  if(!isLast&&hit(r+R[lastLen+1],w)){okW(pos);pos++;errAt=-1;lastLen+=2;matchedOnce=true;continue}
+  if(isLast)break;
 
   if(errAt!==pos){errAt=pos;setCls(pos,"w bad")}
   if(!beepedThis){beepedThis=true;beep()}
@@ -1253,16 +1259,17 @@ async function loadQ0(silent){
   Q.push({s:s.number,a:a.numberInSurah,w:t.split(" ").filter(Boolean).map(norm)})}));
  Q.forEach((v,i)=>{const e=[...v.w];for(let j=i+1;j<Q.length&&Q[j].s===v.s&&e.length<12;j++)e.push(...Q[j].w);v.e=e});
 }
+/* ✅ MODIFIÉ : seuil abaissé à 2 mots pour reconnaître la sourate plus vite */
 function detectSura(R0){
  const{C:R,L}=collapse(R0);
  let off=0;
  if(R.length>=4&&BISM.split(" ").every((w,k)=>sim(R[k],w)>=.55))off=4;
  const X=R.slice(off,off+12);
- if(X.length<3)return null;
+ if(X.length<2)return null;
  const scores=[];
  for(const v of Q){
   const m=Math.min(X.length,v.e.length);
-  if(m<3)continue;
+  if(m<2)continue;
   let sc=0,cnt=0;
   for(let k=0;k<m;k++){
    const s=sim(X[k],v.e[k]);
@@ -1278,10 +1285,10 @@ function detectSura(R0){
  const second=scores[1]?scores[1].sc:0;
  const gap=best.sc-second;
  let ok=false;
- if(gap>=0.15 && best.sc>=0.55 && X.length>=3) ok=true;
- else if(gap>=0.08 && best.sc>=0.65 && X.length>=4) ok=true;
- else if(gap<0.08 && best.sc>=0.75 && X.length>=5) ok=true;
- if(!ok && best.sc>=0.90 && X.length>=3 && gap>=0.05) ok=true;
+ if(gap>=0.20 && best.sc>=0.60 && X.length>=2) ok=true;
+ else if(gap>=0.10 && best.sc>=0.70 && X.length>=3) ok=true;
+ else if(gap<0.10 && best.sc>=0.80 && X.length>=4) ok=true;
+ if(!ok && best.sc>=0.92 && X.length>=2 && gap>=0.05) ok=true;
  if(!ok)return null;
  let raw=0;
  for(let k=0;k<off+best.m;k++)raw+=L[k];
