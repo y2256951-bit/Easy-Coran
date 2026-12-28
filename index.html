@@ -1,31 +1,30 @@
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Apprendre le Coran</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="apple-touch-icon" sizes="167x167" href="apple-touch-icon.png">
-<link rel="apple-touch-icon" sizes="152x152" href="apple-touch-icon.png">
-<link rel="apple-touch-icon" sizes="120x120" href="apple-touch-icon.png">
-<meta name="theme-color" content="#062a1d">
+<meta name="theme-color" content="#16805a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Hafd">
 <style>
+/* ============================================================
+   PALETTE & BASES
+   ============================================================ */
 :root{
   --bg:#f5f3ec;
   --bg2:#efece2;
   --card:#ffffff;
-  --tx:#101c16;
+  --tx:#1b2a23;
   --tx2:#2c3a33;
-  --mut:#5d6b63;
+  --mut:#6a7a72;
   --pri:#16805a;
   --pri2:#0e5c40;
   --pri3:#2a9d74;
-  --gold:#c9a227;
-  --gold2:#f0d57a;
-  --gold3:#b38b24;
+  --gold:#c9a24b;
+  --gold2:#e0c47a;
   --bd:#e6e2d6;
   --bd2:#d9d4c4;
   --ok:#16805a;
@@ -34,21 +33,21 @@
   --sh:0 4px 18px rgba(14,60,42,.08);
   --sh2:0 8px 28px rgba(14,60,42,.12);
   --r:20px;
+  --r2:14px;
 }
 @media (prefers-color-scheme:dark){
   :root{
     --bg:#0d1411;
     --bg2:#131b17;
     --card:#18231d;
-    --tx:#f2f8f3;
+    --tx:#eaf1eb;
     --tx2:#d6e0d9;
-    --mut:#9fb0a6;
+    --mut:#94a69c;
     --pri:#3fb386;
     --pri2:#1f7a57;
     --pri3:#57c79a;
     --gold:#d8b45e;
     --gold2:#e8c878;
-    --gold3:#c9a24b;
     --bd:#26352d;
     --bd2:#324239;
     --ok:#4cc38a;
@@ -65,351 +64,348 @@ body{
   background:var(--bg);
   color:var(--tx);
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  padding:0 12px 130px;
+  padding:0 14px 130px;
   max-width:720px;
   line-height:1.5;
   -webkit-font-smoothing:antialiased;
 }
-::selection{background:rgba(201,162,39,.35)}
+::selection{background:rgba(201,162,75,.35)}
 
-/* EN-TÊTE / ARCHE ISLAMIQUE */
-.hero-frame{
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{
   position:relative;
-  margin:0 -12px 16px;
-  padding:0 10px 12px;
+  margin:0 -14px 18px;
+  padding:22px 18px 24px;
+  text-align:center;
+  color:#fff;
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(240,213,122,.10) 0%, transparent 55%),
-    linear-gradient(180deg,#03160f 0%,#052017 50%,#072a1e 100%);
+    radial-gradient(circle at 15% 15%, rgba(255,255,255,.10) 0 40%, transparent 41%),
+    radial-gradient(circle at 85% 85%, rgba(255,255,255,.07) 0 38%, transparent 39%),
+    linear-gradient(150deg,#0b4a34 0%,#12694a 45%,#1e8a63 100%);
+  border-radius:0 0 32px 32px;
+  box-shadow:0 10px 34px rgba(14,60,42,.28);
   overflow:hidden;
 }
-.hero-frame:before{
+.hero:before{
   content:"";
   position:absolute;inset:0;
+  opacity:.12;
   background:
-    repeating-linear-gradient(60deg, rgba(240,213,122,.04) 0 1.5px, transparent 1.5px 26px),
-    repeating-linear-gradient(-60deg, rgba(240,213,122,.04) 0 1.5px, transparent 1.5px 26px);
+    radial-gradient(circle at 20% 30%,#fff 0 1.5px,transparent 2.5px) 0 0/30px 30px,
+    radial-gradient(circle at 70% 70%,#fff 0 1.5px,transparent 2.5px) 15px 15px/30px 30px;
   pointer-events:none;
 }
-.lantern{position:absolute;z-index:2;pointer-events:none;filter:drop-shadow(0 0 12px rgba(240,213,122,.55));}
-.lantern svg{display:block;width:100%;height:auto}
-.lantern.l1{left:10px;top:0;width:46px}
-.lantern.l2{right:10px;top:0;width:46px}
-.lantern.l3{left:78px;top:86px;width:42px}
-.lantern.l4{right:78px;top:86px;width:42px}
-
-.arch-box{position:relative;z-index:1;margin:0 auto;max-width:680px;}
-.arch-svg{display:block;width:100%;height:auto;}
-.arch-content{
-  position:absolute;inset:0;
-  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
-  padding:16px 22px 14px;text-align:center;
+.hero:after{
+  content:"";
+  position:absolute;
+  left:50%;bottom:-40px;
+  width:180px;height:80px;
+  transform:translateX(-50%);
+  background:radial-gradient(ellipse at center, rgba(246,227,168,.35), transparent 70%);
+  filter:blur(8px);
+  pointer-events:none;
 }
-.seal-top{
-  width:82px;height:82px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;
-  background:radial-gradient(circle at 35% 30%, #1e6f4e 0%, #062a1d 78%);
-  border:2.5px solid var(--gold2);
-  box-shadow:0 0 0 4px rgba(240,213,122,.16), 0 0 22px rgba(240,213,122,.5);
-  margin-bottom:4px;
-}
-.seal-top svg{width:48px;height:48px;display:block}
-.hero-ar{
+.hero>*{position:relative}
+.hero .ar{
   font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;
-  font-size:clamp(2.4rem, 10.5vw, 3.4rem);
-  line-height:1.05;font-weight:700;
-  background:linear-gradient(180deg,#fff8dc 0%,#f4d97a 45%,#c39a1f 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 3px 7px rgba(0,0,0,.6));
-  letter-spacing:1.5px;margin:2px 0 4px;direction:rtl;
+  font-size:2.7rem;
+  line-height:1.3;
+  color:#f6e3a8;
+  text-shadow:0 2px 10px rgba(0,0,0,.3);
+  letter-spacing:.5px;
 }
-.hero-fr{
-  font-family:"Playfair Display",Georgia,"Times New Roman",serif;
-  font-size:clamp(1.05rem, 4.6vw, 1.45rem);font-weight:700;
-  color:#fbf6e3;letter-spacing:.4px;
-  text-shadow:0 2px 6px rgba(0,0,0,.55);margin:0 0 8px;
+.hero h1{
+  font-size:1.4rem;
+  margin:6px 0 2px;
+  font-weight:800;
+  letter-spacing:.3px;
 }
-.divider{
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  width:100%;max-width:260px;margin:0 auto 12px;
-}
-.divider:before,.divider:after{
-  content:"";height:1px;flex:1;
-  background:linear-gradient(90deg,transparent,var(--gold2));
-}
-.divider:after{background:linear-gradient(90deg,var(--gold2),transparent)}
-.divider span{
-  width:9px;height:9px;transform:rotate(45deg);
-  background:var(--gold2);box-shadow:0 0 8px rgba(240,213,122,.7);
+.hero .sub{
+  font-size:.82rem;
+  opacity:.82;
+  letter-spacing:.2px;
 }
 
-/* BARRE DE PRIÈRE */
+/* Barre de prière */
 .pray{
-  width:100%;margin:0 auto;
-  background:linear-gradient(180deg, rgba(10,56,40,.96), rgba(5,32,22,.98));
-  border:1.5px solid rgba(240,213,122,.75);
-  border-radius:18px;padding:10px 6px 8px;
-  box-shadow:inset 0 0 24px rgba(0,0,0,.5), 0 6px 16px rgba(0,0,0,.35);
+  margin-top:16px;
+  background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:20px;
+  padding:10px 10px 8px;
+  text-align:center;
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
 }
-.prow{display:flex;gap:4px;align-items:stretch}
+.prow{display:flex;gap:5px}
 .pc{
-  flex:1;padding:6px 2px 7px;border-radius:12px;
-  display:flex;flex-direction:column;align-items:center;gap:2px;
-  color:#eafaf2;position:relative;
-  border:1.5px solid transparent;
-  transition:border-color .25s, background .25s;
+  flex:1;
+  padding:7px 3px;
+  border-radius:12px;
+  font-size:.68rem;
+  color:#eafaf2;
+  transition:background .2s;
 }
-.pc + .pc:before{
-  content:"";position:absolute;left:-3px;top:14%;bottom:14%;width:1px;
-  background:linear-gradient(180deg,transparent,rgba(240,213,122,.32),transparent);
-}
-.pc .ic{width:22px;height:22px;display:block}
-.pc .ic svg{width:100%;height:100%;display:block}
 .pc b{
-  display:block;font-family:"Amiri","Scheherazade New",serif;
-  font-size:1.05rem;color:#f6e3a8;font-weight:700;line-height:1.15;
+  display:block;
+  font-family:"Amiri","Scheherazade New",serif;
+  font-size:1.05rem;
+  color:#f6e3a8;
+  font-weight:400;
+  line-height:1.2;
 }
-.pc span{
-  display:block;font-size:.58rem;letter-spacing:.5px;
-  text-transform:uppercase;color:#b9d6c8;font-weight:700;
-}
+.pc span{display:block;opacity:.75;font-size:.62rem;letter-spacing:.3px;text-transform:uppercase}
 .pc i{
-  display:block;font-style:normal;font-weight:800;font-size:.95rem;
-  font-variant-numeric:tabular-nums;color:#fff;letter-spacing:.2px;
+  display:block;
+  font-style:normal;
+  font-weight:700;
+  font-size:.85rem;
+  font-variant-numeric:tabular-nums;
+  margin-top:2px;
+  color:#fff;
 }
 .pc.nx{
-  background:linear-gradient(180deg, rgba(22,92,64,.9), rgba(10,54,38,.98));
-  border-color:var(--gold2);
-  box-shadow:0 0 0 2px rgba(240,213,122,.22), 0 0 18px rgba(240,213,122,.25) inset;
+  background:rgba(246,227,168,.24);
+  outline:1px solid rgba(246,227,168,.85);
+  box-shadow:0 0 0 3px rgba(246,227,168,.12);
 }
-.pc.nx i{color:var(--gold2)}
-.pc.nx:before,.pc.nx + .pc:before{opacity:0}
-
 .pinfo{
-  display:flex;align-items:center;justify-content:center;gap:10px;
-  margin-top:8px;padding-top:7px;
-  border-top:1px solid rgba(240,213,122,.25);
-  font-size:.76rem;color:#e9f3ec;flex-wrap:wrap;
+  display:flex;justify-content:space-between;gap:8px;
+  font-size:.78rem;
+  margin-top:10px;
+  color:#f6f0dc;
 }
-.pinfo .pin{display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
-.pinfo svg{width:14px;height:14px;flex:none}
-.pinfo .sep{opacity:.35}
-#pnext{font-weight:700;color:#f6e3a8}
-#ptz{opacity:.92}
+#pnext{font-weight:600}
+#ptz{opacity:.75;font-variant-numeric:tabular-nums}
+.pray select{
+  margin-top:8px;
+  padding:6px 10px;
+  font-size:.75rem;
+  background:rgba(255,255,255,.95);
+  color:#1b2a23;
+  border:0;
+  border-radius:10px;
+  width:auto;
+}
 
-/* BOUTONS VERTS (Réglages / Aide) */
+/* ============================================================
+   BOUTONS PRINCIPAUX
+   ============================================================ */
 #gearbar,#helpbar{
-  position:relative;display:flex;align-items:center;gap:14px;width:100%;
-  padding:13px 14px 13px 12px;margin:0 0 12px;
-  color:#fff;font-family:inherit;border-radius:18px;cursor:pointer;text-align:left;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;
+  padding:14px 16px;
+  margin:0 0 12px;
+  color:#fff;
+  font-weight:700;
+  font-size:.95rem;
+  border:0;
+  border-radius:16px;
+  cursor:pointer;
+  letter-spacing:.3px;
   transition:transform .12s ease, box-shadow .2s ease, filter .2s;
-  overflow:hidden;
 }
 #gearbar{
-  background:
-    radial-gradient(circle at 92% 50%, rgba(240,213,122,.14) 0 28%, transparent 29%),
-    repeating-linear-gradient(45deg, rgba(240,213,122,.04) 0 1.5px, transparent 1.5px 18px),
-    linear-gradient(135deg,#0f5239 0%,#083a28 55%,#052a1c 100%);
-  border:1.5px solid rgba(240,213,122,.75);
-  box-shadow:0 6px 18px rgba(5,42,28,.45), inset 0 0 22px rgba(0,0,0,.35);
+  background:linear-gradient(135deg,#e04646,#b82020);
+  box-shadow:0 6px 18px rgba(184,32,32,.30);
 }
+#gearbar:hover{filter:brightness(1.05)}
+#gearbar:active{transform:scale(.98)}
 #helpbar{
-  background:
-    radial-gradient(circle at 92% 50%, rgba(240,213,122,.14) 0 28%, transparent 29%),
-    repeating-linear-gradient(45deg, rgba(240,213,122,.04) 0 1.5px, transparent 1.5px 18px),
-    linear-gradient(135deg,#1c4458 0%,#103344 55%,#082230 100%);
-  border:1.5px solid rgba(240,213,122,.75);
-  box-shadow:0 6px 18px rgba(8,34,48,.45), inset 0 0 22px rgba(0,0,0,.35);
+  background:linear-gradient(135deg,#3d84e8,#1f57b8);
+  box-shadow:0 6px 18px rgba(31,87,184,.30);
 }
-#gearbar:hover,#helpbar:hover{filter:brightness(1.07)}
-#gearbar:active,#helpbar:active{transform:scale(.985)}
+#helpbar:hover{filter:brightness(1.05)}
+#helpbar:active{transform:scale(.98)}
+#gearbar .ico,#helpbar .ico{font-size:1.2rem}
 
-#gearbar .ico,#helpbar .ico{
-  flex:none;width:54px;height:54px;
-  display:flex;align-items:center;justify-content:center;
-  background:radial-gradient(circle at 35% 30%, #1d6d4e 0%, #062a1d 72%);
-  border:2px solid var(--gold2);
-  clip-path:polygon(30% 0%,70% 0%,100% 30%,100% 70%,70% 100%,30% 100%,0% 70%,0% 30%);
-  font-size:1.55rem;color:var(--gold2);position:relative;
-}
-#helpbar .ico{background:radial-gradient(circle at 35% 30%,#2a5c75 0%,#082230 72%)}
-#gearbar .ico:before,#helpbar .ico:before{
-  content:"";position:absolute;inset:5px;
-  clip-path:polygon(30% 0%,70% 0%,100% 30%,100% 70%,70% 100%,30% 100%,0% 70%,0% 30%);
-  border:1px solid rgba(240,213,122,.55);pointer-events:none;
-}
-#gearbar .bi,#helpbar .bi{
-  flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
-  gap:2px;min-width:0;
-}
-#gearbar .bi .ar,#helpbar .bi .ar{
-  font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;
-  font-size:1.55rem;line-height:1.15;font-weight:700;color:var(--gold2);
-  text-shadow:0 1px 4px rgba(0,0,0,.55);letter-spacing:.3px;direction:rtl;
-}
-#gearbar .bi .fr,#helpbar .bi .fr{
-  font-size:.82rem;color:#e9f3ec;opacity:.92;font-weight:600;letter-spacing:.2px;
-}
-#gearbar .chev,#helpbar .chev{
-  flex:none;font-size:1.5rem;color:var(--gold2);font-weight:700;opacity:.9;padding-left:6px;
-}
-
-/* CARTES */
+/* ============================================================
+   CARTES
+   ============================================================ */
 .card{
-  position:relative;background:var(--card);
-  border:1px solid var(--bd);border-radius:var(--r);
-  padding:18px;margin-bottom:16px;box-shadow:var(--sh);
+  position:relative;
+  background:var(--card);
+  border:1px solid var(--bd);
+  border-radius:var(--r);
+  padding:18px;
+  margin-bottom:16px;
+  box-shadow:var(--sh);
   transition:box-shadow .25s;
 }
 .card:hover{box-shadow:var(--sh2)}
 .card:before{
-  content:"";position:absolute;top:0;left:18px;right:18px;height:2px;
+  content:"";
+  position:absolute;
+  top:0;left:18px;right:18px;
+  height:2px;
   background:linear-gradient(90deg,transparent,var(--gold),transparent);
-  opacity:.55;border-radius:2px;
+  opacity:.55;
+  border-radius:2px;
 }
 .sect{
-  font-size:.72rem;font-weight:800;letter-spacing:.1em;
-  text-transform:uppercase;color:#a17c1c;margin:16px 0 6px;
+  font-size:.72rem;
+  font-weight:800;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--gold);
+  margin:16px 0 6px;
 }
-@media (prefers-color-scheme:dark){ .sect{color:var(--gold)} }
 .sect:first-child{margin-top:0}
 
-/* CHAMPS */
+/* ============================================================
+   CHAMPS
+   ============================================================ */
 label{
-  font-size:.8rem;color:var(--mut);display:block;
-  margin:12px 0 6px;font-weight:600;letter-spacing:.2px;
+  font-size:.8rem;
+  color:var(--mut);
+  display:block;
+  margin:12px 0 6px;
+  font-weight:600;
+  letter-spacing:.2px;
 }
 select,input{
-  width:100%;padding:13px 14px;border-radius:14px;
-  border:1.5px solid var(--bd);background:var(--bg2);
-  color:var(--tx);font-size:1rem;font-family:inherit;
+  width:100%;
+  padding:13px 14px;
+  border-radius:14px;
+  border:1.5px solid var(--bd);
+  background:var(--bg2);
+  color:var(--tx);
+  font-size:1rem;
+  font-family:inherit;
   transition:border-color .2s, background .2s, box-shadow .2s;
 }
 select:hover,input:hover{border-color:var(--bd2)}
 select:focus,input:focus{
-  outline:none;border-color:var(--gold);background:var(--card);
-  box-shadow:0 0 0 3px rgba(201,162,39,.18);
+  outline:none;
+  border-color:var(--gold);
+  background:var(--card);
+  box-shadow:0 0 0 3px rgba(201,162,75,.18);
 }
 .row{display:flex;gap:10px}
 .row>div{flex:1}
 
-/* OPTIONS BILINGUES */
-.bi-sect{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
-  color:#a17c1c;margin:16px 0 6px;
-  border-bottom:1px solid rgba(201,162,39,.25);padding-bottom:5px;
-}
-@media (prefers-color-scheme:dark){ .bi-sect{color:var(--gold)} }
-.bi-sect:first-child{margin-top:0}
-.bi-sect .ar{
-  font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;
-  font-size:1rem;font-weight:700;text-transform:none;letter-spacing:0;
-  color:var(--pri);direction:rtl;
-}
-@media (prefers-color-scheme:dark){ .bi-sect .ar{color:var(--gold2)} }
-.bi-lab{
-  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
-  margin:12px 0 6px;font-size:.85rem;font-weight:600;color:var(--mut);
-}
-.bi-lab .fr{flex:1;text-align:left}
-.bi-lab .ar{
-  flex:1;text-align:right;
-  font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;
-  font-size:1.05rem;font-weight:700;color:var(--tx);direction:rtl;
-}
-.chk-bi{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  margin:14px 0 0;padding:10px 12px;border-radius:12px;
-  background:var(--bg2);border:1px solid var(--bd);
-  font-size:.9rem;color:var(--tx);font-weight:600;cursor:pointer;
-}
-.chk-bi .side{display:flex;align-items:center;gap:10px;flex:1}
-.chk-bi .side.ar{
-  justify-content:flex-end;
-  font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;
-  font-size:1.05rem;font-weight:700;direction:rtl;text-align:right;
-}
-.chk-bi input{width:20px;height:20px;accent-color:var(--pri);flex:none}
-
-/* BOUTONS */
+/* ============================================================
+   BOUTONS
+   ============================================================ */
 .btns{display:flex;gap:10px;margin-top:16px}
 button{
-  flex:1;padding:14px 16px;border:0;border-radius:14px;
+  flex:1;
+  padding:14px 16px;
+  border:0;
+  border-radius:14px;
   background:linear-gradient(135deg,var(--pri3),var(--pri2));
-  color:#fff;font-size:.98rem;font-weight:700;font-family:inherit;cursor:pointer;
+  color:#fff;
+  font-size:.98rem;
+  font-weight:700;
+  font-family:inherit;
+  cursor:pointer;
   box-shadow:0 4px 14px rgba(14,92,64,.28);
-  transition:transform .1s, box-shadow .2s, filter .2s;letter-spacing:.2px;
+  transition:transform .1s, box-shadow .2s, filter .2s;
+  letter-spacing:.2px;
 }
 button:hover{filter:brightness(1.04)}
 button:active{transform:scale(.97)}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-button.sec{background:var(--bg2);color:var(--tx);border:1.5px solid var(--bd);box-shadow:none}
+button.sec{
+  background:var(--bg2);
+  color:var(--tx);
+  border:1.5px solid var(--bd);
+  box-shadow:none;
+}
 button.sec:hover{background:var(--card);border-color:var(--gold)}
 
-/* TEXTE CORANIQUE */
+/* ============================================================
+   TEXTE CORANIQUE
+   ============================================================ */
 #text{
   direction:rtl;
-  font-family:"Scheherazade New","Amiri","Traditional Arabic","Noto Naskh Arabic",serif;
-  font-size:2.3rem;
-  line-height:2.85;
+  font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;
+  font-size:2.2rem;
+  line-height:2.75;
   text-align:right;
   color:var(--tx);
-  font-weight:500;
-  letter-spacing:.2px;
-  text-rendering:optimizeLegibility;
-  -webkit-font-smoothing:antialiased;
   -webkit-user-select:none;user-select:none;
   -webkit-touch-callout:none;
 }
-@media (prefers-color-scheme:dark){
-  #text{
-    color:#f5fbf6;
-    text-shadow:0 0 1px rgba(255,255,255,.05);
-  }
-}
 .hint{
-  direction:ltr;text-align:center;font:1rem/1.7 system-ui,sans-serif;
-  color:var(--mut);padding:24px 10px;
+  direction:ltr;
+  text-align:center;
+  font:1rem/1.7 system-ui,sans-serif;
+  color:var(--mut);
+  padding:24px 10px;
 }
 .w{
-  padding:0 3px;border-radius:8px;
+  padding:0 4px;
+  border-radius:8px;
   transition:background .2s, color .2s;
-  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  -webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;
 }
 .w.ok{color:var(--ok)}
 .w.bad{color:#fff;background:var(--bad);box-shadow:0 0 0 3px rgba(214,40,40,.18)}
 .w.h{color:transparent;background:var(--bd);cursor:pointer}
-.w.silent{pointer-events:none;opacity:.78;color:var(--gold)}
-.v.cur{background:var(--cur);border-radius:14px;box-shadow:0 0 0 2px rgba(201,162,39,.45)}
+.v.cur{background:var(--cur);border-radius:14px;box-shadow:0 0 0 2px rgba(201,162,75,.35)}
 .n{
-  font-family:system-ui,sans-serif;font-size:.95rem;
-  color:#a17c1c;margin:0 6px;font-weight:700;
+  font-family:system-ui,sans-serif;
+  font-size:.95rem;
+  color:var(--gold);
+  margin:0 6px;
+  font-weight:700;
 }
-@media (prefers-color-scheme:dark){ .n{color:var(--gold)} }
 #st{
-  font-size:.9rem;color:var(--mut);text-align:center;
-  min-height:1.4em;margin-top:14px;font-weight:600;letter-spacing:.2px;
+  font-size:.9rem;
+  color:var(--mut);
+  text-align:center;
+  min-height:1.4em;
+  margin-top:14px;
+  font-weight:600;
+  letter-spacing:.2px;
 }
 .note{
-  font-size:.78rem;color:var(--mut);line-height:1.7;
-  text-align:center;padding:0 12px;margin:8px 0 24px;
+  font-size:.78rem;
+  color:var(--mut);
+  line-height:1.7;
+  text-align:center;
+  padding:0 12px;
+  margin:8px 0 24px;
 }
-.chk{display:flex;align-items:center;gap:10px;font-size:.95rem;color:var(--tx);margin:14px 0 0;font-weight:500;cursor:pointer}
+.chk{
+  display:flex;align-items:center;gap:10px;
+  font-size:.95rem;color:var(--tx);
+  margin:14px 0 0;
+  font-weight:500;
+  cursor:pointer;
+}
 .chk input{width:20px;height:20px;accent-color:var(--pri);flex:none}
 
-/* TRADUCTION */
+/* ============================================================
+   TRADUCTION
+   ============================================================ */
 .tr{
-  direction:ltr;text-align:left;font-family:system-ui,sans-serif;
-  font-size:.95rem;line-height:1.7;color:var(--mut);
-  margin:4px 0 18px;padding:8px 12px;background:var(--bg2);
-  border-left:3px solid var(--gold);border-radius:8px;
+  direction:ltr;
+  text-align:left;
+  font-family:system-ui,sans-serif;
+  font-size:.95rem;
+  line-height:1.7;
+  color:var(--mut);
+  margin:4px 0 18px;
+  padding:8px 12px;
+  background:var(--bg2);
+  border-left:3px solid var(--gold);
+  border-radius:8px;
 }
 
-/* INSTALLATION */
+/* ============================================================
+   INSTALLATION / GUIDE
+   ============================================================ */
 #installbox{
-  display:none;margin:0 0 14px;padding:16px;border-radius:18px;
+  display:none;
+  margin:0 0 14px;padding:16px;border-radius:18px;
   background:linear-gradient(135deg,#16805a,#0e5c40);color:#fff;
-  box-shadow:0 8px 22px rgba(14,92,64,.32);align-items:center;gap:12px;
+  box-shadow:0 8px 22px rgba(14,92,64,.32);
+  align-items:center;gap:12px;
 }
 #installbox.on{display:flex}
 #installbox .ic{font-size:1.9rem;line-height:1;flex:none}
@@ -417,12 +413,14 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 #installbox .txt b{display:block;font-size:.98rem;margin-bottom:3px}
 #installbox button{
   flex:none;padding:10px 16px;font-size:.85rem;border-radius:12px;
-  background:#fff;color:#0e5c40;font-weight:800;box-shadow:none;border:0;width:auto;
+  background:#fff;color:#0e5c40;font-weight:800;
+  box-shadow:none;border:0;width:auto;
 }
 #installbox button.ghost{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.45)}
 
 #iosguide{
-  display:none;margin:0 0 14px;padding:16px;border-radius:18px;
+  display:none;
+  margin:0 0 14px;padding:16px;border-radius:18px;
   background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);
   font-size:.85rem;line-height:1.7;color:var(--tx);position:relative;
 }
@@ -434,275 +432,261 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   box-shadow:none;flex:none;width:auto;
 }
 
-/* AIDE */
+/* ============================================================
+   AIDE
+   ============================================================ */
 #helppage{padding:0 0 28px}
-.help-card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:20px;margin-bottom:16px;box-shadow:var(--sh)}
-.help-card h2{font-size:1.1rem;margin:0 0 12px;color:var(--pri);display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.2px}
-.help-card .item{margin:12px 0;padding:12px 14px;background:var(--bg2);border-radius:12px;border:1px solid var(--bd)}
+.help-card{
+  background:var(--card);
+  border:1px solid var(--bd);
+  border-radius:var(--r);
+  padding:20px;
+  margin-bottom:16px;
+  box-shadow:var(--sh);
+}
+.help-card h2{
+  font-size:1.1rem;
+  margin:0 0 12px;
+  color:var(--pri);
+  display:flex;align-items:center;gap:8px;
+  font-weight:800;
+  letter-spacing:.2px;
+}
+.help-card .item{
+  margin:12px 0;
+  padding:12px 14px;
+  background:var(--bg2);
+  border-radius:12px;
+  border:1px solid var(--bd);
+}
 .help-card .item b{display:block;font-size:.95rem;margin-bottom:5px;color:var(--tx);font-weight:700}
 .help-card .item span{font-size:.85rem;color:var(--mut);line-height:1.6}
-.help-card .tip{margin-top:16px;padding:12px 14px;background:rgba(201,162,39,.12);border-left:3px solid var(--gold);border-radius:10px;font-size:.84rem;color:var(--mut);line-height:1.6}
+.help-card .tip{
+  margin-top:16px;
+  padding:12px 14px;
+  background:rgba(201,162,75,.12);
+  border-left:3px solid var(--gold);
+  border-radius:10px;
+  font-size:.84rem;
+  color:var(--mut);
+  line-height:1.6;
+}
 
 .hidden{display:none!important}
 
-/* FAB + BARRE GAUCHE */
+/* ============================================================
+   FAB + MENU + BARRE GAUCHE
+   ============================================================ */
 #fab{
-  position:fixed;right:20px;bottom:24px;width:72px;height:72px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;font-size:2rem;color:#fff;
-  cursor:pointer;border:0;padding:0;flex:none;z-index:90;
+  position:fixed;
+  right:20px;bottom:24px;
+  width:72px;height:72px;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:2rem;color:#fff;
+  cursor:pointer;
+  border:0;padding:0;flex:none;
+  z-index:90;
   box-shadow:0 8px 24px rgba(0,0,0,.28), 0 2px 6px rgba(0,0,0,.15);
   background:linear-gradient(135deg,#34d17a,#1e9e54);
   transition:transform .15s ease, background .25s ease, box-shadow .25s;
-  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  -webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;
 }
 #fab:hover{box-shadow:0 10px 28px rgba(30,158,84,.45)}
 #fab:active{transform:scale(.93)}
 #fab.red{background:linear-gradient(135deg,#e85050,#b82020)}
 #fab.red:hover{box-shadow:0 10px 28px rgba(184,32,32,.45)}
 
-#fabmenu{position:fixed;right:20px;bottom:108px;display:flex;flex-direction:column;gap:10px;z-index:89;align-items:flex-end;}
+#fabmenu{
+  position:fixed;
+  right:20px;bottom:108px;
+  display:flex;flex-direction:column;gap:10px;
+  z-index:89;align-items:flex-end;
+}
 #fabmenu button{
-  display:flex;align-items:center;gap:10px;padding:13px 20px;border-radius:999px;
-  background:rgba(255,255,255,.94);color:#1b2a23;border:1px solid rgba(255,255,255,.6);
-  font-weight:700;font-size:.95rem;box-shadow:0 6px 18px rgba(0,0,0,.18);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  cursor:pointer;flex:none;width:auto;transition:transform .1s, background .2s;
+  display:flex;align-items:center;gap:10px;
+  padding:13px 20px;
+  border-radius:999px;
+  background:rgba(255,255,255,.92);
+  color:#1b2a23;
+  border:1px solid rgba(255,255,255,.6);
+  font-weight:700;font-size:.95rem;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  cursor:pointer;flex:none;width:auto;
+  transition:transform .1s, background .2s;
 }
 #fabmenu button:hover{background:#fff}
 #fabmenu button:active{transform:scale(.96)}
 #fabmenu .ico{font-size:1.2rem}
 @media (prefers-color-scheme:dark){
-  #fabmenu button{background:rgba(38,51,44,.92);color:#eaf1eb;border-color:rgba(255,255,255,.08)}
+  #fabmenu button{
+    background:rgba(38,51,44,.92);
+    color:#eaf1eb;
+    border-color:rgba(255,255,255,.08);
+  }
   #fabmenu button:hover{background:#26332c}
 }
 
-#leftbar{position:fixed;left:16px;bottom:28px;display:flex;gap:10px;z-index:88;}
+#leftbar{
+  position:fixed;
+  left:16px;bottom:28px;
+  display:flex;gap:10px;
+  z-index:88;
+}
 #leftbar button{
-  position:relative;width:50px;height:50px;border-radius:50%;
+  position:relative;
+  width:50px;height:50px;
+  border-radius:50%;
   display:flex;align-items:center;justify-content:center;
-  background:var(--card);color:var(--tx);border:1px solid var(--bd);
-  font-size:1.25rem;cursor:pointer;flex:none;padding:0;
+  background:var(--card);
+  color:var(--tx);
+  border:1px solid var(--bd);
+  font-size:1.25rem;
+  cursor:pointer;flex:none;padding:0;
   box-shadow:0 4px 14px rgba(0,0,0,.14);
   transition:transform .1s, box-shadow .2s, border-color .2s, background .2s;
 }
 #leftbar button:hover{box-shadow:0 6px 18px rgba(0,0,0,.20)}
 #leftbar button:active{transform:scale(.92)}
 #leftbar button.active{
-  outline:none;border-color:var(--pri);
+  outline:none;
+  border-color:var(--pri);
   box-shadow:0 0 0 3px rgba(22,128,90,.20), 0 4px 14px rgba(0,0,0,.14);
 }
 @media (prefers-color-scheme:dark){
   #leftbar button.active{box-shadow:0 0 0 3px rgba(63,179,134,.25), 0 4px 14px rgba(0,0,0,.35)}
 }
+
+/* 👁️ Croix rouge quand le mode mémorisation est actif */
 #lb-eye.active{border-color:var(--bad)}
 #lb-eye.active:after{
-  content:"";position:absolute;top:50%;left:50%;width:32px;height:3px;
-  background:var(--bad);border-radius:2px;
+  content:"";
+  position:absolute;
+  top:50%;left:50%;
+  width:32px;height:3px;
+  background:var(--bad);
+  border-radius:2px;
   transform:translate(-50%,-50%) rotate(-45deg);
-  box-shadow:0 0 0 1.5px var(--card);pointer-events:none;
+  box-shadow:0 0 0 1.5px var(--card);
+  pointer-events:none;
 }
 
-/* AIDE COMMUTATEUR */
-.help-lang{display:flex;gap:8px;justify-content:center;margin:0 0 14px;}
+/* ============================================================
+   BOUTONS BILINGUES (Réglages / Aide)
+   ============================================================ */
+#gearbar .bi,
+#helpbar .bi{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  line-height:1.25;
+  gap:1px;
+}
+#gearbar .bi .fr,
+#helpbar .bi .fr{font-size:.95rem}
+#gearbar .bi .ar,
+#helpbar .bi .ar{
+  font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;
+  font-size:.9rem;
+  opacity:.92;
+  letter-spacing:.3px;
+}
+
+/* ============================================================
+   PAGE AIDE — commutateur FR / AR
+   ============================================================ */
+.help-lang{
+  display:flex;
+  gap:8px;
+  justify-content:center;
+  margin:0 0 14px;
+}
 .help-lang button{
-  flex:none;width:auto;padding:9px 18px;font-size:.88rem;border-radius:999px;
-  background:var(--bg2);color:var(--tx);border:1.5px solid var(--bd);
-  box-shadow:none;font-weight:700;cursor:pointer;
+  flex:none;
+  width:auto;
+  padding:9px 18px;
+  font-size:.88rem;
+  border-radius:999px;
+  background:var(--bg2);
+  color:var(--tx);
+  border:1.5px solid var(--bd);
+  box-shadow:none;
+  font-weight:700;
+  cursor:pointer;
   transition:background .2s, border-color .2s, color .2s;
 }
 .help-lang button.active{
   background:linear-gradient(135deg,var(--pri3),var(--pri2));
-  color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(14,92,64,.28);
+  color:#fff;
+  border-color:transparent;
+  box-shadow:0 4px 12px rgba(14,92,64,.28);
 }
 .help-body[dir="rtl"]{direction:rtl;text-align:right}
 .help-body[dir="rtl"] .help-card h2{flex-direction:row-reverse}
 .help-body[dir="rtl"] .help-card .item b{text-align:right}
 .help-body[dir="rtl"] .help-card .tip{border-left:0;border-right:3px solid var(--gold)}
 
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ============================================================
+   RÉDUCTION DES ANIMATIONS
+   ============================================================ */
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
 </style>
 </head>
 <body>
-
-<header class="hero-frame">
-  <div class="lantern l1" aria-hidden="true">
-    <svg viewBox="0 0 60 140">
-      <defs>
-        <linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#e5c158"/><stop offset="1" stop-color="#8d6b14"/>
-        </linearGradient>
-        <radialGradient id="glow1" cx=".5" cy=".55" r=".5">
-          <stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/>
-          <stop offset=".6" stop-color="#f0c94a" stop-opacity=".45"/>
-          <stop offset="1" stop-color="#f0c94a" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-      <line x1="30" y1="0" x2="30" y2="26" stroke="url(#lg1)" stroke-width="1.6"/>
-      <circle cx="30" cy="28" r="3.5" fill="none" stroke="url(#lg1)" stroke-width="1.6"/>
-      <ellipse cx="30" cy="86" rx="34" ry="42" fill="url(#glow1)"/>
-      <path d="M16 40 Q30 30 44 40 L40 50 Q30 44 20 50 Z" fill="url(#lg1)"/>
-      <path d="M18 50 L42 50 L38 88 L22 88 Z" fill="#1a1306" stroke="url(#lg1)" stroke-width="2"/>
-      <path d="M24 50 L24 88 M30 50 L30 88 M36 50 L36 88" stroke="url(#lg1)" stroke-width="1.2"/>
-      <path d="M22 88 L38 88 L34 98 L26 98 Z" fill="url(#lg1)"/>
-      <circle cx="30" cy="102" r="2.5" fill="url(#lg1)"/>
-    </svg>
-  </div>
-  <div class="lantern l2" aria-hidden="true">
-    <svg viewBox="0 0 60 140">
-      <defs>
-        <linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#e5c158"/><stop offset="1" stop-color="#8d6b14"/>
-        </linearGradient>
-        <radialGradient id="glow2" cx=".5" cy=".55" r=".5">
-          <stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/>
-          <stop offset=".6" stop-color="#f0c94a" stop-opacity=".45"/>
-          <stop offset="1" stop-color="#f0c94a" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-      <line x1="30" y1="0" x2="30" y2="26" stroke="url(#lg2)" stroke-width="1.6"/>
-      <circle cx="30" cy="28" r="3.5" fill="none" stroke="url(#lg2)" stroke-width="1.6"/>
-      <ellipse cx="30" cy="86" rx="34" ry="42" fill="url(#glow2)"/>
-      <path d="M16 40 Q30 30 44 40 L40 50 Q30 44 20 50 Z" fill="url(#lg2)"/>
-      <path d="M18 50 L42 50 L38 88 L22 88 Z" fill="#1a1306" stroke="url(#lg2)" stroke-width="2"/>
-      <path d="M24 50 L24 88 M30 50 L30 88 M36 50 L36 88" stroke="url(#lg2)" stroke-width="1.2"/>
-      <path d="M22 88 L38 88 L34 98 L26 98 Z" fill="url(#lg2)"/>
-      <circle cx="30" cy="102" r="2.5" fill="url(#lg2)"/>
-    </svg>
-  </div>
-  <div class="lantern l3" aria-hidden="true">
-    <svg viewBox="0 0 60 140">
-      <defs>
-        <linearGradient id="lg3" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#e5c158"/><stop offset="1" stop-color="#8d6b14"/>
-        </linearGradient>
-        <radialGradient id="glow3" cx=".5" cy=".55" r=".5">
-          <stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/>
-          <stop offset=".6" stop-color="#f0c94a" stop-opacity=".45"/>
-          <stop offset="1" stop-color="#f0c94a" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-      <line x1="30" y1="0" x2="30" y2="26" stroke="url(#lg3)" stroke-width="1.6"/>
-      <circle cx="30" cy="28" r="3.5" fill="none" stroke="url(#lg3)" stroke-width="1.6"/>
-      <ellipse cx="30" cy="86" rx="34" ry="42" fill="url(#glow3)"/>
-      <path d="M16 40 Q30 30 44 40 L40 50 Q30 44 20 50 Z" fill="url(#lg3)"/>
-      <path d="M18 50 L42 50 L38 88 L22 88 Z" fill="#1a1306" stroke="url(#lg3)" stroke-width="2"/>
-      <path d="M24 50 L24 88 M30 50 L30 88 M36 50 L36 88" stroke="url(#lg3)" stroke-width="1.2"/>
-      <path d="M22 88 L38 88 L34 98 L26 98 Z" fill="url(#lg3)"/>
-      <circle cx="30" cy="102" r="2.5" fill="url(#lg3)"/>
-    </svg>
-  </div>
-  <div class="lantern l4" aria-hidden="true">
-    <svg viewBox="0 0 60 140">
-      <defs>
-        <linearGradient id="lg4" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#e5c158"/><stop offset="1" stop-color="#8d6b14"/>
-        </linearGradient>
-        <radialGradient id="glow4" cx=".5" cy=".55" r=".5">
-          <stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/>
-          <stop offset=".6" stop-color="#f0c94a" stop-opacity=".45"/>
-          <stop offset="1" stop-color="#f0c94a" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-      <line x1="30" y1="0" x2="30" y2="26" stroke="url(#lg4)" stroke-width="1.6"/>
-      <circle cx="30" cy="28" r="3.5" fill="none" stroke="url(#lg4)" stroke-width="1.6"/>
-      <ellipse cx="30" cy="86" rx="34" ry="42" fill="url(#glow4)"/>
-      <path d="M16 40 Q30 30 44 40 L40 50 Q30 44 20 50 Z" fill="url(#lg4)"/>
-      <path d="M18 50 L42 50 L38 88 L22 88 Z" fill="#1a1306" stroke="url(#lg4)" stroke-width="2"/>
-      <path d="M24 50 L24 88 M30 50 L30 88 M36 50 L36 88" stroke="url(#lg4)" stroke-width="1.2"/>
-      <path d="M22 88 L38 88 L34 98 L26 98 Z" fill="url(#lg4)"/>
-      <circle cx="30" cy="102" r="2.5" fill="url(#lg4)"/>
-    </svg>
-  </div>
-
-  <div class="arch-box">
-    <svg class="arch-svg" viewBox="0 0 680 470" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="goldG" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#fff3c4"/>
-          <stop offset=".45" stop-color="#e9c65b"/>
-          <stop offset="1" stop-color="#9a761a"/>
-        </linearGradient>
-        <linearGradient id="innerG" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#0e4f38"/>
-          <stop offset="1" stop-color="#041d14"/>
-        </linearGradient>
-      </defs>
-      <path d="M20,470 L20,230 C20,150 90,130 130,95 C170,60 220,40 270,32 C320,20 360,8 340,0 C380,10 420,20 450,32 C500,45 545,70 575,110 C615,150 660,170 660,235 L660,470 Z" fill="url(#innerG)" stroke="url(#goldG)" stroke-width="6"/>
-      <path d="M40,470 L40,236 C40,166 104,148 142,114 C180,80 228,60 276,52 C326,42 366,30 340,20 C384,30 420,40 448,52 C498,64 540,88 568,126 C606,164 640,184 640,240 L640,470 Z" fill="none" stroke="url(#goldG)" stroke-width="2.2" opacity=".85"/>
-    </svg>
-
-    <div class="arch-content">
-      <div class="seal-top" aria-hidden="true">
-        <svg viewBox="0 0 64 64">
-          <defs>
-            <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#fff3c4"/>
-              <stop offset="1" stop-color="#c9a227"/>
-            </linearGradient>
-          </defs>
-          <path d="M32 4 A9 9 0 1 0 41 15 A7.5 7.5 0 1 1 32 4 Z" fill="url(#sg)"/>
-          <path d="M10 30 Q22 26 32 32 Q42 26 54 30 L54 54 Q42 50 32 56 Q22 50 10 54 Z" fill="#f6e3a8" stroke="url(#sg)" stroke-width="2"/>
-          <path d="M32 32 L32 56" stroke="#9a761a" stroke-width="1.5"/>
-          <path d="M16 36 Q24 33 30 37" fill="none" stroke="#9a761a" stroke-width="1.2"/>
-          <path d="M48 36 Q40 33 34 37" fill="none" stroke="#9a761a" stroke-width="1.2"/>
-        </svg>
-      </div>
-      <div class="hero-ar">حفظ القرآن</div>
-      <h1 class="hero-fr">Apprendre le Coran</h1>
-      <div class="divider"><span></span></div>
-
-      <div class="pray">
-        <div id="prow" class="prow"></div>
-        <div class="pinfo">
-          <span class="pin">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#f0d57a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-            <span id="pnext">…</span>
-          </span>
-          <span class="sep">|</span>
-          <span class="pin">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#f0d57a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-            <span id="ptz">…</span>
-          </span>
-        </div>
-      </div>
-    </div>
+<header class="hero">
+  <div class="ar">حفظ القرآن</div>
+  <h1>Apprendre le Coran</h1>
+  <div class="sub">Hafd al-Qur'an · Écouter · Réciter · Corriger</div>
+  <div class="pray">
+   <div id="prow" class="prow"></div>
+   <div class="pinfo"><span id="pnext">…</span><span id="ptz"></span></div>
   </div>
 </header>
 
 <button id="gearbar" aria-label="Ouvrir les réglages">
   <span class="ico">⚙️</span>
   <span class="bi">
-    <span class="ar">الإعدادات — الاستماع والتلاوة</span>
     <span class="fr">Réglages — Écoute & Récitation</span>
+    <span class="ar">الإعدادات — الاستماع والتلاوة</span>
   </span>
-  <span class="chev">›</span>
 </button>
 
 <button id="helpbar" aria-label="Aide">
-  <span class="ico">؟</span>
+  <span class="ico">❓</span>
   <span class="bi">
-    <span class="ar">المساعدة — كيفية استخدام التطبيق</span>
     <span class="fr">Aide — Comment utiliser l'application</span>
+    <span class="ar">المساعدة — كيفية استخدام التطبيق</span>
   </span>
-  <span class="chev">›</span>
 </button>
 
 <div id="installbox">
   <span class="ic">📲</span>
-  <div class="txt"><b>Installer l'application</b>Accès rapide depuis l'écran d'accueil, même hors ligne.</div>
+  <div class="txt">
+    <b>Installer l'application</b>
+    Accès rapide depuis l'écran d'accueil, même hors ligne.
+  </div>
   <button id="installbtn">Installer</button>
   <button id="installdismiss" class="ghost" aria-label="Plus tard">✕</button>
 </div>
 
 <div id="iosguide">
   <button class="close" id="iosclose" aria-label="Fermer">✕</button>
-  <b>Installer sur Android (Firefox) :</b><br>Menu <b>⋮</b> ➜ <b>« Installer »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.<br><br>
-  <b>Installer sur iPhone / iPad (Safari) :</b><br>Appuyez sur <b>Partager</b> (icône ⬆️ en bas) ➜ <b>« Sur l'écran d'accueil »</b>.
+  <b>Installer sur Android (Firefox) :</b><br>
+  Menu <b>⋮</b> ➜ <b>« Installer »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.<br><br>
+  <b>Installer sur iPhone / iPad (Safari) :</b><br>
+  Appuyez sur <b>Partager</b> (icône ⬆️ en bas) ➜ <b>« Sur l'écran d'accueil »</b>.
 </div>
 
 <div id="mainpage">
 <div class="card">
   <div class="sect">📖 Écoute / Récitation</div>
+
   <label>Sourate</label>
   <select id="sura"></select>
   <div class="row">
@@ -712,15 +696,15 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   <label>Récitateur</label>
   <select id="reciter">
     <option value="Alafasy_128kbps">Mishary Alafasy</option>
-    <option value="Ghamadi_40kbps">Saad Al-Ghamdi</option>
     <option value="Abdul_Basit_Murattal_192kbps">Abdul Basit (Murattal)</option>
     <option value="Husary_128kbps">Al-Husary</option>
     <option value="Minshawy_Murattal_128kbps">Al-Minshawi (Murattal)</option>
     <option value="warsh/warsh_yassin_al_jazaery_64kbps">Yassine Al-Jazaïri (Warsh)</option>
     <option value="hs">Hassan Saleh (sourate entière)</option>
   </select>
+
   <div class="btns">
-    <button id="dl" class="sec" style="border-color:var(--gold);color:#a17c1c;margin-top:14px">⬇️ Télécharger hors ligne</button>
+    <button id="dl" class="sec" style="border-color:var(--gold);color:var(--gold);margin-top:14px">⬇️ Télécharger hors ligne</button>
   </div>
   <div id="dlbar" style="display:none;margin-top:10px">
     <div style="background:var(--bd);border-radius:8px;height:8px;overflow:hidden">
@@ -728,6 +712,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
     </div>
     <div id="dltxt" style="font-size:.8rem;color:var(--mut);text-align:center;margin-top:6px"></div>
   </div>
+
   <div id="st"></div>
 </div>
 
@@ -736,62 +721,42 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 </div>
 
 <p class="note">Correction : reconnaissance vocale du navigateur (Chrome, Edge ou Safari, micro requis, internet nécessaire). Un mot en <b style="color:var(--bad)">rouge</b> = mot faux ou oublié : répétez-le pour continuer. Cet outil aide à la mémorisation mais ne remplace pas un enseignant qualifié pour le tajwid.</p>
+
 </div>
 
 <div id="optpage" style="display:none">
  <div class="card">
-  <div class="bi-sect"><span>⚙️ Options</span><span class="ar">الخيارات</span></div>
-  <div class="bi-sect" style="margin-top:14px"><span>🎧 Écoute</span><span class="ar">الاستماع</span></div>
-  <div class="bi-lab"><span class="fr">Répétition (écoute)</span><span class="ar">تكرار الاستماع</span></div>
-  <select id="rep">
-    <option value="1">1 fois — مرة واحدة</option>
-    <option value="3">3 fois — 3 مرات</option>
-    <option value="5">5 fois — 5 مرات</option>
-    <option value="10">10 fois — 10 مرات</option>
-    <option value="inf">En boucle ∞ — تكرار مستمر ∞</option>
-  </select>
-  <div class="bi-lab"><span class="fr">Vitesse de lecture</span><span class="ar">سرعة القراءة</span></div>
-  <select id="speed">
-    <option value="1">1× — عادية</option>
-    <option value="1.5">1,5× — 1.5×</option>
-    <option value="2">2× — 2×</option>
-  </select>
-  <div class="bi-sect" style="margin-top:16px"><span>🎤 Réglage de la récitation</span><span class="ar">إعدادات التلاوة</span></div>
-  <div class="bi-lab"><span class="fr">Sensibilité de la correction</span><span class="ar">حساسية التصحيح</span></div>
+  <div class="sect">⚙️ Options</div>
+  <div class="sect">🎧 Écoute</div>
+  <label>Répétition (écoute)</label>
+  <select id="rep"><option value="1">1 fois</option><option value="3">3 fois</option><option value="5">5 fois</option><option value="10">10 fois</option><option value="inf">En boucle ∞</option></select>
+  <label>Vitesse de lecture</label>
+  <select id="speed"><option value="1">1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select>
+
+  <div class="sect">🎤 Réglage de la récitation</div>
+  <label>Sensibilité de la correction</label>
   <select id="sens">
-    <option value="0">Sans correction — بدون تصحيح</option>
-    <option value="0.35">Très souple — مرنة جدًا</option>
-    <option value="0.45">Souple — مرنة</option>
-    <option value="0.55" selected>Normal — عادية</option>
-    <option value="0.7">Strict — صارمة</option>
+    <option value="0">Sans correction</option>
+    <option value="0.35">Très souple</option>
+    <option value="0.45">Souple</option>
+    <option value="0.55" selected>Normal</option>
+    <option value="0.7">Strict</option>
   </select>
-  <div class="bi-lab"><span class="fr">Alerte en cas d'erreur</span><span class="ar">التنبيه عند الخطأ</span></div>
+  <label>Alerte en cas d'erreur</label>
   <select id="alert">
-    <option value="both">🔊 Bip + 📳 Vibration — صوت + اهتزاز</option>
-    <option value="bip">🔊 Bip uniquement — صوت فقط</option>
-    <option value="vib">📳 Vibration uniquement — اهتزاز فقط</option>
+    <option value="both">🔊 Bip + 📳 Vibration</option>
+    <option value="bip">🔊 Bip uniquement</option>
+    <option value="vib">📳 Vibration uniquement</option>
   </select>
-  <div class="bi-sect" style="margin-top:16px"><span>📖 Affichage</span><span class="ar">العرض</span></div>
-  <label class="chk-bi">
-    <span class="side"><input type="checkbox" id="trans" checked><span>Afficher la traduction française</span></span>
-    <span class="side ar">عرض الترجمة الفرنسية</span>
-  </label>
-  <label class="chk-bi">
-    <span class="side"><input type="checkbox" id="memo"><span>Mode mémorisation (mots cachés)</span></span>
-    <span class="side ar">وضع الحفظ (كلمات مخفية)</span>
-  </label>
-  <div class="bi-sect" style="margin-top:16px"><span>🕌 Horaires de prière</span><span class="ar">مواقيت الصلاة</span></div>
-  <div class="bi-lab"><span class="fr">Méthode de calcul</span><span class="ar">طريقة الحساب</span></div>
-  <select id="pm">
-    <option value="3">Ligue islamique mondiale — رابطة العالم الإسلامي</option>
-    <option value="19">Algérie — الجزائر</option>
-    <option value="12">UOIF (France) — اتحاد المنظمات الإسلامية بفرنسا</option>
-    <option value="4">Umm al-Qura — أم القرى</option>
-    <option value="5">Égypte — مصر</option>
-    <option value="2">ISNA — أمريكا الشمالية</option>
-  </select>
+
+  <div class="sect">📖 Affichage</div>
+  <label class="chk"><input type="checkbox" id="trans" checked> Afficher la traduction française</label>
+  <label class="chk"><input type="checkbox" id="memo"> Mode mémorisation (mots cachés, à réciter)</label>
+  <div class="sect">🕌 Horaires de prière</div>
+  <label>Méthode de calcul</label>
+  <select id="pm"><option value="3">Ligue islamique mondiale</option><option value="19">Algérie</option><option value="12">UOIF (France)</option><option value="4">Umm al-Qura</option><option value="5">Égypte</option><option value="2">ISNA</option></select>
  </div>
- <div class="btns"><button id="back">✔ Terminer — إنهاء</button></div>
+ <div class="btns"><button id="back">✔ Terminer</button></div>
 </div>
 
 <div id="helppage" style="display:none">
@@ -799,46 +764,123 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
     <button id="hl-fr" class="active">Français</button>
     <button id="hl-ar">العربية</button>
   </div>
+
+  <!-- ================= VERSION FRANÇAISE ================= -->
   <div id="help-fr" class="help-body">
     <div class="help-card">
       <h2>📖 Écouter</h2>
-      <div class="item"><b>Bouton flottant vert ▶</b><span>Touchez le gros bouton vert en bas à droite pour ouvrir le menu et choisir <b>▶ Écoute</b>. La lecture démarre.</span></div>
-      <div class="item"><b>Appui long sur le bouton flottant</b><span>Un appui long sur le bouton flottant ouvre le menu <b>Écoute / Réciter</b> à tout moment.</span></div>
-      <div class="item"><b>Choix de la sourate</b><span>Choisissez la sourate que vous voulez écouter dans la liste. Vous pouvez préciser un verset de début et un verset de fin.</span></div>
-      <div class="item"><b>Choix du récitateur</b><span>Choisissez la voix du récitateur. « Hassan Saleh » lit la sourate entière d'un seul fichier audio.</span></div>
-      <div class="item"><b>Vitesse d'écoute</b><span>Réglez la vitesse dans les réglages : 1× (normale), 1,5× ou 2× (plus rapide).</span></div>
+      <div class="item">
+        <b>Bouton flottant vert ▶</b>
+        <span>Touchez le gros bouton vert en bas à droite pour ouvrir le menu et choisir <b>▶ Écoute</b>. La lecture démarre.</span>
+      </div>
+      <div class="item">
+        <b>Appui long sur le bouton flottant</b>
+        <span>Un appui long sur le bouton flottant ouvre le menu <b>Écoute / Réciter</b> à tout moment.</span>
+      </div>
+      <div class="item">
+        <b>Choix de la sourate</b>
+        <span>Choisissez la sourate que vous voulez écouter dans la liste. Vous pouvez préciser un verset de début et un verset de fin.</span>
+      </div>
+      <div class="item">
+        <b>Choix du récitateur</b>
+        <span>Choisissez la voix du récitateur. « Hassan Saleh » lit la sourate entière d'un seul fichier audio.</span>
+      </div>
+      <div class="item">
+        <b>Vitesse d'écoute</b>
+        <span>Réglez la vitesse dans les réglages : 1× (normale), 1,5× ou 2× (plus rapide).</span>
+      </div>
     </div>
+
     <div class="help-card">
       <h2>🎤 Réciter</h2>
-      <div class="item"><b>Deux façons de réciter</b><span>• <b>Avec une sourate choisie</b> : la sourate s'affiche et la récitation démarre directement sur le passage, avec défilement automatique mot par mot.<br>• <b>Sans sourate choisie</b> : récitez librement, la sourate est reconnue automatiquement et s'affiche.</span></div>
-      <div class="item"><b>Bouton flottant rouge 🎤</b><span>Touchez le menu puis <b>🎤 Réciter</b> pour activer le micro. Le bouton devient rouge et affiche ⏹ pour arrêter la récitation.</span></div>
-      <div class="item"><b>Sensibilité de la correction</b><span>Plus la sensibilité est « souple », plus l'application tolère de petites différences de prononciation. « Strict » exige une prononciation très proche du texte. <b>Sans correction</b> : la récitation ne s'arrête jamais ; le mot douteux devient rouge avec une simple vibration, puis la lecture continue normalement.</span></div>
-      <div class="item"><b>Alerte en cas d'erreur</b><span>Choisissez comment l'application vous prévient quand un mot est mal prononcé : 🔔 bip sonore, 📳 vibration, ou les deux.</span></div>
-      <div class="item"><b>📖 Livre</b><span>Bouton en bas à gauche : affiche ou masque la traduction française.</span></div>
-      <div class="item"><b>👁️ Œil</b><span>Bouton en bas à gauche (visible uniquement pendant la récitation) : masque ou affiche le texte pour réciter de mémoire. Une croix rouge apparaît quand le texte est masqué.</span></div>
-      <div class="tip">💡 Astuce : commencez par la sensibilité « Souple » pour vous habituer, puis passez à « Normal » ou « Strict » quand vous êtes plus à l'aise.</div>
+      <div class="item">
+        <b>Deux façons de réciter</b>
+        <span>• <b>Avec une sourate choisie</b> : la sourate s'affiche et la récitation démarre directement sur le passage, avec défilement automatique mot par mot.<br>• <b>Sans sourate choisie</b> : récitez librement, la sourate est reconnue automatiquement et s'affiche.</span>
+      </div>
+      <div class="item">
+        <b>Bouton flottant rouge 🎤</b>
+        <span>Touchez le menu puis <b>🎤 Réciter</b> pour activer le micro. Le bouton devient rouge et affiche ⏹ pour arrêter la récitation.</span>
+      </div>
+      <div class="item">
+        <b>Sensibilité de la correction</b>
+        <span>Plus la sensibilité est « souple », plus l'application tolère de petites différences de prononciation. « Strict » exige une prononciation très proche du texte. <b>Sans correction</b> : la récitation ne s'arrête jamais ; le mot douteux devient rouge avec une simple vibration, puis la lecture continue normalement.</span>
+      </div>
+      <div class="item">
+        <b>Alerte en cas d'erreur</b>
+        <span>Choisissez comment l'application vous prévient quand un mot est mal prononcé : 🔔 bip sonore, 📳 vibration, ou les deux.</span>
+      </div>
+      <div class="item">
+        <b>📖 Livre</b>
+        <span>Bouton en bas à gauche : affiche ou masque la traduction française.</span>
+      </div>
+      <div class="item">
+        <b>👁️ Œil</b>
+        <span>Bouton en bas à gauche (visible uniquement pendant la récitation) : masque ou affiche le texte pour réciter de mémoire. Une croix rouge apparaît quand le texte est masqué.</span>
+      </div>
+      <div class="tip">
+        💡 Astuce : commencez par la sensibilité « Souple » pour vous habituer, puis passez à « Normal » ou « Strict » quand vous êtes plus à l'aise.
+      </div>
     </div>
   </div>
+
+  <!-- ================= النسخة العربية ================= -->
   <div id="help-ar" class="help-body hidden" dir="rtl">
     <div class="help-card">
       <h2>📖 الاستماع</h2>
-      <div class="item"><b>الزر الأخضر العائم ▶</b><span>اضغط على الزر الأخضر الكبير أسفل اليمين لفتح القائمة واختيار <b>▶ استماع</b>. تبدأ القراءة.</span></div>
-      <div class="item"><b>الضغط المطوّل على الزر العائم</b><span>الضغط المطوّل على الزر العائم يفتح قائمة <b>استماع / تلاوة</b> في أي وقت.</span></div>
-      <div class="item"><b>اختيار السورة</b><span>اختر السورة التي تريد الاستماع إليها من القائمة. يمكنك تحديد آية البداية وآية النهاية.</span></div>
-      <div class="item"><b>اختيار القارئ</b><span>اختر صوت القارئ. « حسن صالح » يقرأ السورة كاملة في ملف صوتي واحد.</span></div>
-      <div class="item"><b>سرعة الاستماع</b><span>اضبط السرعة في الإعدادات: 1× (عادية)، 1.5× أو 2× (أسرع).</span></div>
+      <div class="item">
+        <b>الزر الأخضر العائم ▶</b>
+        <span>اضغط على الزر الأخضر الكبير أسفل اليمين لفتح القائمة واختيار <b>▶ استماع</b>. تبدأ القراءة.</span>
+      </div>
+      <div class="item">
+        <b>الضغط المطوّل على الزر العائم</b>
+        <span>الضغط المطوّل على الزر العائم يفتح قائمة <b>استماع / تلاوة</b> في أي وقت.</span>
+      </div>
+      <div class="item">
+        <b>اختيار السورة</b>
+        <span>اختر السورة التي تريد الاستماع إليها من القائمة. يمكنك تحديد آية البداية وآية النهاية.</span>
+      </div>
+      <div class="item">
+        <b>اختيار القارئ</b>
+        <span>اختر صوت القارئ. « حسن صالح » يقرأ السورة كاملة في ملف صوتي واحد.</span>
+      </div>
+      <div class="item">
+        <b>سرعة الاستماع</b>
+        <span>اضبط السرعة في الإعدادات: 1× (عادية)، 1.5× أو 2× (أسرع).</span>
+      </div>
     </div>
+
     <div class="help-card">
       <h2>🎤 التلاوة</h2>
-      <div class="item"><b>طريقتان للتلاوة</b><span>• <b>مع سورة مختارة</b>: تظهر السورة وتبدأ التلاوة مباشرة على المقطع، مع تمرير تلقائي كلمة بكلمة.<br>• <b>بدون سورة مختارة</b>: اتلُ بحرية، يتم التعرف على السورة تلقائيًا وتظهر.</span></div>
-      <div class="item"><b>الزر الأحمر العائم 🎤</b><span>اضغط على القائمة ثم <b>🎤 تلاوة</b> لتفعيل الميكروفون. يصبح الزر أحمر ويعرض ⏹ لإيقاف التلاوة.</span></div>
-      <div class="item"><b>حساسية التصحيح</b><span>كلما كانت الحساسية « مرنة »، تقبّل التطبيق فروقًا صغيرة في النطق. « صارم » يتطلب نطقًا قريبًا جدًا من النص. <b>بدون تصحيح</b>: لا تتوقف التلاوة أبدًا؛ تصبح الكلمة المشكوك فيها حمراء مع اهتزاز خفيف، ثم تستمر القراءة طبيعيًا.</span></div>
-      <div class="item"><b>التنبيه عند الخطأ</b><span>اختر كيف ينبهك التطبيق عند نطق كلمة بشكل خاطئ: 🔔 صوت تنبيه، 📳 اهتزاز، أو كلاهما.</span></div>
-      <div class="item"><b>📖 الكتاب</b><span>زر أسفل اليسار: يعرض أو يخفي الترجمة الفرنسية.</span></div>
-      <div class="item"><b>👁️ العين</b><span>زر أسفل اليسار (يظهر فقط أثناء التلاوة): يخفي أو يعرض النص للتلاوة من الحفظ. تظهر علامة X حمراء عندما يكون النص مخفيًا.</span></div>
-      <div class="tip">💡 نصيحة: ابدأ بحساسية « مرنة » للتعوّد، ثم انتقل إلى « عادية » أو « صارمة » عندما تصبح أكثر ارتياحًا.</div>
+      <div class="item">
+        <b>طريقتان للتلاوة</b>
+        <span>• <b>مع سورة مختارة</b>: تظهر السورة وتبدأ التلاوة مباشرة على المقطع، مع تمرير تلقائي كلمة بكلمة.<br>• <b>بدون سورة مختارة</b>: اتلُ بحرية، يتم التعرف على السورة تلقائيًا وتظهر.</span>
+      </div>
+      <div class="item">
+        <b>الزر الأحمر العائم 🎤</b>
+        <span>اضغط على القائمة ثم <b>🎤 تلاوة</b> لتفعيل الميكروفون. يصبح الزر أحمر ويعرض ⏹ لإيقاف التلاوة.</span>
+      </div>
+      <div class="item">
+        <b>حساسية التصحيح</b>
+        <span>كلما كانت الحساسية « مرنة »، تقبّل التطبيق فروقًا صغيرة في النطق. « صارم » يتطلب نطقًا قريبًا جدًا من النص. <b>بدون تصحيح</b>: لا تتوقف التلاوة أبدًا؛ تصبح الكلمة المشكوك فيها حمراء مع اهتزاز خفيف، ثم تستمر القراءة طبيعيًا.</span>
+      </div>
+      <div class="item">
+        <b>التنبيه عند الخطأ</b>
+        <span>اختر كيف ينبهك التطبيق عند نطق كلمة بشكل خاطئ: 🔔 صوت تنبيه، 📳 اهتزاز، أو كلاهما.</span>
+      </div>
+      <div class="item">
+        <b>📖 الكتاب</b>
+        <span>زر أسفل اليسار: يعرض أو يخفي الترجمة الفرنسية.</span>
+      </div>
+      <div class="item">
+        <b>👁️ العين</b>
+        <span>زر أسفل اليسار (يظهر فقط أثناء التلاوة): يخفي أو يعرض النص للتلاوة من الحفظ. تظهر علامة X حمراء عندما يكون النص مخفيًا.</span>
+      </div>
+      <div class="tip">
+        💡 نصيحة: ابدأ بحساسية « مرنة » للتعوّد، ثم انتقل إلى « عادية » أو « صارمة » عندما تصبح أكثر ارتياحًا.
+      </div>
     </div>
   </div>
+
   <div class="btns"><button id="helpback">✔ Fermer l'aide</button></div>
 </div>
 
@@ -863,6 +905,9 @@ window.addEventListener("error",e=>{
 });
 window.addEventListener("unhandledrejection",e=>{console.error("Promise rejection:",e.reason)});
 
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
 (function(){
   function showPage(){
     const o=location.hash==="#options"||window.__optOpen===true;
@@ -873,17 +918,11 @@ window.addEventListener("unhandledrejection",e=>{console.error("Promise rejectio
     if(m)m.style.display=(o||h)?"none":"block";
     if(p)p.style.display=(o&&!h)?"block":"none";
     if(hp)hp.style.display=h?"block":"none";
-    const fab=document.getElementById("fab");
-    const fm=document.getElementById("fabmenu");
-    const lb=document.getElementById("leftbar");
-    const hide=(o||h);
-    if(fab)fab.style.display=hide?"none":"flex";
-    if(fm&&hide)fm.classList.add("hidden");
-    if(lb)lb.style.display=hide?"none":"flex";
     window.scrollTo(0,0);
   }
   window.showPage=showPage;
   window.addEventListener("hashchange",showPage);
+
   function attachOpen(id,flag,hash){
     const b=document.getElementById(id);
     if(!b||b.__attached)return !!b;
@@ -910,10 +949,12 @@ window.addEventListener("unhandledrejection",e=>{console.error("Promise rejectio
     };
     return true;
   }
+
   const g=()=>attachOpen("gearbar","__optOpen","options");
   const h=()=>attachOpen("helpbar","__helpOpen","help");
   const bb=()=>attachBack("back","__optOpen");
   const hb=()=>attachBack("helpback","__helpOpen");
+
   if(!g())document.addEventListener("DOMContentLoaded",g);
   if(!h())document.addEventListener("DOMContentLoaded",h);
   if(!bb())document.addEventListener("DOMContentLoaded",bb);
@@ -929,26 +970,48 @@ let fw=[],loops=0,ayat=[],words=[],audio=new Audio(),playing=false,recOn=false,r
 const pad=n=>String(n).padStart(3,"0");
 const norm=s=>s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").trim();
 const status=t=>$("st").textContent=t;
-const stripBism=t=>{const p=t.split(" ");return norm(p.slice(0,4).join(" "))===norm(BISM)?p.slice(4).join(" "):t};
+const stripBism=t=>{const p=t.split(" ");return norm(p.slice(0,4).join(" "))===BISM?p.slice(4).join(" "):t};
 function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=new Array(n+1),c=new Array(n+1);for(let j=0;j<=n;j++)p[j]=j;
- for(let i=1;i<=m;i++){c[0]=i;const ai=a.charCodeAt(i-1);for(let j=1;j<=n;j++){const t=p[j-1]+(ai===b.charCodeAt(i-1)?0:1),u=p[j]+1,v=c[j-1]+1;c[j]=t<u?(t<v?t:v):(u<v?u:v)}const x=p;p=c;c=x}return p[n]}
+ for(let i=1;i<=m;i++){c[0]=i;const ai=a.charCodeAt(i-1);for(let j=1;j<=n;j++){const t=p[j-1]+(ai===b.charCodeAt(j-1)?0:1),u=p[j]+1,v=c[j-1]+1;c[j]=t<u?(t<v?t:v):(u<v?u:v)}const x=p;p=c;c=x}return p[n]}
 const sim=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1);
 
-document.addEventListener("contextmenu",e=>{ if(e.target.closest && e.target.closest("#text")){ e.preventDefault(); return false; } }, {capture:true});
-["selectstart","copy","cut"].forEach(ev=>{ document.addEventListener(ev,e=>{ if(e.target.closest && e.target.closest("#text")){ e.preventDefault(); return false; } }, {capture:true}); });
+/* ============================================================
+   ANTI-MENU CONTEXTUEL
+   ============================================================ */
+document.addEventListener("contextmenu",e=>{
+  if(e.target.closest && e.target.closest("#text")){ e.preventDefault(); return false; }
+}, {capture:true});
+["selectstart","copy","cut"].forEach(ev=>{
+  document.addEventListener(ev,e=>{
+    if(e.target.closest && e.target.closest("#text")){ e.preventDefault(); return false; }
+  }, {capture:true});
+});
 
+/* ============================================================
+   ALERTE D'ERREUR
+   ============================================================ */
 function playBeep(){
   try{
-    const c=new (window.AudioContext||window.webkitAudioContext)(), o=c.createOscillator(),g=c.createGain();
-    o.frequency.value=880; g.gain.setValueAtTime(.25,c.currentTime); g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.15);
-    o.connect(g);g.connect(c.destination); o.start();o.stop(c.currentTime+.15);
+    const c=new (window.AudioContext||window.webkitAudioContext)(),
+          o=c.createOscillator(),g=c.createGain();
+    o.frequency.value=880;
+    g.gain.setValueAtTime(.25,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.15);
+    o.connect(g);g.connect(c.destination);
+    o.start();o.stop(c.currentTime+.15);
   }catch(e){}
 }
-function playVibration(){ try{ if(navigator.vibrate) navigator.vibrate([60,80,60]); }catch(e){} }
+function playVibration(){
+  try{ if(navigator.vibrate) navigator.vibrate([60,80,60]); }catch(e){}
+}
 function beep(){
   const mode=($("alert")&&$("alert").value)||"both";
   if(mode==="bip"||mode==="both") playBeep();
   if(mode==="vib"||mode==="both") playVibration();
+}
+/* Vibration seule (mode Sans correction) */
+function vibOnly(){
+  try{ if(navigator.vibrate) navigator.vibrate(40); }catch(e){}
 }
 
 function hint(){
@@ -985,7 +1048,6 @@ async function init(){
   else hint();
  }catch(e){$("text").innerHTML='<div class="hint">Erreur de chargement (connexion internet requise).</div>'}
 }
-
 async function loadSura(startAyah){
  const v=$("sura").value;
  if(!v){window.cur=null;hint();return}
@@ -1001,48 +1063,23 @@ async function loadSura(startAyah){
  render();
  updateDlButton();
 }
-
 function range(){const s=+$("sura").value,max=suras[s-1].numberOfAyahs;
  const a=Math.max(1,Math.min(+$("from").value||1,max)),b=Math.max(a,Math.min(+$("to").value||a,max));return[s,a,b]}
-
-let sentStart=[];
-
 function render(){
  if(!window.cur||!$("sura").value)return;
- const[s,a,b]=range();ayat=[];words=[];fw=[];sentStart=[];let h="";
+ const[s,a,b]=range();ayat=[];words=[];fw=[];let h="";
  const memo=$("memo").checked;
  const showTr=$("trans").checked&&Array.isArray(window.tr)&&window.tr.length>0;
- const isWaqfToken=(tok)=>{
-   const n=norm(tok);
-   if(!n) return true;
-   if(/[ۖۗۘۙۚۛۜ]/.test(tok)) return true;
-   return false;
- };
  for(let i=a;i<=b;i++){
   h+=`<span class="v" id="v${i}">`;
-  const ws=cur[i-1].split(" ").filter(Boolean);
-  let curStart=words.length;
-  ws.forEach((w,kk)=>{
-    const nw=norm(w);
-    const isSilent=!/[ء-ي]/.test(nw);
-    if(isWaqfToken(w)){
-      h+=`<span class="w silent" id="w${words.length}" data-v="${i}" data-k="${kk+1}">${w}</span> `;
-      curStart = words.length + 1;
-    } else {
-      h+=`<span class="w${memo?" h":""}${isSilent?" silent":""}" id="w${words.length}" data-v="${i}" data-k="${kk+1}">${w}</span> `;
-      if(!isSilent){
-        words.push(nw);
-        sentStart.push(curStart);
-        fw.push(ws.length===1&&FAW[nw]?FAW[nw]:null);
-      }
-    }
-  });
-  h+=`<span class="n" aria-hidden="true">﴿${i}﴾</span></span> `;ayat.push(i);
+  const ws=cur[i-1].split(" ").filter(Boolean);ws.forEach((w,kk)=>{h+=`<span class="w${memo?" h":""}" id="w${words.length}" data-v="${i}" data-k="${kk+1}">${w}</span> `;words.push(norm(w));fw.push(ws.length===1&&FAW[norm(w)]?FAW[norm(w)]:null)});
+  h+=`<span class="n">﴿${i}﴾</span></span> `;ayat.push(i);
   if(showTr)h+=`<div class="tr">${i}. ${tr[i-1]||""}</div>`;
  }
  $("text").innerHTML=h;
 }
 
+/* ---------- Anti-veille ---------- */
 let wakeLock=null;
 async function requestWakeLock(){
   try{ if("wakeLock"in navigator){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null})} }catch(e){}
@@ -1050,6 +1087,7 @@ async function requestWakeLock(){
 function releaseWakeLock(){try{if(wakeLock){wakeLock.release();wakeLock=null}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(playing||recOn))requestWakeLock()});
 
+/* ---------- Écoute ---------- */
 let curK=0;
 function setMeta(s,i){
  if(!("mediaSession"in navigator))return;
@@ -1155,6 +1193,7 @@ function stopListen(){
  updateFab();
 }
 
+/* ---------- Récitation ---------- */
 let pos=0,errAt=-1,lastLen=0,beepedThis=false,allowBism=false,detect=false,detKey="";
 function stopRec(){
   recOn=false;releaseWakeLock();
@@ -1167,73 +1206,74 @@ const setCls=(i,c)=>{const e=$("w"+i);if(e)e.className=c};
 const okW=i=>{setCls(i,"w ok");beepedThis=false};
 const hit=(a,b)=>sim(a,b)>=+$("sens").value;
 
-function getRecentWords(e, keep = 8) {
-  const all = [];
-  let final = false;
-  for (let i = 0; i < e.results.length; i++) {
-    const res = e.results[i];
-    if (res.isFinal) final = true;
-    const toks = res[0].transcript.split(/\s+/).filter(Boolean).map(norm);
-    all.push(...toks);
-  }
-  return { R: all.slice(-keep), final };
+function getWords(e){
+ const T=[];let final=true;
+ for(let i=0;i<e.results.length;i++){T.push(e.results[i][0].transcript.split(/\s+/).filter(Boolean).map(norm));if(!e.results[i].isFinal)final=false}
+ const R=[];
+ for(let i=0;i<T.length;i++){const a=T[i],b=T[i+1];
+  if(b&&b.length>=a.length&&a.every((w,k)=>sim(w,b[k])>=.6))continue;
+  R.push(...a)}
+ return{R,final};
 }
 
-let lastMatchedResultIdx = -1;
-
-function advance(e) {
-  if (!words.length) return;
-  const sensVal = +$("sens").value;
-  const { R, final } = getRecentWords(e, 10);
-  if (!R.length) return;
-
-  const lastIdx = e.results.length - 1;
-  const isNewFinal = final && lastIdx > lastMatchedResultIdx;
-
-  if (sensVal === 0) {
-    if (isNewFinal && pos < words.length) {
-      okW(pos);
-      pos++;
-      lastMatchedResultIdx = lastIdx;
-    }
-    return;
+function advance(R,final){
+ if(!R.length)return;
+ if(allowBism){
+  if(sim(R[0],"بسم")>=.6){
+   if(R.length<4&&!final)return;
+   if(R.length>=4&&BISM.split(" ").every((w,k)=>sim(R[k],w)>=.5)){lastLen=4;allowBism=false}
+  } else {
+   allowBism=false;
   }
+ }
+ const sensVal = +$("sens").value;
 
-  const winStart = Math.max(0, pos - 2);
-  const winEnd = Math.min(words.length - 1, pos + 10);
-
-  let bestPos = -1;
-  let bestScore = 0;
-  const probe = R.slice(-Math.min(3, R.length));
-
-  for (let i = winStart; i <= winEnd; i++) {
-    let score = 0;
-    const m = Math.min(probe.length, words.length - i);
-    for (let k = 0; k < m; k++) {
-      const s = sim(probe[probe.length - m + k], words[i + k]);
-      if (s >= sensVal) score += s;
-    }
-    const proximityBonus = 0.08 * (1 - Math.abs(i - pos) / 12);
-    const total = score / Math.max(1, m) + proximityBonus;
-    if (score > 0 && total > bestScore) {
-      bestScore = total;
-      bestPos = i + m;
-    }
+ /* ============================================================
+    MODE "SANS CORRECTION" (sens === 0)
+    - Le texte avance toujours, jamais de blocage.
+    - Le mot mal prononcé / omis devient rouge (seulement lui).
+    - Vibration uniquement (pas de bip).
+    - Le mot suivant correct redevient vert normalement.
+    ============================================================ */
+ if(sensVal === 0){
+  while(lastLen < R.length && pos < words.length){
+   const r = R[lastLen];
+   const w = words[pos];
+   // On considère "correct" si la similarité est raisonnable (>= 0.5)
+   const isGood = sim(r, w) >= 0.5;
+   if(isGood){
+     okW(pos);
+   } else {
+     // Mot douteux : rouge + vibration, mais on continue
+     setCls(pos, "w bad");
+     vibOnly();
+   }
+   pos++;
+   lastLen++;
   }
+  return;
+ }
 
-  if (bestPos > pos) {
-    for (let i = pos; i < Math.min(bestPos, words.length); i++) okW(i);
-    pos = bestPos;
-    errAt = -1;
-    beepedThis = false;
-    if (isNewFinal) lastMatchedResultIdx = lastIdx;
-  } else if (isNewFinal && pos < words.length) {
-    if (errAt !== pos) { errAt = pos; setCls(pos, "w bad"); }
-    if (!beepedThis) { beepedThis = true; beep(); }
-    lastMatchedResultIdx = lastIdx;
-  }
+ /* ===== Modes avec correction (inchangés) ===== */
+ while(lastLen<R.length&&pos<words.length){
+  const r=R[lastLen],isLast=lastLen===R.length-1,w=words[pos],w2=words[pos+1];
+  if(hit(r,w)){okW(pos);pos++;errAt=-1;lastLen++;beepedThis=false;continue}
+  if(fw[pos]&&sim(r,fw[pos][0])>=.5){const nm=fw[pos],rest=R.length-lastLen;
+   if(rest<nm.length&&!final)break;
+   if(rest>=nm.length&&nm.every((n,k)=>sim(R[lastLen+k],n)>=.5)){okW(pos);pos++;errAt=-1;lastLen+=nm.length;continue}}
+  if(w.length<=2&&w2&&hit(r,w2)){okW(pos);okW(pos+1);pos+=2;errAt=-1;lastLen++;continue}
+  if(!isLast&&hit(r+R[lastLen+1],w)){okW(pos);pos++;errAt=-1;lastLen+=2;continue}
+  if(isLast&&!final)break;
+
+  if(errAt!==pos){errAt=pos;setCls(pos,"w bad")}
+  if(!beepedThis){beepedThis=true;beep()}
+  lastLen++;
+ }
 }
 
+/* ============================================================
+   DÉTECTION DE SOURATE
+   ============================================================ */
 function collapse(R){const C=[],L=[];let i=0;
  while(i<R.length){let done=false;
   for(const k of FK){const n=FAW[k],t=n.length===1?.85:.6;
@@ -1256,11 +1296,11 @@ function detectSura(R0){
  let off=0;
  if(R.length>=4&&BISM.split(" ").every((w,k)=>sim(R[k],w)>=.55))off=4;
  const X=R.slice(off,off+12);
- if(X.length<2)return null;
+ if(X.length<3)return null;
  const scores=[];
  for(const v of Q){
   const m=Math.min(X.length,v.e.length);
-  if(m<2)continue;
+  if(m<3)continue;
   let sc=0,cnt=0;
   for(let k=0;k<m;k++){
    const s=sim(X[k],v.e[k]);
@@ -1276,10 +1316,10 @@ function detectSura(R0){
  const second=scores[1]?scores[1].sc:0;
  const gap=best.sc-second;
  let ok=false;
- if(gap>=0.20 && best.sc>=0.60 && X.length>=2) ok=true;
- else if(gap>=0.10 && best.sc>=0.70 && X.length>=3) ok=true;
- else if(gap<0.10 && best.sc>=0.80 && X.length>=4) ok=true;
- if(!ok && best.sc>=0.92 && X.length>=2 && gap>=0.05) ok=true;
+ if(gap>=0.15 && best.sc>=0.55 && X.length>=3) ok=true;
+ else if(gap>=0.08 && best.sc>=0.65 && X.length>=4) ok=true;
+ else if(gap<0.08 && best.sc>=0.75 && X.length>=5) ok=true;
+ if(!ok && best.sc>=0.90 && X.length>=3 && gap>=0.05) ok=true;
  if(!ok)return null;
  let raw=0;
  for(let k=0;k<off+best.m;k++)raw+=L[k];
@@ -1288,7 +1328,11 @@ function detectSura(R0){
 async function onDetected(d){
  busy=true;detect=false;
  let startA=1;
- if(d.v.s===1){ startA = (d.off===4) ? 1 : Math.max(2, d.v.a); } else { startA = d.v.a; }
+ if(d.v.s===1){
+  startA = (d.off===4) ? 1 : Math.max(2, d.v.a);
+ } else {
+  startA = d.v.a;
+ }
  $("sura").value=d.v.s;
  try{await loadSura(1)}catch(e){status("Erreur de chargement");busy=false;return}
  let before=0;
@@ -1304,6 +1348,7 @@ function startRecite(){
  if(!SR){status("Reconnaissance vocale non supportée : utilisez Chrome, Edge ou Safari.");return}
  playing=false;audio.pause();
 
+ /* ✅ MODIFIÉ : on garde la sourate choisie si elle existe déjà */
  const hasSura = !!$("sura").value;
  detect = !hasSura;
 
@@ -1314,26 +1359,30 @@ function startRecite(){
    hint();
    pos=0;errAt=-1;lastLen=0;beepedThis=false;detKey="";allowBism=false;
  } else {
+   /* Sourate déjà affichée : on récite à partir du premier mot du passage */
    pos=0;errAt=-1;lastLen=0;beepedThis=false;detKey="";
    allowBism = (ayat[0]===1 && +$("sura").value!==1);
+   /* Effacer les marques précédentes */
    document.querySelectorAll(".w.ok,.w.bad").forEach(e=>{e.classList.remove("ok","bad")});
    document.querySelectorAll(".w.h").forEach(e=>{e.classList.remove("h")});
  }
  const start=()=>{
-  const me=rec=new SR();me.lang="ar-SA";me.continuous=true;me.interimResults=true;
+  const me=rec=new SR();me.lang="ar-SA";me.continuous=true;me.interimResults=true;lastLen=0;
   me.onresult=e=>{
    if(busy||me!==rec)return;
-   if(detect){
-     const { R } = getRecentWords(e, 10);
-     const key=R.join(" ");if(key===detKey)return;detKey=key;const d=detectSura(R);if(d)onDetected(d);else status("🎤 Écoute… continuez à réciter");return;
-   }
-   advance(e);
+   const{R,final}=getWords(e);
+   if(detect){const key=R.join(" ");if(key===detKey)return;detKey=key;const d=detectSura(R);if(d)onDetected(d);else status("🎤 Écoute… continuez à réciter");return}
+   advance(R,final);
    const el=$("w"+Math.min(pos,words.length-1));if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
    if(pos>=words.length){stopRec();status("✅ Passage terminé");return}
    const pct=Math.min(100,Math.round(pos/words.length*100));
    const sc = +$("sens").value;
-   if(sc === 0){ status(`🎤 Récitez… ${pct}% (${pos}/${words.length}) — sans correction`); }
-   else { status(errAt>=0?"tez le mot en rouge pour continuer":`🎤 Récitez… ${pct}% (${pos}/${words.length})`); }
+   if(sc === 0){
+     status(`🎤 Récitez… ${pct}% (${pos}/${words.length}) — sans correction`);
+   } else {
+     status(errAt>=0?"❌ Répétez le mot en rouge pour continuer":`🎤 Récitez… ${pct}% (${pos}/${words.length})`);
+   }
+   if(final)beepedThis=false;
   };
   me.onerror=e=>{if(e.error!=="no-speech"&&e.error!=="aborted")status("Erreur micro : "+e.error)};
   me.onend=()=>{if(recOn&&me===rec)setTimeout(()=>{if(recOn){if(pos>0)allowBism=false;start()}},60)};
@@ -1345,6 +1394,9 @@ function startRecite(){
  updateFab();
 }
 
+/* ============================================================
+   FAB + MENU + APPUI LONG + ŒIL contextuel
+   ============================================================ */
 let fabMenuOpen=false;
 let pressTimer=null, longPressFired=false;
 
@@ -1355,16 +1407,23 @@ function updateFab(){
   else{ f.classList.remove("red"); f.textContent="🎤"; }
   const eye=$("lb-eye");
   if(eye) eye.classList.toggle("hidden", !recOn);
+  /* ✅ Croix rouge sur l'œil quand le mode mémorisation est actif */
   if(eye) eye.classList.toggle("active", $("memo").checked);
 }
 function openFabMenu(){fabMenuOpen=true;$("fabmenu").classList.remove("hidden");}
 function closeFabMenu(){fabMenuOpen=false;$("fabmenu").classList.add("hidden");}
-function fabDown(e){ e.preventDefault(); longPressFired=false; pressTimer=setTimeout(()=>{ longPressFired=true; openFabMenu(); }, 450); }
+
+function fabDown(e){
+  e.preventDefault();
+  longPressFired=false;
+  pressTimer=setTimeout(()=>{ longPressFired=true; openFabMenu(); }, 450);
+}
 function fabUp(e){
   e.preventDefault();
   if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}
   if(longPressFired) return;
-  if(recOn){ stopRec(); markActive(null); resetToDetect(); return; }
+
+  if(recOn){ stopRec(); markActive(null); status("Récitation terminée"); return; }
   if(playing){
     if(audio.paused){ userPause=false; requestWakeLock(); audio.play().catch(resumeMsg); }
     else{ userPause=true; releaseWakeLock(); audio.pause(); }
@@ -1372,18 +1431,8 @@ function fabUp(e){
   }
   if(fabMenuOpen) closeFabMenu(); else openFabMenu();
 }
-function fabCancel(){ if(pressTimer){clearTimeout(pressTimer);pressTimer=null;} }
-
-/* ✅ CORRIGÉ : variable ayatal supprimée pour éviter la ReferenceError */
-function resetToDetect(){
-  $("sura").value="";
-  window.cur=null;
-  ayat=[];words=[];
-  hint();
-  pos=0;errAt=-1;lastLen=0;beepedThis=false;detKey="";
-  status("🎤 Commencez à réciter, la sourate sera reconnue…");
-  detect=true;
-  updateFab();
+function fabCancel(){
+  if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}
 }
 
 const fab=$("fab");
@@ -1406,18 +1455,23 @@ $("fm-listen").onclick=()=>{
   if($("reciter").value==="hs")playWhole();else playAt(0);
   updateFab();
 };
+
 $("fm-recite").onclick=()=>{
   closeFabMenu();
-  if(recOn){stopRec();markActive(null);resetToDetect();return}
+  if(recOn){stopRec();markActive(null);status("Récitation terminée");return}
   playing=false;audio.pause();
   markActive("recite");
   startRecite();
 };
+
 function markActive(which){
   $("fm-listen").classList.toggle("active",which==="listen");
   $("fm-recite").classList.toggle("active",which==="recite");
 }
 
+/* ============================================================
+   BOUTONS BAS GAUCHE
+   ============================================================ */
 $("lb-book").onclick=()=>{
   const t=$("trans");t.checked=!t.checked;
   store.set("o_trans",t.checked);
@@ -1432,6 +1486,9 @@ $("lb-eye").onclick=()=>{
   updateFab();
 };
 
+/* ============================================================
+   RESTE DU CODE
+   ============================================================ */
 $("speed").onchange=()=>{audio.defaultPlaybackRate=audio.playbackRate=+$("speed").value};
 const wa=new Audio();
 function sayWord(el){
@@ -1455,7 +1512,7 @@ function initOptions(){
  ["sens","alert"].forEach(id=>{
    const v=store.get("o_"+id);
    if(v!==null&&v!==undefined)$(id).value=v;
-   else if(id==="sens")$(id).value="0.55";
+   else if(id==="sens")$(id).value="0.55"; /* Normal par défaut */
    $(id).addEventListener("change",()=>store.set("o_"+id,$(id).value));
  });
  ["trans","memo"].forEach(id=>{const v=store.get("o_"+id);if(v!==null&&v!==undefined)$(id).checked=!!v;$(id).addEventListener("change",()=>store.set("o_"+id,$(id).checked))});
@@ -1471,19 +1528,11 @@ $("sura").onchange=()=>{
 };
 $("from").onchange=$("to").onchange=()=>{stopRec();render()};
 
-const PR=[["Fajr","الفجر","FAJR"],["Dhuhr","الظهر","DHUHR"],["Asr","العصر","ASR"],["Maghrib","المغرب","MAGHRIB"],["Isha","العشاء","ISHA"]];
+/* ---------- Heures de prière ---------- */
+const PR=[["Fajr","الفجر","Fajr"],["Dhuhr","الظهر","Dhuhr"],["Asr","العصر","Asr"],["Maghrib","المغرب","Maghrib"],["Isha","العشاء","Isha"]];
 let ptimes=null;
 const dstr=d=>String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear();
 const atTime=(d,hm)=>{const[h,m]=hm.split(":").map(Number),x=new Date(d);x.setHours(h,m,0,0);return x};
-
-const PICONS={
-  Fajr:'<svg viewBox="0 0 32 32" fill="none" stroke="#f0d57a" stroke-width="2" stroke-linecap="round"><path d="M4 20h24"/><path d="M10 20a6 6 0 0 1 12 0"/><path d="M16 8v3M8.5 11l2 2M23.5 11l-2 2"/></svg>',
-  Dhuhr:'<svg viewBox="0 0 32 32" fill="none" stroke="#f0d57a" stroke-width="2" stroke-linecap="round"><circle cx="16" cy="16" r="6"/><path d="M16 4v3M16 25v3M4 16h3M25 16h3M7.5 7.5l2 2M22.5 22.5l2 2M24.5 7.5l-2 2M9.5 22.5l-2 2"/></svg>',
-  Asr:'<svg viewBox="0 0 32 32" fill="none" stroke="#f0d57a" stroke-width="2" stroke-linecap="round"><path d="M4 21h24"/><path d="M9 21a7 7 0 0 1 14 0"/><path d="M16 7v3M8 10l2 2M24 10l-2 2"/></svg>',
-  Maghrib:'<svg viewBox="0 0 32 32" fill="none" stroke="#f0d57a" stroke-width="2" stroke-linecap="round"><path d="M4 22h24"/><path d="M10 22a6 6 0 0 1 12 0"/><path d="M16 6v3M8.5 10l2 2M23.5 10l-2 2"/><path d="M12 26h8"/></svg>',
-  Isha:'<svg viewBox="0 0 32 32" fill="none" stroke="#f0d57a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10a8 8 0 1 0 0 14 6.5 6.5 0 1 1 0-14z"/><circle cx="24" cy="10" r="1.2" fill="#f0d57a" stroke="none"/></svg>'
-};
-
 async function fetchTimes(lat,lon,d,m){
  const key=`p_${dstr(d)}_${lat.toFixed(2)}_${lon.toFixed(2)}_${m}`;
  try{const r=await fetch(`https://api.aladhan.com/v1/timings/${dstr(d)}?latitude=${lat}&longitude=${lon}&method=${m}`);
@@ -1511,15 +1560,9 @@ function renderPrayer(){
  const now=new Date();let nx=null;
  for(const p of PR){const t=atTime(now,ptimes.today[p[0]]);if(t>now){nx={p,t};break}}
  if(!nx&&ptimes.tom)nx={p:PR[0],t:atTime(new Date(now.getTime()+864e5),ptimes.tom.Fajr)};
- $("prow").innerHTML=PR.map(p=>`
-   <div class="pc${nx&&nx.p[0]===p[0]?" nx":""}">
-     <span class="ic">${PICONS[p[0]]}</span>
-     <b>${p[1]}</b>
-     <span>${p[2]}</span>
-     <i>${ptimes.today[p[0]]}</i>
-   </div>`).join("");
+ $("prow").innerHTML=PR.map(p=>`<div class="pc${nx&&nx.p===p?" nx":""}"><b>${p[1]}</b><span>${p[2]}</span><i>${ptimes.today[p[0]]}</i></div>`).join("");
  if(nx){const mn=Math.max(0,Math.round((nx.t-now)/6e4)),h=Math.floor(mn/60);
-  $("pnext").textContent=`Prochaine : ${nx.p[2].charAt(0)+nx.p[2].slice(1).toLowerCase()} dans ${h?h+" h ":""}${mn%60} min`}
+  $("pnext").textContent=`Prochaine : ${nx.p[2]} dans ${h?h+" h ":""}${mn%60} min`}
 }
 async function usePos(lat,lon){
  try{const now=new Date(),tm=new Date(now.getTime()+864e5),m=+$("pm").value;
@@ -1540,6 +1583,7 @@ function initPrayer(){
  cleanupPrayerCache();
  loadPrayer();setInterval(renderPrayer,30000);
 }
+/* ---------- Icône PNG + manifeste générés ---------- */
 (function(){
  const star=(x,cx,cy,r)=>{x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.4:r;x.lineTo(cx+q*Math.cos(a),cy+q*Math.sin(a))}x.closePath();x.fill()};
  const draw=S=>{const c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d");
@@ -1550,7 +1594,7 @@ function initPrayer(){
   return c.toDataURL("image/png")};
  try{
   const i192=draw(192),i512=draw(512),base=location.href.split("#")[0].split("?")[0];
-  const m={name:"Apprendre le Coran - Hafd al-Qur'an",short_name:"Hafd",start_url:base,scope:base,display:"standalone",background_color:"#f3f1ea",theme_color:"#062a1d",
+  const m={name:"Apprendre le Coran - Hafd al-Qur'an",short_name:"Hafd",start_url:base,scope:base,display:"standalone",background_color:"#f3f1ea",theme_color:"#16805a",
    icons:[{src:i192,sizes:"192x192",type:"image/png",purpose:"any maskable"},{src:i512,sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
   const l=document.querySelector('link[rel="manifest"]');
   if(l)l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"}));
@@ -1558,30 +1602,53 @@ function initPrayer(){
  }catch(e){}
 })();
 
+/* ============================================================
+   INSTALLATION ASSISTÉE
+   ============================================================ */
 let deferredPrompt=null;
 const installBox=$("installbox");
 const iosGuide=$("iosguide");
-function isStandalone(){ return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true; }
+function isStandalone(){
+  return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+      || window.navigator.standalone === true;
+}
 function isIOS(){return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream}
 function isFirefoxAndroid(){return /Android/.test(navigator.userAgent) && /Firefox/.test(navigator.userAgent)}
+function isChromiumAndroid(){return /Android/.test(navigator.userAgent) && /Chrome|Edg|SamsungBrowser|OPR/.test(navigator.userAgent)}
 function installDismissed(){try{return localStorage.getItem("o_install_dismissed")==="1"}catch(e){return false}}
-function setInstallDismissed(){try{localStorage.setItem("o_install_dismissed","1")}catch(e) {}}
-window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); deferredPrompt=e; if(isStandalone()||installDismissed())return; installBox.classList.add("on"); });
-window.addEventListener("appinstalled",()=>{ installBox.classList.remove("on"); deferredPrompt=null; iosGuide.classList.remove("on"); try{localStorage.setItem("o_installed","1")}catch(e){} });
+function setInstallDismissed(){try{localStorage.setItem("o_install_dismissed","1")}catch(e){}}
+window.addEventListener("beforeinstallprompt", e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  if(isStandalone()||installDismissed())return;
+  installBox.classList.add("on");
+});
+window.addEventListener("appinstalled",()=>{
+  installBox.classList.remove("on");
+  deferredPrompt=null;
+  iosGuide.classList.remove("on");
+  try{localStorage.setItem("o_installed","1")}catch(e){}
+});
 $("installbtn").onclick=async()=>{
   if(!deferredPrompt)return;
   installBox.classList.remove("on");
   try{
     deferredPrompt.prompt();
     const choice=await deferredPrompt.userChoice;
-    if(choice&&choice.outcome==="accepted"){ try{localStorage.setItem("o_installed","1")}catch(e){} }
+    if(choice&&choice.outcome==="accepted"){
+      try{localStorage.setItem("o_installed","1")}catch(e){}
+    }
   }catch(e){}
   deferredPrompt=null;
 };
 $("installdismiss").onclick=()=>{installBox.classList.remove("on");setInstallDismissed()};
 $("iosclose").onclick=()=>{iosGuide.classList.remove("on");setInstallDismissed()};
-setTimeout(()=>{ if(isStandalone()||installDismissed())return; if(isIOS()||isFirefoxAndroid()){iosGuide.classList.add("on")} },3500);
+setTimeout(()=>{
+  if(isStandalone()||installDismissed())return;
+  if(isIOS()||isFirefoxAndroid()){iosGuide.classList.add("on")}
+},3500);
 
+/* ---------- Téléchargement hors ligne ---------- */
 const CACHE_NAME="easy-coran-v6";
 function isWholeSura(s){const l=getList(),k=$("reciter").value;return !!(l[k]&&l[k][s]&&l[k][s].whole)}
 function markWhole(s){const l=getList(),k=$("reciter").value;l[k]=l[k]||{};l[k][s]={whole:true,t:Date.now()};setList(l)}
@@ -1605,8 +1672,11 @@ async function verifyCacheIntegrity(s){
 function updateDlButton(){
  const b=$("dl"),s=+$("sura").value;
  if(!b)return;
- if(!s){b.textContent="⬇️ Télécharger hors ligne";b.style.borderColor="var(--gold)";b.style.color="#a17c1c";return}
- if($("reciter").value==="hs"){ b.textContent="ℹ️ Hassan Saleh : lecture en ligne uniquement"; b.style.borderColor="var(--bd)";b.style.color="var(--mut)";return; }
+ if(!s){b.textContent="⬇️ Télécharger hors ligne";b.style.borderColor="var(--gold)";b.style.color="var(--gold)";return}
+ if($("reciter").value==="hs"){
+  b.textContent="ℹ️ Hassan Saleh : lecture en ligne uniquement";
+  b.style.borderColor="var(--bd)";b.style.color="var(--mut)";return;
+ }
  if(isWholeSura(s)){
   b.textContent="✅ Sourate téléchargée (toucher pour supprimer)";
   b.style.borderColor="var(--ok)";b.style.color="var(--ok)";
@@ -1619,7 +1689,7 @@ function updateDlButton(){
   });
  }else{
   b.textContent="⬇️ Télécharger la sourate pour hors ligne";
-  b.style.borderColor="var(--gold)";b.style.color="#a17c1c";
+  b.style.borderColor="var(--gold)";b.style.color="var(--gold)";
  }
 }
 
@@ -1657,11 +1727,18 @@ async function downloadRange(s,a1,a2){
  const aborted=dlAbort.signal.aborted;
  dlAbort=null;
  btn.onclick=null;
- if(!aborted && fail===0){ markWhole(s); txt.textContent=`✅ ${total} versets téléchargés`; }
- else if(!aborted){ txt.textContent=`⚠️ ${ok}/${total} réussis (${fail} échecs — vérifiez la connexion)`; }
- else { txt.textContent=`⏹ Annulé (${ok}/${total} en cache)`; }
+ if(!aborted && fail===0){
+  markWhole(s);
+  txt.textContent=`✅ ${total} versets téléchargés`;
+ } else if(!aborted){
+  txt.textContent=`⚠️ ${ok}/${total} réussis (${fail} échecs — vérifiez la connexion)`;
+ } else {
+  txt.textContent=`⏹ Annulé (${ok}/${total} en cache)`;
+ }
  const opt=$("sura").querySelector(`option[value="${s}"]`);
- if(opt && fail===0 && !aborted && !opt.textContent.startsWith("✅")){ opt.textContent="✅ "+opt.textContent; }
+ if(opt && fail===0 && !aborted && !opt.textContent.startsWith("✅")){
+  opt.textContent="✅ "+opt.textContent;
+ }
  setTimeout(()=>{bar.style.display="none";prog.style.width="0%"},3000);
  $("dl").onclick=downloadBtnHandler;
  updateDlButton();
@@ -1677,7 +1754,9 @@ async function downloadBtnHandler(){
   try{
    const cache=await caches.open(CACHE_NAME);
    const N=suras[s-1].numberOfAyahs,rec=$("reciter").value;
-   for(let a=1;a<=N;a++){ await cache.delete(`https://everyayah.com/data/${rec}/${pad(s)}${pad(a)}.mp3`); }
+   for(let a=1;a<=N;a++){
+    await cache.delete(`https://everyayah.com/data/${rec}/${pad(s)}${pad(a)}.mp3`);
+   }
    unmarkWhole(s);
    const opt=$("sura").querySelector(`option[value="${s}"]`);
    if(opt&&opt.textContent.startsWith("✅ "))opt.textContent=opt.textContent.slice(2);
@@ -1692,6 +1771,7 @@ async function downloadBtnHandler(){
 }
 $("dl").onclick=downloadBtnHandler;
 
+/* ---------- Bascule FR / AR de la page Aide ---------- */
 (function(){
   const saved = store.get("o_help_lang") || "fr";
   const bFr = $("hl-fr"), bAr = $("hl-ar");
@@ -1714,6 +1794,7 @@ setTimeout(()=>loadQ(true).catch(()=>{}),1500);
 setTimeout(updateDlButton,800);
 updateFab();
 
+/* ---------- Service worker ---------- */
 if("serviceWorker"in navigator){
  navigator.serviceWorker.register("sw.js",{scope:"./"}).then(reg=>{
   console.log("SW enregistré, scope:",reg.scope);
@@ -1721,6 +1802,5 @@ if("serviceWorker"in navigator){
  navigator.serviceWorker.addEventListener("message",e=>console.log("Message SW:",e.data));
 }
 </script>
-<script src="correctif.js"></script>
 </body>
 </html>
