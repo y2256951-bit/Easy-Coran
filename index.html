@@ -1193,7 +1193,6 @@ function findBacktrack(R, fromIdx){
   return -1;
 }
 
-/* ✅ MODIFIÉ : un seul mot validé par événement + finaux uniquement */
 function advance(R,final){
  if(!R.length)return;
  if(allowBism){
@@ -1203,8 +1202,6 @@ function advance(R,final){
   } else { allowBism=false; }
  }
  const sensVal = +$("sens").value;
-
- /* On n'accepte que les résultats FINAUX pour la récitation (plus stables) */
  if(!final) return;
 
  if(sensVal === 0){
@@ -1259,7 +1256,6 @@ async function loadQ0(silent){
   Q.push({s:s.number,a:a.numberInSurah,w:t.split(" ").filter(Boolean).map(norm)})}));
  Q.forEach((v,i)=>{const e=[...v.w];for(let j=i+1;j<Q.length&&Q[j].s===v.s&&e.length<12;j++)e.push(...Q[j].w);v.e=e});
 }
-/* ✅ MODIFIÉ : seuil abaissé à 2 mots pour reconnaître la sourate plus vite */
 function detectSura(R0){
  const{C:R,L}=collapse(R0);
  let off=0;
@@ -1372,7 +1368,7 @@ function fabUp(e){
   e.preventDefault();
   if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}
   if(longPressFired) return;
-  if(recOn){ stopRec(); markActive(null); status("Récitation terminée"); return; }
+  if(recOn){ stopRec(); markActive(null); resetToDetect(); return; }
   if(playing){
     if(audio.paused){ userPause=false; requestWakeLock(); audio.play().catch(resumeMsg); }
     else{ userPause=true; releaseWakeLock(); audio.pause(); }
@@ -1381,6 +1377,18 @@ function fabUp(e){
   if(fabMenuOpen) closeFabMenu(); else openFabMenu();
 }
 function fabCancel(){ if(pressTimer){clearTimeout(pressTimer);pressTimer=null;} }
+
+/* ✅ NOUVEAU : réinitialise l'écran pour revenir en détection vocale */
+function resetToDetect(){
+  $("sura").value="";
+  window.cur=null;
+  ayatal=[];ayat=[];words=[];
+  hint();
+  pos=0;errAt=-1;lastLen=0;beepedThis=false;detKey="";
+  status("🎤 Commencez à réciter, la sourate sera reconnue…");
+  detect=true;
+  updateFab();
+}
 
 const fab=$("fab");
 fab.addEventListener("pointerdown",fabDown);
@@ -1404,7 +1412,7 @@ $("fm-listen").onclick=()=>{
 };
 $("fm-recite").onclick=()=>{
   closeFabMenu();
-  if(recOn){stopRec();markActive(null);status("Récitation terminée");return}
+  if(recOn){stopRec();markActive(null);resetToDetect();return}
   playing=false;audio.pause();
   markActive("recite");
   startRecite();
