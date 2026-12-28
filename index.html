@@ -710,7 +710,6 @@ async function init(){
  }catch(e){$("text").innerHTML='<div class="hint">Erreur de chargement (connexion internet requise).</div>'}
 }
 
-/* ✅ Retour au texte SIMPLE pour affichage + récitation : zéro décalage */
 async function loadSura(startAyah){
  const v=$("sura").value;
  if(!v){window.cur=null;hint();updateMushafBar();return}
@@ -867,13 +866,19 @@ function stopRec(){
   if(rec){rec.onend=null;rec.onresult=null;try{rec.stop()}catch(e){}rec=null}
   detect=true;detKey="";
   updateFab();
-  /* ✅ Si on arrête la récitation → retour à l'écran de détection */
   if(wasRec){ resetToDetect(); }
 }
 
 const setCls=(i,c)=>{const e=$("w"+i);if(e)e.className=c};
 const okW=i=>{setCls(i,"w ok");beepedThis=false};
-const hit=(a,b)=>sim(a,b)>=+$("sens").value;
+
+/* ✅ Seuil de similarité plus souple (par défaut) pour reconnaître malgré
+   les petites différences de prononciation */
+function hit(a,b){
+  const base=+$("sens").value;
+  const threshold=Math.max(0.35, base-0.10); /* 0.10 plus tolérant */
+  return sim(a,b)>=threshold;
+}
 
 function getWords(e){
  const T=[];let final=true;
@@ -883,17 +888,7 @@ function getWords(e){
  return{R,final};
 }
 
-function findBacktrack(R,fromIdx){
- if(R.length-fromIdx<2)return -1;
- const r0=R[fromIdx],r1=R[fromIdx+1];
- for(let i=pos-1;i>=1;i--){
-  if(sim(r0,words[i-1])>=0.72&&sim(r1,words[i])>=0.72){
-   const phraseStart=sentStart[pos]??0;let target=i-1;if(target<phraseStart)target=phraseStart;return target;
-  }
- }
- return -1;
-}
-
+/* ✅ On ne saute plus les mots : on reste sur le mot en cours jusqu'à ce qu'il soit reconnu */
 function advance(R,final){
  if(!R.length)return;
  if(allowBism){
@@ -908,22 +903,37 @@ function advance(R,final){
   if(lastLen<R.length&&pos<words.length){okW(pos);pos++;lastLen++;}
   return;
  }
- let matchedOnce=false;
- while(lastLen<R.length&&pos<words.length&&!matchedOnce){
-  const r=R[lastLen],isLast=lastLen===R.length-1,w=words[pos],w2=words[pos+1];
-  if(hit(r,w)){okW(pos);pos++;errAt=-1;lastLen++;beepedThis=false;matchedOnce=true;continue}
-  const back=findBacktrack(R,lastLen);
-  if(back>=0&&back<pos){pos=back;errAt=-1;matchedOnce=true;continue}
-  if(fw[pos]&&sim(r,fw[pos][0])>=.5){const nm=fw[pos],rest=R.length-lastLen;
-   if(rest<nm.length)break;
-   if(rest>=nm.length&&nm.every((n,k)=>sim(R[lastLen+k],n)>=.5)){okW(pos);pos++;errAt=-1;lastLen+=nm.length;matchedOnce=true;continue}}
-  if(w.length<=2&&w2&&hit(r,w2)){okW(pos);okW(pos+1);pos+=2;errAt=-1;lastLen++;matchedOnce=true;continue}
-  if(!isLast&&hit(r+R[lastLen+1],w)){okW(pos);pos++;errAt=-1;lastLen+=2;matchedOnce=true;continue}
-  if(isLast)break;
-  if(errAt!==pos){errAt=pos;setCls(pos,"w bad")}
-  if(!beepedThis){beepedThis=true;beep()}
-  lastLen++;
+ if(pos>=words.length)return;
+
+ const r=R[lastLen],w=words[pos],w2=words[pos+1];
+
+ /* 1) Mot courant reconnu */
+ if(hit(r,w)){
+  okW(pos);pos++;errAt=-1;lastLen++;beepedThis=false;return;
  }
+
+ /* 2) Lettres isolées (الم, حم, …) */
+ if(fw[pos]&&sim(r,fw[pos][0])>=.55){
+  const nm=fw[pos],rest=R.length-lastLen;
+  if(rest>=nm.length&&nm.every((n,k)=>sim(R[lastLen+k],n)>=.55)){
+   okW(pos);pos++;errAt=-1;lastLen+=nm.length;return;
+  }
+ }
+
+ /* 3) Mot très court (de, la, …) → on accepte le mot suivant s'il correspond */
+ if(w.length<=2&&w2&&hit(r,w2)){
+  okW(pos);okW(pos+1);pos+=2;errAt=-1;lastLen++;return;
+ }
+
+ /* 4) Combinaison de deux mots prononcés en un */
+ if(!(lastLen===R.length-1)&&hit(r+R[lastLen+1],w)){
+  okW(pos);pos++;errAt=-1;lastLen+=2;return;
+ }
+
+ /* 5) Sinon : mot en rouge, on reste dessus, on n'avance PAS */
+ if(errAt!==pos){errAt=pos;setCls(pos,"w bad")}
+ if(!beepedThis){beepedThis=true;beep()}
+ /* ⚠️ On n'incrémente ni pos ni lastLen : on reste sur ce mot */
 }
 
 function collapse(R){const C=[],L=[];let i=0;
