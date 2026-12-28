@@ -347,7 +347,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 button.sec{background:var(--bg2);color:var(--tx);border:1.5px solid var(--bd);box-shadow:none}
 button.sec:hover{background:var(--card);border-color:var(--gold)}
 
-/* TEXTE CORANIQUE */
+/* TEXTE CORANIQUE — TRÈS BON CONTRASTE, POLICE ARABE CLASSIQUE */
 #text{
   direction:rtl;
   font-family:"Scheherazade New","Amiri","Traditional Arabic","Noto Naskh Arabic",serif;
@@ -987,17 +987,21 @@ async function init(){
  }catch(e){$("text").innerHTML='<div class="hint">Erreur de chargement (connexion internet requise).</div>'}
 }
 
+/* ✅ DOUBLE SOURCE : Uthmani pour l'affichage + Simple pour la récitation */
 async function loadSura(startAyah){
  const v=$("sura").value;
- if(!v){window.cur=null;hint();return}
+ if(!v){window.cur=null;window.curRef=null;hint();return}
  const n=+v,N=suras[n-1].numberOfAyahs;
  $("from").max=$("to").max=N;
  $("from").value = (startAyah && startAyah<=N) ? startAyah : 1;
  $("to").value=N;
  $("text").innerHTML='<div class="hint">Chargement…</div>';
  const pT=getJSON(`https://api.alquran.cloud/v1/surah/${n}/fr.hamidullah`).catch(()=>null);
- const r=await getJSON(`https://api.alquran.cloud/v1/surah/${n}/quran-simple`);
- window.cur=r.data.ayahs.map((a,i)=>i==0&&n!=1?stripBism(a.text):a.text);
+ const pU=getJSON(`https://api.alquran.cloud/v1/surah/${n}/quran-uthmani`);
+ const pS=getJSON(`https://api.alquran.cloud/v1/surah/${n}/quran-simple`);
+ const [rU,rS]=await Promise.all([pU,pS]);
+ window.cur=rU.data.ayahs.map((a,i)=>i==0&&n!=1?stripBism(a.text):a.text);
+ window.curRef=rS.data.ayahs.map((a,i)=>i==0&&n!=1?stripBism(a.text):a.text);
  try{const t=await pT;window.tr=t?t.data.ayahs.map(a=>a.text):[]}catch(e){window.tr=[]}
  render();
  updateDlButton();
@@ -1006,42 +1010,31 @@ async function loadSura(startAyah){
 function range(){const s=+$("sura").value,max=suras[s-1].numberOfAyahs;
  const a=Math.max(1,Math.min(+$("from").value||1,max)),b=Math.max(a,Math.min(+$("to").value||a,max));return[s,a,b]}
 
-/* ✅ On stocke aussi les marques de waqf (index début de phrase) pour la logique de retour */
-let sentStart=[];  /* pour chaque mot : index du début de sa phrase */
-
+/* ✅ Alignement des mots : affichage Uthmani, référence simple pour la récitation */
 function render(){
  if(!window.cur||!$("sura").value)return;
- const[s,a,b]=range();ayat=[];words=[];fw=[];sentStart=[];let h="";
+ const[s,a,b]=range();ayat=[];words=[];fw=[];let h="";
  const memo=$("memo").checked;
  const showTr=$("trans").checked&&Array.isArray(window.tr)&&window.tr.length>0;
- /* marques de waqf = signes qui ne contiennent pas de lettres arabes */
- const isWaqfToken=(tok)=>{
-   const n=norm(tok);
-   if(!n) return true;
-   if(/[ۖۗۘۙۚۛۜ]/.test(tok)) return true;
-   return false;
- };
  for(let i=a;i<=b;i++){
   h+=`<span class="v" id="v${i}">`;
-  const ws=cur[i-1].split(" ").filter(Boolean);
-  let curStart=words.length;  /* début de phrase courant */
-  ws.forEach((w,kk)=>{
-    const nw=norm(w);
-    const isSilent=!/[ء-ي]/.test(nw);
-    /* si le mot est un signe de waqf → on termine la phrase courante, la suivante commence après */
-    if(isWaqfToken(w)){
-      h+=`<span class="w silent" id="w${words.length}" data-v="${i}" data-k="${kk+1}">${w}</span> `;
-      curStart = words.length + 1; /* le prochain mot réel sera le début d'une nouvelle phrase */
-    } else {
-      h+=`<span class="w${memo?" h":""}${isSilent?" silent":""}" id="w${words.length}" data-v="${i}" data-k="${kk+1}">${w}</span> `;
-      if(!isSilent){
-        words.push(nw);
-        sentStart.push(curStart);
-        fw.push(ws.length===1&&FAW[nw]?FAW[nw]:null);
-      }
+  const wsU=cur[i-1].split(" ").filter(Boolean);
+  const wsS=(curRef&&curRef[i-1])?curRef[i-1].split(" ").filter(Boolean):wsU;
+  /* Map : pour chaque mot Uthmani (index k), trouver le mot simple correspondant */
+  const mapIdx=(k)=>{
+    if(wsU.length===wsS.length) return k;
+    return Math.min(wsS.length-1, Math.round(k*(wsS.length-1)/Math.max(1,wsU.length-1)));
+  };
+  wsU.forEach((w,kk)=>{
+    const wS = wsS[mapIdx(kk)] || w;
+    const nw = norm(wS);
+    const isSilent = !/[ء-ي]/.test(nw);
+    h+=`<span class="w${memo?" h":""}${isSilent?" silent":""}" id="w${words.length}" data-v="${i}" data-k="${kk+1}">${w}</span> `;
+    if(!isSilent){
+      words.push(nw);
+      fw.push(wsS.length===1&&FAW[nw]?FAW[nw]:null);
     }
   });
-  /* Fin de verset = fin de phrase */
   h+=`<span class="n" aria-hidden="true">﴿${i}﴾</span></span> `;ayat.push(i);
   if(showTr)h+=`<div class="tr">${i}. ${tr[i-1]||""}</div>`;
  }
@@ -1182,26 +1175,14 @@ function getWords(e){
  return{R,final};
 }
 
-/* ✅ NOUVEAU : retour en arrière intelligent.
-   - Se déclenche si 2 mots consécutifs correspondent à 2 mots déjà validés avant `pos`
-   - On ne remonte pas avant le début de la phrase qui contient le mot rouge
-   - Si la phrase n'a pas de waqf avant, on remonte jusqu'au début du verset/affichage
-*/
-function findBacktrack(R, fromIdx){
-  if(R.length - fromIdx < 2) return -1;
-  const r0 = R[fromIdx], r1 = R[fromIdx+1];
-  /* On cherche un couple (i, i+1) avant pos qui correspond à (r0, r1) */
-  for(let i=pos-1;i>=1;i--){
-    if(sim(r0,words[i-1])>=0.72 && sim(r1,words[i])>=0.72){
-      /* Vérifier qu'on ne remonte pas avant le début de la phrase du mot rouge (pos) */
-      const phraseStart = sentStart[pos] ?? 0;
-      /* i est le début du couple → on veut remonter à i-1 (mot r0) */
-      let target = i-1;
-      if(target < phraseStart) target = phraseStart;
-      return target;
+function findBacktrack(r){
+  const start=Math.max(0,pos-18);
+  for(let i=pos-1;i>=start;i--){
+    if(words[i] && sim(r,words[i])>=0.72){
+      const okPrev = i===0 || (words[i-1] && sim(r,words[i-1])<0.55);
+      if(okPrev || (i>=2 && lastLen>=2)) return i;
     }
   }
-  /* Si pas de couple trouvé mais un seul mot qui correspond au début d'une phrase, ne rien faire */
   return -1;
 }
 
@@ -1228,9 +1209,8 @@ function advance(R,final){
 
   if(hit(r,w)){okW(pos);pos++;errAt=-1;lastLen++;beepedThis=false;continue}
 
-  /* ✅ Retour en arrière : uniquement sur 2 mots consécutifs */
-  const back = findBacktrack(R, lastLen);
-  if(back>=0 && back<pos){
+  const back = findBacktrack(r);
+  if(back>=0){
     pos = back;
     errAt = -1;
     continue;
@@ -1323,7 +1303,7 @@ function startRecite(){
  detect = !hasSura;
 
  if(detect){
-   $("sura").value="";window.cur=null;
+   $("sura").value="";window.cur=null;window.curRef=null;
    if(!Q)status("Chargement du Coran…");
    try{loadQ().catch(()=>{})}catch(e){status("Impossible de charger le Coran (internet requis)");return}
    hint();
