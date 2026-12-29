@@ -310,7 +310,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   <div class="card" id="vs-card">
     <div class="sect">🎤 Réciter (détection automatique)</div>
     <p class="note" style="margin:0 0 12px;text-align:left">
-      Récitez <b>au moins 15 mots</b> : l'application identifie la sourate et le verset, puis continue la correction mot par mot.
+      Récitez <b>au moins 12 mots</b> : l'application identifie la sourate et le verset, puis continue la correction mot par mot.
       Vous pouvez aussi choisir une sourate manuellement ci-dessous.
     </p>
     <button id="vs-btn" type="button"><span class="ic">🎤</span> Réciter pour rechercher</button>
@@ -400,7 +400,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   <div id="help-fr" class="help-body">
     <div class="help-card">
       <h2>🔍 Recherche vocale</h2>
-      <div class="item"><b>Récitez au moins 15 mots</b><span>Touchez <b>🎤 Réciter pour rechercher</b>, prononcez au moins 15 mots. L'application identifie la sourate et le verset, puis continue la correction mot par mot.</span></div>
+      <div class="item"><b>Récitez au moins 12 mots</b><span>Touchez <b>🎤 Réciter pour rechercher</b>, prononcez au moins 12 mots. L'application identifie la sourate et le verset, puis continue la correction mot par mot.</span></div>
       <div class="item"><b>Résultats classés</b><span>Chaque résultat affiche sa sourate, son numéro de verset et un <b>score de correspondance</b>.</span></div>
       <div class="item"><b>Navigation directe</b><span>Touchez un résultat : l'application charge la sourate et fait défiler jusqu'au verset.</span></div>
     </div>
@@ -414,7 +414,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
     </div>
     <div class="help-card">
       <h2>🎤 Réciter</h2>
-      <div class="item"><b>Deux modes</b><span>• <b>Avec sourate choisie</b> : la récitation suit le passage affiché (vous pouvez commencer à n'importe quel verset).<br>• <b>Sans sourate</b> : récitez au moins 15 mots, la sourate est détectée automatiquement.</span></div>
+      <div class="item"><b>Deux modes</b><span>• <b>Avec sourate choisie</b> : la récitation suit le passage affiché (vous pouvez commencer à n'importe quel verset).<br>• <b>Sans sourate</b> : récitez au moins 12 mots, la sourate est détectée automatiquement.</span></div>
       <div class="item"><b>Sensibilité</b><span>« Souple » tolère de petites différences ; « Strict » exige une prononciation proche. <b>Sans correction</b> : la lecture ne s'arrête jamais.</span></div>
       <div class="item"><b>📖 Livre</b><span>Bouton en bas à gauche : affiche ou masque la traduction française.</span></div>
       <div class="item"><b>👁️ Œil</b><span>Visible pendant la récitation : masque ou affiche le texte pour réciter de mémoire.</span></div>
@@ -423,7 +423,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   <div id="help-ar" class="help-body hidden" dir="rtl">
     <div class="help-card">
       <h2>🔍 البحث الصوتي</h2>
-      <div class="item"><b>اتلُ 15 كلمة على الأقل</b><span>اضغط <b>🎤 اتلُ للبحث</b>، انطق 15 كلمة على الأقل. يحلّل التطبيق تلاوتك ويحدد السورة والآية، ثم يواصل التصحيح كلمة بكلمة.</span></div>
+      <div class="item"><b>اتلُ 12 كلمة على الأقل</b><span>اضغط <b>🎤 اتلُ للبحث</b>، انطق 12 كلمة على الأقل. يحلّل التطبيق تلاوتك ويحدد السورة والآية، ثم يواصل التصحيح كلمة بكلمة.</span></div>
       <div class="item"><b>نتائج مرتّبة</b><span>كل نتيجة تعرض السورة ورقم الآية و<b>درجة المطابقة</b>.</span></div>
       <div class="item"><b>انتقال مباشر</b><span>اضغط على نتيجة: يحمّل التطبيق السورة وينتقل إلى الآية.</span></div>
     </div>
@@ -436,7 +436,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
     </div>
     <div class="help-card">
       <h2>🎤 التلاوة</h2>
-      <div class="item"><b>طريقتان</b><span>• <b>مع سورة مختارة</b>: تتبع التلاوة المقطع المعروض.<br>• <b>بدون سورة</b>: اتلُ 15 كلمة على الأقل، يتم التعرف على السورة تلقائيًا.</span></div>
+      <div class="item"><b>طريقتان</b><span>• <b>مع سورة مختارة</b>: تتبع التلاوة المقطع المعروض.<br>• <b>بدون سورة</b>: اتلُ 12 كلمة على الأقل، يتم التعرف على السورة تلقائيًا.</span></div>
       <div class="item"><b>الحساسية</b><span>« مرنة » تتسامح مع الفروق الصغيرة؛ « صارمة » تتطلب نطقًا قريبًا.</span></div>
       <div class="item"><b>📖 الكتاب</b><span>زر أسفل اليسار: يعرض أو يخفي الترجمة الفرنسية.</span></div>
       <div class="item"><b>👁️ العين</b><span>يظهر أثناء التلاوة: يخفي أو يعرض النص للتلاوة من الحفظ.</span></div>
@@ -1201,12 +1201,12 @@ function getWords(e){
 }
 
 /* ============================================================
-   DÉTECTION DE SOURATE — ATTENDRE ≥15 MOTS
+   DÉTECTION DE SOURATE — ATTENDRE ≥12 MOTS
    ============================================================ */
 let detectTimer=null;
 let detectBuffer="";
 let detectLastResult=null;
-const DETECT_MIN_WORDS=15;
+const DETECT_MIN_WORDS=12;
 
 function resetDetectState(){
   detectBuffer="";
@@ -1232,7 +1232,7 @@ function scheduleDetect(R){
   }
 
   let queryText=detectBuffer;
-  if(tokens.length>15)queryText=tokens.slice(-15).join(" ");
+  if(tokens.length>12)queryText=tokens.slice(-12).join(" ");
 
   if(detectTimer)clearTimeout(detectTimer);
   detectTimer=setTimeout(()=>{
@@ -1390,7 +1390,7 @@ function startRecite(){
     me.start();
   };
   recOn=true;requestWakeLock();
-  status(detect?"🎤 Commencez à réciter (au moins 15 mots pour identifier la sourate)…":"🎤 Récitez le passage affiché…");
+  status(detect?"🎤 Commencez à réciter (au moins 12 mots pour identifier la sourate)…":"🎤 Récitez le passage affiché…");
   start();updateFab();
 }
 
@@ -1474,7 +1474,7 @@ $("vs-btn").onclick=e=>{
   hint();
   startRecite();
   $("vs-btn").classList.add("rec");
-  $("vs-btn").innerHTML='<span class="ic">⏹</span> 0/15 mots — récitez…';
+  $("vs-btn").innerHTML='<span class="ic">⏹</span> 0/12 mots — récitez…';
   $("vs-card").classList.add("live");
 };
 
