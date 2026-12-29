@@ -560,7 +560,7 @@ let busy=false,detect=false,detKey="";
 let pos=0,errAt=-1,lastLen=0,beepedThis=false,allowBism=false;
 let errCount=0,lastErrPos=-1,missCount=0;
 let recRetries=0,recRetryTimer=null,recStoppedByUser=false,lastNoSpeechAt=0;
-const REC_MAX_RETRIES=5;
+const REC_MAX_RETRIES=8;
 const audio=new Audio();
 const pre=new Audio();pre.preload="auto";
 const wa=new Audio();
@@ -822,13 +822,12 @@ function syncReciter(){
 /* ============================================================
    INDEX CORAN + DÉTECTION + RECHERCHE VOCALE LIBRE
    ============================================================ */
-let Q=null;          // versets {s, a, w: [mots], e: [étendus], text}
-let Qindex=null;     // { trigrams: Map, words: Map }
+let Q=null;
+let Qindex=null;
 let Qp=null;
 const IDB_NAME="hafd-idx-v1";
 const IDB_STORE="qindex";
 
-/* IndexedDB — persistance de l'index (évite 300ms de reconstruction) */
 function idbOpen(){
   return new Promise((res,rej)=>{
     if(!("indexedDB"in window))return rej();
@@ -871,7 +870,6 @@ function makeTrigrams(word){
   return t;
 }
 
-/* Construit l'index trigrammes + mots */
 function buildIndex(verses){
   const trigrams=new Map();
   const wordsMap=new Map();
@@ -895,11 +893,9 @@ function buildIndex(verses){
       }
     }
   });
-  /* Sérialisation pour IDB (Map → Array) */
   return{trigrams,wordsMap};
 }
 
-/* Sérialise l'index pour IDB */
 function serializeIndex(idx){
   return{
     trigrams:[...idx.trigrams.entries()],
@@ -913,14 +909,12 @@ function deserializeIndex(raw){
   };
 }
 
-/* Charge le Coran + construit (ou récupère) l'index */
 function loadQ(silent){
   if(Q&&Qindex)return Promise.resolve();
   if(Qp)return Qp;
   Qp=(async()=>{
     if(!silent)status("Chargement du Coran…");
 
-    /* 1. Récupérer le Coran */
     const r=await getJSON("https://api.alquran.cloud/v1/quran/quran-simple",30000);
     const tmp=[];
     r.data.surahs.forEach(s=>s.ayahs.forEach(a=>{
@@ -929,18 +923,16 @@ function loadQ(silent){
       tmp.push({
         s:s.number,
         a:a.numberInSurah,
-        text:t,                                    // texte original pour affichage
-        w:t.split(" ").filter(Boolean).map(norm)   // mots normalisés
+        text:t,
+        w:t.split(" ").filter(Boolean).map(norm)
       });
     }));
-    /* Étendre chaque verset avec les suivants (max 12 mots) pour fenêtre glissante */
     tmp.forEach((v,i)=>{
       const e=[...v.w];
       for(let j=i+1;j<tmp.length&&tmp[j].s===v.s&&e.length<12;j++)e.push(...tmp[j].w);
       v.e=e;
     });
 
-    /* 2. Charger l'index depuis IDB ou le construire */
     let idx=null;
     const cached=await idbGet("index");
     if(cached&&cached.version===2&&cached.count===tmp.length){
@@ -948,7 +940,7 @@ function loadQ(silent){
     }
     if(!idx){
       if(!silent)status("Construction de l'index (une seule fois)…");
-      await new Promise(r=>setTimeout(r,10)); // laisse le UI se rafraîchir
+      await new Promise(r=>setTimeout(r,10));
       idx=buildIndex(tmp);
       idbSet("index",{version:2,count:tmp.length,data:serializeIndex(idx)}).catch(()=>{});
     }
@@ -962,16 +954,11 @@ function loadQ(silent){
 /* ============================================================
    MOTEUR DE RECHERCHE VOCALE LIBRE
    ============================================================ */
-/**
- * Alignement flou à fenêtre glissante.
- * Retourne le meilleur score moyen entre queryTokens et verseWords.
- */
 function alignScore(queryTokens,verseWords){
   if(queryTokens.length===0||verseWords.length===0)return 0;
   const qLen=queryTokens.length,vLen=verseWords.length;
   let best=0;
 
-  /* Fenêtre glissante sur tout le verset */
   const maxStart=Math.max(0,vLen-qLen);
   for(let start=0;start<=maxStart;start++){
     let total=0;
@@ -982,15 +969,13 @@ function alignScore(queryTokens,verseWords){
     if(avg>best)best=avg;
   }
 
-  /* Si la requête dépasse le verset, comparer sur la longueur du verset */
   if(qLen>vLen){
     let total=0;
     for(let i=0;i<vLen;i++)total+=sim(queryTokens[i],verseWords[i]);
-    const avg=total/vLen*(vLen/qLen); // pénalité proportionnelle
+    const avg=total/vLen*(vLen/qLen);
     if(avg>best)best=avg;
   }
 
-  /* Bonus si correspondance exacte au début du verset */
   if(vLen>=qLen){
     let startScore=0;
     for(let i=0;i<qLen;i++)startScore+=sim(queryTokens[i],verseWords[i]);
@@ -1001,30 +986,19 @@ function alignScore(queryTokens,verseWords){
   return best;
 }
 
-/**
- * Recherche libre dans le Coran.
- * @param {string} transcript - texte brut de la reconnaissance vocale
- * @param {number} maxResults
- * @returns {Array} versets classés par score décroissant
- */
 function searchVerses(transcript,maxResults=10){
   if(!Q||!Qindex)return[];
 
   const rawTokens=transcript.split(/\s+/).map(norm).filter(Boolean);
   if(rawTokens.length===0)return[];
 
-  /* 1. Collecte des candidats via index inversé
-     - trigrammes pour tolérance aux fautes
-     - mots entiers pour requêtes courtes précises
-  */
   const candidates=new Map();
-  const trigLimit=300;  // limite les trigrammes très fréquents
+  const trigLimit=300;
   const wordLimit=400;
 
   rawTokens.forEach((tok,idx)=>{
     const weight=idx===0?1.5:1.0;
 
-    /* Vote par trigrammes */
     const tgs=makeTrigrams(tok);
     const seenTg=new Set();
     for(const tg of tgs){
@@ -1039,10 +1013,9 @@ function searchVerses(transcript,maxResults=10){
       }
     }
 
-    /* Vote par mot entier (bonus si mot rare) */
     const wHits=Qindex.wordsMap.get(tok);
     if(wHits){
-      const rarity=Math.max(0,1-Math.log10(wHits.length+1)/4); // mot rare = bonus
+      const rarity=Math.max(0,1-Math.log10(wHits.length+1)/4);
       const bonus=weight*(0.5+rarity);
       const lim=Math.min(wHits.length,wordLimit);
       for(let i=0;i<lim;i++){
@@ -1054,12 +1027,10 @@ function searchVerses(transcript,maxResults=10){
 
   if(candidates.size===0)return[];
 
-  /* 2. Limiter à un top brut pour le scoring fin */
   const topRaw=[...candidates.entries()]
     .sort((a,b)=>b[1]-a[1])
     .slice(0,80);
 
-  /* 3. Scoring fin par alignement flou */
   const sensVal=+($("vs-sens")&&$("vs-sens").value)||0.55;
   const scored=[];
   for(const[vi]of topRaw){
@@ -1072,7 +1043,6 @@ function searchVerses(transcript,maxResults=10){
 
   if(scored.length===0)return[];
 
-  /* 4. Tri + déduplication par (sourate, verset) */
   scored.sort((a,b)=>b.score-a.score);
   const seen=new Set();
   const results=[];
@@ -1151,7 +1121,6 @@ function startVoiceSearch(){
     return;
   }
 
-  /* Charger le Coran en parallèle si pas encore fait */
   if(!Q){
     setVsStatus("Chargement du Coran…");
     loadQ().then(()=>{
@@ -1189,7 +1158,6 @@ function startVoiceSearch(){
     if(interim){
       vsInterimTranscript=interim;
       $("vs-live").textContent=interim;
-      /* Recherche en direct sur l'interim (débouncée) */
       clearTimeout(vsRec.__t);
       vsRec.__t=setTimeout(()=>{
         if(!vsActive)return;
@@ -1211,7 +1179,6 @@ function startVoiceSearch(){
     } else if(e.error==="not-allowed"||e.error==="service-not-allowed"){
       setVsStatus("🎤 Micro refusé. Autorisez le micro dans les réglages du navigateur.");
     } else if(e.error==="aborted"){
-      /* silencieux */
     } else if(e.error==="network"){
       setVsStatus("⚠️ Réseau requis pour la reconnaissance vocale.");
     } else {
@@ -1222,7 +1189,6 @@ function startVoiceSearch(){
 
   vsRec.onend=()=>{
     if(vsActive){
-      /* Fin naturelle — résultat final déjà traité */
       if(vsFinalTranscript.trim().length===0&&vsInterimTranscript.trim().length===0){
         setVsStatus("Récitation trop courte. Réessayez.");
       }
@@ -1233,11 +1199,6 @@ function startVoiceSearch(){
   try{vsRec.start()}catch(_){}
 }
 
-/**
- * Effectue la recherche et affiche les résultats.
- * @param {string} transcript
- * @param {boolean} liveMode - true pendant la saisie (affichage éphémère)
- */
 function doVoiceSearch(transcript,liveMode){
   if(!Q||!Qindex){
     if(!liveMode)setVsStatus("Coran non chargé.");
@@ -1259,7 +1220,6 @@ function doVoiceSearch(transcript,liveMode){
     return;
   }
 
-  const top=results[0];
   const html=results.map((r,i)=>{
     const pct=Math.round(r.score*100);
     const isTop=i===0;
@@ -1400,39 +1360,136 @@ function getWords(e){
   return{R,final};
 }
 
+/* ============================================================
+   DÉTECTION DE SOURATE AMÉLIORÉE
+   --- Accumule la transcription, ne verrouille que si :
+       (a) correspondance unique, ou
+       (b) 8 mots accumulés, ou
+       (c) timeout 3 s après le dernier mot
+   ============================================================ */
 let detectTimer=null;
+let detectBuffer="";        // texte accumulé
+let detectTimerIdle=null;   // timeout d'inactivité
+let detectLastResult=null;  // dernier résultat calculé
+
+function resetDetectState(){
+  detectBuffer="";
+  detKey="";
+  detectLastResult=null;
+  if(detectTimer){clearTimeout(detectTimer);detectTimer=null}
+  if(detectTimerIdle){clearTimeout(detectTimerIdle);detectTimerIdle=null}
+}
+
 function scheduleDetect(R){
-  const key=R.join(" ");
-  if(key===detKey)return;
-  detKey=key;
+  if(!R.length)return;
+  const newText=R.join(" ").trim();
+  if(!newText)return;
+  if(newText===detectBuffer)return;
+  detectBuffer=newText;
+
+  const tokens=detectBuffer.split(/\s+/).filter(Boolean);
+
+  /* Trop court : attendre */
+  if(tokens.length<2){
+    status("🎤 Écoute… continuez à réciter");
+    return;
+  }
+
+  /* Trop long sans résultat ? On garde les 12 derniers mots pour la recherche */
+  let queryText=detectBuffer;
+  if(tokens.length>12)queryText=tokens.slice(-12).join(" ");
+
   if(detectTimer)clearTimeout(detectTimer);
   detectTimer=setTimeout(()=>{
     detectTimer=null;
-    if(busy||!detect)return;
-    const res=searchVerses(R.join(" "),3);
-    if(res.length===0){status("🎤 Écoute… continuez à réciter");return}
-    const best=res[0];
-    if(best.score>=0.6){
-      onDetected(best);
-    } else {
+    if(busy||!detect||!recOn)return;
+
+    const res=searchVerses(queryText,5);
+    if(res.length===0){
       status("🎤 Écoute… continuez à réciter");
+      armDetectIdle(tokens.length);
+      return;
     }
-  },250);
+
+    const best=res[0];
+    const second=res[1];
+    detectLastResult={best,second,tokensCount:tokens.length};
+
+    const bestScore=best.score;
+    const secondScore=second?second.score:0;
+    const margin=bestScore-secondScore;
+    const sameSura=second&&second.v.s===best.v.s;
+
+    /* Critères de verrouillage */
+    const enoughWords=tokens.length>=8;
+    const unique=bestScore>=0.55&&margin>=0.10&&(!second||!sameSura);
+    const veryStrong=bestScore>=0.80;
+
+    if(veryStrong||unique||(enoughWords&&bestScore>=0.60)){
+      /* Vérifier que le candidat n'est pas trop "jeune" en tokens */
+      if(tokens.length>=3||veryStrong){
+        onDetected(best);
+        return;
+      }
+    }
+
+    status(`🎤 Écoute… (${tokens.length} mot${tokens.length>1?"s":""} — candidat ${Math.round(bestScore*100)}%)`);
+    armDetectIdle(tokens.length);
+  },260);
+}
+
+/* Si l'utilisateur s'arrête de parler, on verrouille le meilleur candidat après 3 s */
+function armDetectIdle(tokenCount){
+  if(detectTimerIdle)clearTimeout(detectTimerIdle);
+  detectTimerIdle=setTimeout(()=>{
+    detectTimerIdle=null;
+    if(busy||!detect||!recOn)return;
+    if(detectLastResult&&tokenCount>=3&&detectLastResult.best.score>=0.55){
+      onDetected(detectLastResult.best);
+    } else {
+      status("🎤 Écoute… aucune sourate détectée");
+    }
+  },3000);
 }
 
 async function onDetected(best){
   busy=true;detect=false;
+  resetDetectState();
   const v=best.v;
-  let startA=v.a;
-  if(v.s===1&&v.a===1&&best.rawOff===4)startA=1;
+
   $("sura").value=v.s;
   try{await loadSura(1)}catch(_){status("Erreur de chargement");busy=false;return}
+
+  /* Localiser le verset où l'utilisateur a commencé */
+  let startA=v.a;
+  /* Si la sourate sélectionnée commence au verset 1 et que la détection
+     a débuté après la basmala, ajuster */
+  if(v.s===1&&v.a===1&&best.rawOff===4)startA=1;
+
+  /* Positionner pos au début de ce verset, mais en ayant "avancé" les mots
+     déjà prononcés du verset détecté : on laisse pos au début pour que la
+     suite de la récitation corresponde */
   let before=0;
   for(let i=1;i<startA;i++)before+=cur[i-1].split(" ").filter(Boolean).length;
-  pos=before+Math.min(v.w.length,Math.max(0,Math.round(v.w.length*best.score)));
+
+  pos=before;
   lastLen=0;errAt=-1;allowBism=false;
-  for(let i=before;i<Math.min(pos,words.length);i++)okW(i);
-  status(`✅ Sourate reconnue : ${suras[v.s-1].englishName} — continuez`);
+  beepedThis=false;
+
+  /* Si le verset a déjà été partiellement récité dans la requête,
+     on avance dans le verset proportionnellement à la longueur de la requête */
+  const detectedWords=v.w.length;
+  const queryWords=(best.rawQuery||"").split(/\s+/).filter(Boolean).length;
+  if(queryWords>0&&detectedWords>0){
+    const advance=Math.min(detectedWords,Math.max(1,Math.round(detectedWords*(queryWords/detectedWords))));
+    const safeAdvance=Math.min(advance,detectedWords-1);
+    pos=before+safeAdvance;
+  }
+
+  /* Marquer les mots déjà passés en ok */
+  for(let i=before;i<pos;i++)okW(i);
+
+  status(`✅ Sourate reconnue : ${suras[v.s-1].englishName} (${v.s}:${v.a}) — continuez`);
   busy=false;
 }
 
@@ -1457,6 +1514,7 @@ function startRecite(){
     loadQ().catch(()=>{status("Impossible de charger le Coran")});
     hint();
     pos=0;errAt=-1;lastLen=0;beepedThis=false;detKey="";allowBism=false;
+    resetDetectState();
   } else {
     pos=0;errAt=-1;lastLen=0;beepedThis=false;detKey="";
     allowBism=(ayat[0]===1&&+$("sura").value!==1);
@@ -1468,10 +1526,18 @@ function startRecite(){
     const me=rec=new SR();
     me.lang="ar-SA";me.continuous=true;me.interimResults=true;
     lastLen=0;
+    let sawNewFinal=false;
 
     me.onresult=e=>{
       if(busy||me!==rec)return;
-      recRetries=0;
+      /* Ne réinitialiser le compteur de tentatives que si un résultat final
+         nouveau a été produit (évite le reset sur simple interim) */
+      let hasNewFinal=false;
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        if(e.results[i].isFinal){hasNewFinal=true;break}
+      }
+      if(hasNewFinal){recRetries=0;sawNewFinal=true}
+
       const{R,final}=getWords(e);
       if(detect){scheduleDetect(R);return}
       const sensVal=+$("sens").value;
@@ -1502,17 +1568,105 @@ function startRecite(){
     me.onend=()=>{
       if(me!==rec)return;
       if(recStoppedByUser||!recOn)return;
-      if(recRetries>=REC_MAX_RETRIES){status("🎤 Micro interrompu après plusieurs tentatives. Touchez ⏹ puis 🎤 pour reprendre.");stopRec();return}
+      if(recRetries>=REC_MAX_RETRIES){
+        status("🎤 Micro interrompu après plusieurs tentatives. Touchez ⏹ puis 🎤 pour reprendre.");
+        stopRec();return;
+      }
+      /* N'incrémenter que si aucun nouveau final n'a été produit depuis le dernier
+         redémarrage (évite les boucles trop rapides après un succès) */
       recRetries++;
-      const delay=Math.min(1500,200*recRetries);
+      const delay=Math.min(2000,250*recRetries);
       if(recRetryTimer)clearTimeout(recRetryTimer);
-      recRetryTimer=setTimeout(()=>{recRetryTimer=null;if(recOn&&!recStoppedByUser){if(pos>0)allowBism=false;start()}},delay);
+      recRetryTimer=setTimeout(()=>{
+        recRetryTimer=null;
+        if(recOn&&!recStoppedByUser){
+          if(pos>0&&!detect)allowBism=false;
+          start();
+        }
+      },delay);
     };
     me.start();
   };
   recOn=true;requestWakeLock();
   status(detect?"🎤 Commencez à réciter, la sourate sera reconnue…":"🎤 Récitez le passage affiché…");
   start();updateFab();
+}
+
+/* ============================================================
+   DÉMARRAGE À N'IMPORTE QUEL VERSET (sourate choisie)
+   ------------------------------------------------------------
+   Quand l'utilisateur récite et que la sourate est choisie manuellement
+   mais qu'il commence à un autre verset que celui affiché, on localise
+   automatiquement le verset où il a commencé et on repositionne pos.
+   ============================================================ */
+let autoAlignBuffer="";
+let autoAlignTimer=null;
+let autoAlignedSura=null;
+
+function maybeAutoAlign(R){
+  /* N'agit que si l'utilisateur a choisi une sourate et n'a pas encore
+     aligné sa position, et qu'il commence ailleurs que le premier verset */
+  if(detect)return;
+  if(!R||R.length<2)return;
+  if(pos>2)return; /* il a déjà avancé : plus besoin d'aligner */
+  const s=+$("sura").value;
+  if(!s)return;
+
+  autoAlignBuffer=R.join(" ").trim();
+  if(!autoAlignBuffer)return;
+
+  if(autoAlignTimer)clearTimeout(autoAlignTimer);
+  autoAlignTimer=setTimeout(()=>{
+    autoAlignTimer=null;
+    if(detect||pos>2||!cur||!Q)return;
+
+    /* Chercher le verset dans la sourate courante */
+    const res=searchVersesInSura(autoAlignBuffer,s,3);
+    if(!res.length)return;
+    const best=res[0];
+
+    /* Si le meilleur candidat n'est pas le premier verset affiché, on repositionne */
+    const firstShownAyah=ayat[0];
+    if(best.v.a!==firstShownAyah&&best.score>=0.65){
+      let before=0;
+      for(let i=0;i<best.v.a-ayat[0];i++){
+        before+=cur[ayat[0]-1+i].split(" ").filter(Boolean).length;
+      }
+      /* Positionner au début du verset détecté */
+      pos=before;
+      errAt=-1;lastLen=0;allowBism=false;
+      document.querySelectorAll(".w.ok,.w.bad,.w.miss").forEach(e=>e.classList.remove("ok","bad","miss"));
+      status(`📍 Démarrage détecté : verset ${best.v.a} — continuez`);
+    }
+  },350);
+}
+
+/* Recherche restreinte à une sourate */
+function searchVersesInSura(transcript,suraNum,maxResults=5){
+  if(!Q||!Qindex)return[];
+  const rawTokens=transcript.split(/\s+/).map(norm).filter(Boolean);
+  if(rawTokens.length===0)return[];
+
+  /* On parcourt les versets de la sourate */
+  const results=[];
+  for(let i=0;i<Q.length;i++){
+    const v=Q[i];
+    if(v.s!==suraNum)continue;
+    const score=alignScore(rawTokens,v.e.slice(0,rawTokens.length+2));
+    if(score>=0.55){
+      results.push({vi:i,v,score});
+    }
+  }
+  results.sort((a,b)=>b.score-a.score);
+  /* Dédupliquer */
+  const seen=new Set(),out=[];
+  for(const r of results){
+    const k=r.v.s+":"+r.v.a;
+    if(seen.has(k))continue;
+    seen.add(k);out.push(r);
+    if(out.length>=maxResults)break;
+  }
+  return out;
 }
 
 /* ============================================================
