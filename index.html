@@ -24,7 +24,7 @@
   --tx2:#2c3a33;
   --mut:#6a7a72;
 
-  --em:#0c3b2a;        /* émeraude profond */
+  --em:#0c3b2a;
   --em2:#0a2f21;
   --em3:#124d37;
   --em4:#1c6b4c;
@@ -40,6 +40,7 @@
   --ok:#16805a;
   --bad:#d62828;
   --cur:#fff2bf;
+  --warn:#e08b2a;
 
   --bd:#e2dac6;
   --bd2:#d4c9ad;
@@ -75,6 +76,7 @@
     --ok:#4cc38a;
     --bad:#ff5d5d;
     --cur:#3a3a1c;
+    --warn:#e0a040;
     --bd:#26352d;
     --bd2:#324239;
     --sh:0 4px 18px rgba(0,0,0,.35);
@@ -112,7 +114,6 @@ body{
   overflow:hidden;
   isolation:isolate;
 }
-/* Fond émeraude + motifs arabesques subtils */
 .hero:before{
   content:"";
   position:absolute;inset:0;
@@ -123,7 +124,6 @@ body{
     linear-gradient(180deg, #0a2f21 0%, #0c3b2a 45%, #0f4a35 100%);
   z-index:-2;
 }
-/* Motif arabesque en SVG inline (repeat) */
 .hero:after{
   content:"";
   position:absolute;inset:0;
@@ -133,8 +133,6 @@ body{
   background-size:60px 60px;
   pointer-events:none;
 }
-
-/* Arche : forme en dôme + bordure dorée */
 .arch{
   position:relative;
   margin:0 10px;
@@ -151,7 +149,6 @@ body{
   overflow:hidden;
 }
 .arch:before{
-  /* liseré doré interne */
   content:"";
   position:absolute;inset:8px;
   border:1px solid rgba(245,226,172,.55);
@@ -159,7 +156,6 @@ body{
   pointer-events:none;
 }
 .arch:after{
-  /* reflet lumineux haut */
   content:"";
   position:absolute;
   left:50%;top:-40px;transform:translateX(-50%);
@@ -170,7 +166,6 @@ body{
 }
 .arch>*{position:relative}
 
-/* Emblème central : médaillon octogonal doré avec livre + croissant */
 .emblem{
   width:74px;height:74px;
   margin:0 auto 6px;
@@ -219,7 +214,6 @@ body{
   letter-spacing:.6px;
   color:#f7efd6;
   text-shadow:0 1px 4px rgba(0,0,0,.4);
-  text-transform:none;
 }
 .hero .sub{
   font-size:.74rem;
@@ -229,7 +223,6 @@ body{
   font-weight:600;
 }
 
-/* Petites lanternes décoratives latérales */
 .lantern{
   position:absolute;
   top:14px;
@@ -256,7 +249,7 @@ body{
 }
 
 /* ============================================================
-   BARRE DE PRIÈRE — cartouche encadré d'or
+   BARRE DE PRIÈRE
    ============================================================ */
 .pray{
   margin:14px 10px 0;
@@ -317,7 +310,6 @@ body{
   color:#fff;
   letter-spacing:.3px;
 }
-/* Petite icône soleil/lune au-dessus */
 .pc:before{
   content:"";
   display:block;
@@ -332,7 +324,6 @@ body{
   -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z'/></svg>") center/contain no-repeat;
           mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z'/></svg>") center/contain no-repeat;
 }
-
 .pc.nx{
   background:linear-gradient(180deg, rgba(245,226,172,.22), rgba(201,162,75,.10));
   border:1.5px solid var(--gold);
@@ -370,7 +361,7 @@ body{
 }
 
 /* ============================================================
-   BOUTONS PRINCIPAUX — bandeaux vert foncé dorés (Réglages / Aide)
+   BOUTONS PRINCIPAUX — Réglages / Aide
    ============================================================ */
 #gearbar,#helpbar{
   position:relative;
@@ -394,7 +385,6 @@ body{
   font-family:var(--f-ui);
 }
 #gearbar:before,#helpbar:before{
-  /* motif arabesque très discret */
   content:"";
   position:absolute;inset:0;
   opacity:.07;
@@ -405,7 +395,6 @@ body{
 #gearbar:hover,#helpbar:hover{filter:brightness(1.08)}
 #gearbar:active,#helpbar:active{transform:scale(.985)}
 
-/* Médaillon hex/octo doré à gauche */
 #gearbar .ico,#helpbar .ico{
   flex:none;
   width:44px;height:44px;
@@ -423,7 +412,6 @@ body{
   z-index:1;
   text-shadow:0 1px 2px rgba(0,0,0,.5);
 }
-/* Chevron doré à droite */
 #gearbar:after,#helpbar:after{
   content:"›";
   margin-left:auto;
@@ -434,7 +422,6 @@ body{
   text-shadow:0 1px 2px rgba(0,0,0,.4);
   flex:none;
 }
-/* Texte bilingue */
 #gearbar .bi,
 #helpbar .bi{
   display:flex;
@@ -595,7 +582,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 }
 .w.ok{color:var(--ok)}
 .w.bad{color:#fff;background:var(--bad);box-shadow:0 0 0 3px rgba(214,40,40,.18)}
-.w.miss{color:#fff;background:#e08b2a;box-shadow:0 0 0 3px rgba(224,139,42,.18)}
+.w.miss{color:#fff;background:var(--warn);box-shadow:0 0 0 3px rgba(224,139,42,.18)}
 .w-flash{animation:wflash .5s ease-in-out 2}
 @keyframes wflash{
   0%,100%{box-shadow:0 0 0 3px rgba(214,40,40,.18)}
@@ -769,8 +756,11 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 }
 #fab:hover{box-shadow:0 10px 28px rgba(30,158,84,.5), 0 0 0 3px var(--gold), 0 0 0 5px rgba(12,59,42,.85), 0 0 0 7px var(--goldline)}
 #fab:active{transform:scale(.93)}
+/* 🔧 FIX #12 — États FAB : rouge (actif) et orange (pause) */
 #fab.red{background:radial-gradient(circle at 35% 30%, #e85050 0%, #8a1616 75%)}
 #fab.red:hover{box-shadow:0 10px 28px rgba(184,32,32,.5), 0 0 0 3px var(--gold), 0 0 0 5px rgba(12,59,42,.85), 0 0 0 7px var(--goldline)}
+#fab.paused{background:radial-gradient(circle at 35% 30%, #e8a850 0%, #8a5a16 75%)}
+#fab.paused:hover{box-shadow:0 10px 28px rgba(224,139,42,.5), 0 0 0 3px var(--gold), 0 0 0 5px rgba(12,59,42,.85), 0 0 0 7px var(--goldline)}
 
 #fabmenu{
   position:fixed;
@@ -837,7 +827,6 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   #leftbar button.active{box-shadow:0 0 0 3px rgba(224,196,122,.30), 0 4px 14px rgba(0,0,0,.35)}
 }
 
-/* 👁️ Croix rouge quand le mode mémorisation est actif */
 #lb-eye.active{border-color:var(--bad)}
 #lb-eye.active:after{
   content:"";
@@ -893,7 +882,6 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   *{transition:none!important;animation:none!important}
 }
 
-/* Bandeau hors ligne */
 #offlinebar{
   display:none;
   position:fixed;
@@ -916,7 +904,6 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 <div id="offlinebar">⚠️ Hors ligne — l'écoute et la récitation peuvent être limitées</div>
 
 <header class="hero">
-  <!-- Lanternes décoratives -->
   <div class="lantern l">
     <div class="glow"></div>
     <svg viewBox="0 0 40 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -951,10 +938,8 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   <div class="arch">
     <div class="emblem" aria-hidden="true">
       <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-        <!-- croissant -->
         <path d="M46 14 A16 16 0 0 0 30 38 A13 13 0 0 1 46 14 Z" fill="#0c3b2a" opacity=".92"/>
         <circle cx="43" cy="18" r="2.2" fill="#f5e2ac"/>
-        <!-- livre ouvert -->
         <path d="M8 34 Q16 30 32 34 Q48 30 56 34 L56 50 Q48 46 32 50 Q16 46 8 50 Z" fill="#0c3b2a" stroke="#0c3b2a" stroke-width="2" stroke-linejoin="round"/>
         <path d="M32 34 L32 50" stroke="#f5e2ac" stroke-width="1.6"/>
         <path d="M12 38 Q20 35 29 38" stroke="#f5e2ac" stroke-width="1.4" fill="none"/>
@@ -1123,7 +1108,11 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
       </div>
       <div class="item">
         <b>Bouton flottant rouge 🎤</b>
-        <span>Touchez le menu puis <b>🎤 Réciter</b> pour activer le micro. Le bouton devient rouge et affiche ⏹ pour arrêter la récitation.</span>
+        <span>Touchez le menu puis <b>🎤 Réciter</b> pour activer le micro. Le bouton devient rouge et affiche ⏸ pour mettre en pause.</span>
+      </div>
+      <div class="item">
+        <b>⏸ Pause / ▶ Reprendre</b>
+        <span>Pendant la récitation, touchez le bouton flottant pour <b>mettre en pause</b> (⏸). Touchez-le à nouveau (▶) pour <b>reprendre exactement là où vous étiez</b>. Pour terminer complètement, faites un appui long puis choisissez ⏹.</span>
       </div>
       <div class="item">
         <b>Sensibilité de la correction</b>
@@ -1180,7 +1169,11 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
       </div>
       <div class="item">
         <b>الزر الأحمر العائم 🎤</b>
-        <span>اضغط على القائمة ثم <b>🎤 تلاوة</b> لتفعيل الميكروفون. يصبح الزر أحمر ويعرض ⏹ لإيقاف التلاوة.</span>
+        <span>اضغط على القائمة ثم <b>🎤 تلاوة</b> لتفعيل الميكروفون. يصبح الزر أحمر ويعرض ⏸ للإيقاف المؤقت.</span>
+      </div>
+      <div class="item">
+        <b>⏸ إيقاف مؤقت / ▶ استئناف</b>
+        <span>أثناء التلاوة، اضغط على الزر العائم <b>للإيقاف المؤقت</b> (⏸). اضغط مرة أخرى (▶) <b>للاستئناف من نفس المكان</b>. لإنهاء التلاوة نهائيًا، اضغط مطوّلًا ثم اختر ⏹.</span>
       </div>
       <div class="item">
         <b>حساسية التصحيح</b>
@@ -1418,7 +1411,7 @@ async function requestWakeLock(){
   try{ if("wakeLock"in navigator){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null})} }catch(e){}
 }
 function releaseWakeLock(){try{if(wakeLock){wakeLock.release();wakeLock=null}}catch(e){}}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(playing||recOn))requestWakeLock()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(playing||(recOn&&!recPaused)))requestWakeLock()});
 
 /* ÉCOUTE */
 let curK=0;
@@ -1528,15 +1521,23 @@ function stopListen(){
  updateFab();
 }
 
-/* RÉCITATION */
+/* ============================================================
+   RÉCITATION
+   ============================================================ */
 let pos=0,errAt=-1,lastLen=0,beepedThis=false,allowBism=false,detect=false,detKey="";
 let recRetries=0,recRetryTimer=null,recStoppedByUser=false,lastNoSpeechAt=0;
 const REC_MAX_RETRIES=5;
 let errCount=0,lastErrPos=-1,missCount=0;
+/* 🔧 FIX #12 — État de pause récitation */
+let recPaused=false;
 
 function stopRec(){
+  /* Arrêt complet : réinitialise tout sauf pos/lastLen pour permettre
+     à un prochain startRecite() de repartir à zéro (dans fm-recite). */
   recStoppedByUser=true;
-  recOn=false;releaseWakeLock();
+  recOn=false;
+  recPaused=false;
+  releaseWakeLock();
   if(recRetryTimer){clearTimeout(recRetryTimer);recRetryTimer=null;}
   recRetries=0;
   if(rec){
@@ -1548,9 +1549,14 @@ function stopRec(){
   updateFab();
   updateRecStatus();
 }
+
+/* 🔧 FIX #11 — Affichage du statut "reprise" seulement après ≥3 échecs réels */
 function updateRecStatus(){
   if(!recOn)return;
-  if(recRetryTimer){status("🎤 Micro interrompu — reprise automatique…");}
+  if(recPaused)return;
+  if(recRetryTimer && recRetries >= 3){
+    status("🎤 Micro interrompu — reprise automatique…");
+  }
 }
 
 const setCls=(i,c)=>{const e=$("w"+i);if(e)e.className=c};
@@ -1726,6 +1732,9 @@ async function onDetected(d){
  busy=false;
 }
 
+/* ============================================================
+   🔧 FIX #12 — Démarrage / Pause / Reprise de la récitation
+   ============================================================ */
 function startRecite(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){status("Reconnaissance vocale non supportée : utilisez Chrome, Edge ou Safari.");return}
@@ -1737,7 +1746,9 @@ function startRecite(){
 
  playing=false;audio.pause();
 
+ /* Reset complet de session */
  recStoppedByUser=false;
+ recPaused=false;
  recRetries=0;
  if(recRetryTimer){clearTimeout(recRetryTimer);recRetryTimer=null;}
  missCount=0;
@@ -1760,10 +1771,25 @@ function startRecite(){
    document.querySelectorAll(".w.ok,.w.bad,.w.miss").forEach(e=>{e.classList.remove("ok","bad","miss")});
    document.querySelectorAll(".w.h").forEach(e=>{e.classList.remove("h")});
  }
+ recOn=true;
+ requestWakeLock();
+ status(detect?"🎤 Commencez à réciter, la sourate sera reconnue…":"🎤 Récitez le passage affiché…");
+ launchRecognition();
+ updateFab();
+}
+
+/* Lance une instance SpeechRecognition avec l'état courant (pos, lastLen, etc.) */
+let hadResult=false;
+function launchRecognition(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  const start=()=>{
-  const me=rec=new SR();me.lang="ar-SA";me.continuous=true;me.interimResults=true;lastLen=0;
+  const me=rec=new SR();me.lang="ar-SA";me.continuous=true;me.interimResults=true;
+  hadResult=false;
+
   me.onresult=e=>{
    if(busy||me!==rec)return;
+   if(recPaused)return; /* 🔧 FIX #12 — ne rien traiter en pause */
+   hadResult=true;
    recRetries=0;
    const{R,final}=getWords(e);
    if(detect){const key=R.join(" ");if(key===detKey)return;detKey=key;const d=detectSura(R);if(d)onDetected(d);else status("🎤 Écoute… continuez à réciter");return}
@@ -1786,7 +1812,7 @@ function startRecite(){
     const now=Date.now();
     if(now-lastNoSpeechAt>3000){
      lastNoSpeechAt=now;
-     status("🎤 Silence détecté — récitez à voix haute pour continuer");
+     if(!recPaused) status("🎤 Silence détecté — récitez à voix haute pour continuer");
     }
     return;
    }
@@ -1803,9 +1829,27 @@ function startRecite(){
    status("⚠️ Erreur micro : "+e.error);
   };
 
+  /* 🔧 FIX #11 — Fin de session : distinguer normale vs anormale */
   me.onend=()=>{
    if(me!==rec)return;
    if(recStoppedByUser||!recOn)return;
+   if(recPaused)return; /* 🔧 FIX #12 — ne pas relancer si en pause */
+
+   /* Reprise silencieuse si fin normale (résultat reçu OU premier cycle) */
+   const wasClean = hadResult || recRetries === 0;
+   hadResult = false;
+   if(wasClean){
+     if(recRetryTimer)clearTimeout(recRetryTimer);
+     recRetryTimer=setTimeout(()=>{
+       recRetryTimer=null;
+       if(recOn&&!recStoppedByUser&&!recPaused){
+         if(pos>0)allowBism=false;
+         start();
+       }
+     }, 50);
+     return;
+   }
+
    if(recRetries>=REC_MAX_RETRIES){
     status("🎤 Micro interrompu après plusieurs tentatives. Touchez ⏹ puis 🎤 pour reprendre.");
     stopRec();
@@ -1816,30 +1860,86 @@ function startRecite(){
    if(recRetryTimer)clearTimeout(recRetryTimer);
    recRetryTimer=setTimeout(()=>{
     recRetryTimer=null;
-    if(recOn&&!recStoppedByUser){
+    if(recOn&&!recStoppedByUser&&!recPaused){
      if(pos>0)allowBism=false;
      start();
     }
    },delay);
    updateRecStatus();
   };
-  me.start();
+
+  try{ me.start(); }catch(e){ status("⚠️ Erreur démarrage micro : "+e.message); }
  };
- recOn=true;requestWakeLock();
- status(detect?"🎤 Commencez à réciter, la sourate sera reconnue…":"🎤 Récitez le passage affiché…");
  start();
+}
+
+/* 🔧 FIX #12 — Pause / Reprise de la récitation */
+function pauseRecite(){
+ if(!recOn || recPaused) return;
+ recPaused=true;
+ releaseWakeLock();
+ if(recRetryTimer){clearTimeout(recRetryTimer);recRetryTimer=null;}
+ if(rec){
+   rec.onend=null;rec.onresult=null;rec.onerror=null;
+   try{rec.stop()}catch(e){}
+   rec=null;
+ }
+ status("⏸ Récitation en pause — touchez ▶ pour reprendre");
  updateFab();
 }
 
-/* FAB */
+function resumeRecite(){
+ if(!recOn || !recPaused) return;
+ recPaused=false;
+ recStoppedByUser=false;
+ recRetries=0;
+ lastNoSpeechAt=0;
+ requestWakeLock();
+ status("🎤 Reprise de la récitation…");
+ updateFab();
+ launchRecognition();
+}
+
+/* ============================================================
+   FAB + MENU + APPUI LONG
+   ============================================================ */
 let fabMenuOpen=false;
 let pressTimer=null, longPressFired=false;
 
+/* 🔧 FIX #12 — 4 états du FAB :
+   - 🎤 vert : repos
+   - ⏸ rouge : récitation active / écoute en cours
+   - ▶ orange : en pause (récitation OU écoute)
+*/
 function updateFab(){
   const f=$("fab");
-  if(recOn){ f.classList.add("red"); f.textContent="⏹"; }
-  else if(playing){ f.classList.add("red"); f.textContent=audio.paused?"▶":"⏸"; }
-  else{ f.classList.remove("red"); f.textContent="🎤"; }
+  f.classList.remove("red","paused");
+
+  /* Récitation */
+  if(recOn){
+    if(recPaused){
+      f.classList.add("paused");
+      f.textContent="▶";
+    } else {
+      f.classList.add("red");
+      f.textContent="⏸";
+    }
+  }
+  /* Écoute audio */
+  else if(playing){
+    if(audio.paused){
+      f.classList.add("paused");
+      f.textContent="▶";
+    } else {
+      f.classList.add("red");
+      f.textContent="⏸";
+    }
+  }
+  /* Repos */
+  else {
+    f.textContent="🎤";
+  }
+
   const eye=$("lb-eye");
   if(eye) eye.classList.toggle("hidden", !recOn);
   if(eye) eye.classList.toggle("active", $("memo").checked);
@@ -1857,12 +1957,20 @@ function fabUp(e){
   if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}
   if(longPressFired) return;
 
-  if(recOn){ stopRec(); markActive(null); status("Récitation terminée"); return; }
+  /* 🔧 FIX #12 — Comportement contextuel du tap */
+  /* 1. Récitation active */
+  if(recOn){
+    if(recPaused) resumeRecite();
+    else pauseRecite();
+    return;
+  }
+  /* 2. Écoute audio */
   if(playing){
     if(audio.paused){ userPause=false; requestWakeLock(); audio.play().catch(resumeMsg); }
     else{ userPause=true; releaseWakeLock(); audio.pause(); }
     updateFab(); return;
   }
+  /* 3. Repos : ouvrir/fermer le menu */
   if(fabMenuOpen) closeFabMenu(); else openFabMenu();
 }
 function fabCancel(){
@@ -1878,7 +1986,7 @@ fab.addEventListener("contextmenu",e=>e.preventDefault());
 fab.addEventListener("keydown",e=>{
   if(e.key==="Enter"||e.key===" "){
     e.preventDefault();
-    if(recOn){ stopRec(); markActive(null); status("Récitation terminée"); return; }
+    if(recOn){ recPaused ? resumeRecite() : pauseRecite(); return; }
     if(playing){
       if(audio.paused){ userPause=false; requestWakeLock(); audio.play().catch(resumeMsg); }
       else{ userPause=true; releaseWakeLock(); audio.pause(); }
@@ -1891,7 +1999,7 @@ fab.addEventListener("keydown",e=>{
 $("fm-listen").onclick=()=>{
   closeFabMenu();
   if(!$("sura").value){status("Choisissez d'abord une sourate pour l'écouter");return}
-  stopRec();
+  if(recOn) stopRec();
   audio.pause();playing=false;userPause=false;
   requestWakeLock();
   playing=true;loops=0;
