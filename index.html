@@ -174,7 +174,8 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 #vs-card.live{border-color:var(--pri);box-shadow:0 0 0 2px rgba(22,128,90,.18), var(--sh)}
 #vs-btn{position:relative;width:100%;padding:18px;font-size:1.05rem;font-weight:800;
   background:linear-gradient(135deg,var(--gold),var(--goldline));color:var(--em2);
-  box-shadow:0 6px 20px rgba(185,143,58,.30);display:flex;align-items:center;justify-content:center;gap:10px;flex:none}
+  box-shadow:0 6px 20px rgba(185,143,58,.30);display:flex;align-items:center;justify-content:center;gap:10px;flex:none;
+  transition:font-size .2s}
 #vs-btn:hover{filter:brightness(1.05)}
 #vs-btn.rec{background:linear-gradient(135deg,#e85050,#8a1616);color:#fff;animation:vsPulse 1.6s ease-in-out infinite}
 @keyframes vsPulse{
@@ -1111,6 +1112,22 @@ function stopVoiceSearch(){
 }
 
 /* ============================================================
+   HELPER : AFFICHER STATUT SUR LE BOUTON DORÉ
+   ============================================================ */
+function setGoldButtonText(html){
+  const b=$("vs-btn");
+  if(!b)return;
+  b.innerHTML=html;
+}
+function resetGoldButton(){
+  const b=$("vs-btn");
+  if(!b)return;
+  b.classList.remove("rec");
+  b.innerHTML='<span class="ic">🎤</span> Réciter pour rechercher';
+  $("vs-card").classList.remove("live");
+}
+
+/* ============================================================
    RÉCITATION (moteur)
    ============================================================ */
 function stopRec(){
@@ -1126,9 +1143,8 @@ function stopRec(){
   }
   detect=true;detKey="";
   updateFab();
-  $("vs-btn").classList.remove("rec");
-  $("vs-btn").innerHTML='<span class="ic">🎤</span> Réciter pour rechercher';
-  $("vs-card").classList.remove("live");
+  resetGoldButton();
+  status("");
 }
 const setCls=(i,c)=>{const e=$("w"+i);if(e)e.className=c};
 const okW=i=>{
@@ -1234,7 +1250,9 @@ function scheduleDetect(R){
   const tokens=detectBuffer.split(/\s+/).filter(Boolean);
 
   if(tokens.length<DETECT_MIN_WORDS){
-    status(`🎤 Écoute… (${tokens.length}/${DETECT_MIN_WORDS} mots — continuez à réciter)`);
+    const msg=`🎤 Écoute… ${tokens.length}/${DETECT_MIN_WORDS} mots`;
+    status(msg);
+    setGoldButtonText(`<span class="ic">🎤</span> ${tokens.length}/${DETECT_MIN_WORDS} mots — récitez…`);
     return;
   }
 
@@ -1249,6 +1267,7 @@ function scheduleDetect(R){
     const res=searchVerses(queryText,5);
     if(res.length===0){
       status(`🎤 Écoute… (${tokens.length} mots — aucune correspondance, continuez)`);
+      setGoldButtonText(`<span class="ic">🎤</span> ${tokens.length} mots — continuez…`);
       return;
     }
 
@@ -1261,6 +1280,7 @@ function scheduleDetect(R){
     }
 
     status(`🎤 Écoute… (${tokens.length} mots — candidat ${Math.round(bestScore*100)}%)`);
+    setGoldButtonText(`<span class="ic">🎤</span> ${tokens.length} mots — ${Math.round(bestScore*100)}%`);
   },260);
 }
 
@@ -1293,6 +1313,7 @@ async function onDetected(best){
   for(let i=before;i<pos;i++)okW(i);
 
   status(`✅ Sourate reconnue : ${suras[v.s-1].englishName} (${v.s}:${v.a}) — continuez`);
+  setGoldButtonText(`<span class="ic">⏹</span> ${suras[v.s-1].englishName} · récitez…`);
   busy=false;
 }
 
@@ -1347,9 +1368,17 @@ function startRecite(){
       if(pos>=words.length){stopRec();status("✅ Passage terminé");return}
       const pct=Math.min(100,Math.round(pos/words.length*100));
       if(sensVal===0){
-        status(`🎤 Récitez… ${pct}% (${pos}/${words.length})`+(missCount?` — ${missCount} mot(s) omis`:" — sans correction"));
+        const msg=`🎤 Récitez… ${pct}% (${pos}/${words.length})`+(missCount?` — ${missCount} mot(s) omis`:" — sans correction");
+        status(msg);
+        setGoldButtonText(`<span class="ic">⏹</span> ${pct}% — ${pos}/${words.length} mots`);
+      } else if(errAt>=0){
+        const msg="❌ Répétez le mot en rouge pour continuer";
+        status(msg);
+        setGoldButtonText(`<span class="ic">⏹</span> ❌ Répétez le mot en rouge`);
       } else {
-        status(errAt>=0?"❌ Répétez le mot en rouge pour continuer":`🎤 Récitez… ${pct}% (${pos}/${words.length})`);
+        const msg=`🎤 Récitez… ${pct}% (${pos}/${words.length})`;
+        status(msg);
+        setGoldButtonText(`<span class="ic">⏹</span> ${pct}% — ${pos}/${words.length} mots`);
       }
       if(final)beepedThis=false;
     };
@@ -1470,7 +1499,7 @@ $("vs-btn").onclick=e=>{
   hint();
   startRecite();
   $("vs-btn").classList.add("rec");
-  $("vs-btn").innerHTML='<span class="ic">⏹</span> Arrêter la récitation';
+  $("vs-btn").innerHTML='<span class="ic">⏹</span> 0/10 mots — récitez…';
   $("vs-card").classList.add("live");
 };
 
@@ -1488,21 +1517,16 @@ function syncListenButton(){
 
 $("vs-listen-btn").onclick=e=>{
   e.preventDefault();
-  /* Si écoute en cours → arrêter */
   if(playing){
     stopListen();
     return;
   }
-  /* Il faut une sourate sélectionnée */
   if(!$("sura").value){
     status("Choisissez d'abord une sourate dans le menu ci-dessous.");
-    /* On laisse l'utilisateur choisir, mais on peut aussi faire défiler */
     $("sura").focus();
     return;
   }
-  /* Stopper récitation si active */
   if(recOn)stopRec();
-  /* Lancer l'écoute */
   render();
   document.querySelectorAll(".w.h").forEach(e=>e.classList.remove("h"));
   requestWakeLock();playing=true;userPause=false;loops=0;audioFailStreak=0;
@@ -1517,7 +1541,6 @@ $("vs-listen-btn").onclick=e=>{
 function updateFab(){
   const f=$("fab");
   if(recOn){
-    /* Pendant la récitation : bouton Pause/Lecture (le micro reste actif, donc état visuel orange) */
     f.classList.add("red");
     f.textContent="⏸";
     f.setAttribute("aria-label","Pause / Lecture (récitation en cours)");
@@ -1536,7 +1559,6 @@ function updateFab(){
 }
 
 function togglePausePlay(){
-  /* 1. Si écoute audio en cours : pause/lecture audio */
   if(playing){
     if(audio.paused){
       userPause=false;requestWakeLock();
@@ -1548,23 +1570,23 @@ function togglePausePlay(){
     updateFab();
     return;
   }
-  /* 2. Si récitation en cours : pause/lecture du micro */
   if(recOn){
     if(rec){
       try{
         if(rec.__paused){
           rec.start();
           rec.__paused=false;
+          setGoldButtonText('<span class="ic">⏹</span> Reprise…');
         } else {
           rec.stop();
           rec.__paused=true;
+          setGoldButtonText('<span class="ic">⏹</span> ⏸ Pause');
         }
       }catch(_){}
     }
     updateFab();
     return;
   }
-  /* 3. Sinon : rien, on n'ouvre plus de menu */
   status("Touchez ▶ Écouter la sourate ou 🎤 Réciter pour démarrer.");
 }
 
