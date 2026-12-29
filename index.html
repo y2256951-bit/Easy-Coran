@@ -1140,7 +1140,7 @@ function stopRec(){
     rec=null;
   }
   detect=true;detKey="";
-  resetDetectState();   /* <-- vidage du buffer UNIQUEMENT à l'arrêt complet */
+  resetDetectState();
   updateFab();
   resetGoldButton();
   status("");
@@ -1225,12 +1225,16 @@ function getWords(e){
 }
 
 /* ============================================================
-   DÉTECTION DE SOURATE — ATTENDRE ≥10 MOTS (compteur cumulatif)
+   DÉTECTION DE SOURATE — ATTENDRE ≥10 MOTS (fenêtre fixe, compteur cumulatif)
    ============================================================ */
 let detectTimer=null;
 let detectBuffer="";
 let detectLastResult=null;
 const DETECT_MIN_WORDS=10;
+const DETECT_WINDOW=10;      // fenêtre de recherche fixe : 10 mots
+const DETECT_FORCE_WORDS=15; // au-delà : forcer la détection
+const DETECT_SCORE_MIN=0.50; // seuil normal
+const DETECT_SCORE_FORCE=0.40;// seuil quand on force
 
 function resetDetectState(){
   detectBuffer="";
@@ -1239,9 +1243,6 @@ function resetDetectState(){
   if(detectTimer){clearTimeout(detectTimer);detectTimer=null}
 }
 
-/* Cumule les nouveaux mots dans le buffer en évitant les doublons de fin
-   (quand le navigateur redémarre la reconnaissance, il réenvoie parfois
-   les derniers mots déjà vus). */
 function appendToDetectBuffer(newTokens){
   if(!newTokens||!newTokens.length)return;
   if(!detectBuffer){
@@ -1249,7 +1250,6 @@ function appendToDetectBuffer(newTokens){
     return;
   }
   const prevTokens=detectBuffer.split(/\s+/).filter(Boolean);
-  /* Trouver la plus longue overlap entre la fin de prevTokens et le début de newTokens */
   let overlap=0;
   for(let len=Math.min(prevTokens.length,newTokens.length);len>0;len--){
     let same=true;
@@ -1274,8 +1274,9 @@ function scheduleDetect(R){
     return;
   }
 
-  let queryText=detectBuffer;
-  if(tokens.length>14)queryText=tokens.slice(-14).join(" ");
+  /* Fenêtre de recherche fixe sur les 10 derniers mots (évite que le score chute) */
+  const windowTokens=tokens.slice(-DETECT_WINDOW);
+  const queryText=windowTokens.join(" ");
 
   if(detectTimer)clearTimeout(detectTimer);
   detectTimer=setTimeout(()=>{
@@ -1283,17 +1284,29 @@ function scheduleDetect(R){
     if(busy||!detect||!recOn)return;
 
     const res=searchVerses(queryText,5);
+    const shouldForce=tokens.length>=DETECT_FORCE_WORDS;
     if(res.length===0){
-      status(`🎤 Écoute… (${tokens.length} mots — aucune correspondance, continuez)`);
-      setGoldButtonText(`<span class="ic">🎤</span> ${tokens.length} mots — continuez…`);
+      if(shouldForce){
+        /* Rien trouvé même en forçant : on continue d'écouter mais on affiche */
+        status(`🎤 Écoute… (${tokens.length} mots — aucune correspondance)`);
+        setGoldButtonText(`<span class="ic">🎤</span> ${tokens.length} mots — continuez…`);
+      } else {
+        status(`🎤 Écoute… (${tokens.length} mots — aucune correspondance, continuez)`);
+        setGoldButtonText(`<span class="ic">🎤</span> ${tokens.length} mots — continuez…`);
+      }
       return;
     }
 
     const best=res[0];
     const bestScore=best.score;
 
-    if(bestScore>=0.55){
-      onDetected(best);
+    if(bestScore>=DETECT_SCORE_MIN){
+      onDetected(best,queryText);
+      return;
+    }
+
+    if(shouldForce&&bestScore>=DETECT_SCORE_FORCE){
+      onDetected(best,queryText);
       return;
     }
 
@@ -1302,7 +1315,7 @@ function scheduleDetect(R){
   },260);
 }
 
-async function onDetected(best){
+async function onDetected(best,queryText){
   busy=true;detect=false;
   resetDetectState();
   const v=best.v;
@@ -1321,7 +1334,7 @@ async function onDetected(best){
   beepedThis=false;
 
   const detectedWords=v.w.length;
-  const queryWords=(best.rawQuery||"").split(/\s+/).filter(Boolean).length;
+  const queryWords=(queryText||"").split(/\s+/).filter(Boolean).length;
   if(queryWords>0&&detectedWords>0){
     const advance=Math.min(detectedWords,Math.max(1,Math.round(detectedWords*(queryWords/detectedWords))));
     const safeAdvance=Math.min(advance,detectedWords-1);
@@ -1356,7 +1369,7 @@ function startRecite(){
     loadQ().catch(()=>{status("Impossible de charger le Coran")});
     hint();
     pos=0;errAt=-1;lastLen=0;beepedThis=false;detKey="";allowBism=false;
-    resetDetectState();   /* au démarrage d'une nouvelle session : on part de zéro */
+    resetDetectState();
   } else {
     pos=0;errAt=-1;lastLen=0;beepedThis=false;detKey="";
     allowBism=(ayat[0]===1&&+$("sura").value!==1);
