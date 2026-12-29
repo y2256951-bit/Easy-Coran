@@ -559,7 +559,7 @@ let busy=false,detect=false,detKey="";
 let pos=0,errAt=-1,lastLen=0,beepedThis=false,allowBism=false;
 let errCount=0,lastErrPos=-1,missCount=0;
 let recRetries=0,recRetryTimer=null,recStoppedByUser=false,lastNoSpeechAt=0;
-const REC_MAX_RETRIES=8;
+const REC_MAX_RETRIES=20;
 const audio=new Audio();
 const pre=new Audio();pre.preload="auto";
 const wa=new Audio();
@@ -1140,6 +1140,7 @@ function stopRec(){
     rec=null;
   }
   detect=true;detKey="";
+  resetDetectState();   /* <-- vidage du buffer UNIQUEMENT à l'arrêt complet */
   updateFab();
   resetGoldButton();
   status("");
@@ -1224,7 +1225,7 @@ function getWords(e){
 }
 
 /* ============================================================
-   DÉTECTION DE SOURATE — ATTENDRE ≥10 MOTS
+   DÉTECTION DE SOURATE — ATTENDRE ≥10 MOTS (compteur cumulatif)
    ============================================================ */
 let detectTimer=null;
 let detectBuffer="";
@@ -1238,13 +1239,33 @@ function resetDetectState(){
   if(detectTimer){clearTimeout(detectTimer);detectTimer=null}
 }
 
+/* Cumule les nouveaux mots dans le buffer en évitant les doublons de fin
+   (quand le navigateur redémarre la reconnaissance, il réenvoie parfois
+   les derniers mots déjà vus). */
+function appendToDetectBuffer(newTokens){
+  if(!newTokens||!newTokens.length)return;
+  if(!detectBuffer){
+    detectBuffer=newTokens.join(" ");
+    return;
+  }
+  const prevTokens=detectBuffer.split(/\s+/).filter(Boolean);
+  /* Trouver la plus longue overlap entre la fin de prevTokens et le début de newTokens */
+  let overlap=0;
+  for(let len=Math.min(prevTokens.length,newTokens.length);len>0;len--){
+    let same=true;
+    for(let k=0;k<len;k++){
+      if(sim(prevTokens[prevTokens.length-len+k],newTokens[k])<0.7){same=false;break}
+    }
+    if(same){overlap=len;break}
+  }
+  const toAdd=newTokens.slice(overlap);
+  if(toAdd.length)detectBuffer+=" "+toAdd.join(" ");
+}
+
 function scheduleDetect(R){
   if(!R.length)return;
-  const newText=R.join(" ").trim();
-  if(!newText)return;
-  if(newText===detectBuffer)return;
-  detectBuffer=newText;
-
+  appendToDetectBuffer(R);
+  detKey=detectBuffer;
   const tokens=detectBuffer.split(/\s+/).filter(Boolean);
 
   if(tokens.length<DETECT_MIN_WORDS){
@@ -1335,7 +1356,7 @@ function startRecite(){
     loadQ().catch(()=>{status("Impossible de charger le Coran")});
     hint();
     pos=0;errAt=-1;lastLen=0;beepedThis=false;detKey="";allowBism=false;
-    resetDetectState();
+    resetDetectState();   /* au démarrage d'une nouvelle session : on part de zéro */
   } else {
     pos=0;errAt=-1;lastLen=0;beepedThis=false;detKey="";
     allowBism=(ayat[0]===1&&+$("sura").value!==1);
@@ -1360,8 +1381,10 @@ function startRecite(){
       if(detect){scheduleDetect(R);return}
       const sensVal=+$("sens").value;
       if(sensVal===0||final)advance(R,final);
-      const el=$("w"+Math.min(pos,words.length-1));
-      if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
+      if(final){
+        const el=$("w"+Math.min(pos,words.length-1));
+        if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
+      }
       if(pos>=words.length){stopRec();status("✅ Passage terminé");return}
       const pct=Math.min(100,Math.round(pos/words.length*100));
       if(sensVal===0){
@@ -1396,7 +1419,7 @@ function startRecite(){
         stopRec();return;
       }
       recRetries++;
-      const delay=Math.min(2000,250*recRetries);
+      const delay=Math.min(1500,200+80*recRetries);
       if(recRetryTimer)clearTimeout(recRetryTimer);
       recRetryTimer=setTimeout(()=>{
         recRetryTimer=null;
