@@ -5,180 +5,358 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Apprendre le Coran</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#16805a">
+<meta name="theme-color" content="#0c3b2a">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hafd">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   PALETTE & BASES
+   PALETTE & BASES — ISLAMIC LUXE (émeraude + or)
    ============================================================ */
 :root{
-  --bg:#f5f3ec;
-  --bg2:#efece2;
+  --bg:#f3efe4;
+  --bg2:#ece6d7;
   --card:#ffffff;
-  --tx:#1b2a23;
+  --tx:#17251e;
   --tx2:#2c3a33;
   --mut:#6a7a72;
+
+  --em:#0c3b2a;        /* émeraude profond */
+  --em2:#0a2f21;
+  --em3:#124d37;
+  --em4:#1c6b4c;
+
+  --gold:#c9a24b;
+  --gold2:#e0c47a;
+  --gold3:#f5e2ac;
+  --goldline:#b98f3a;
+
   --pri:#16805a;
   --pri2:#0e5c40;
   --pri3:#2a9d74;
-  --gold:#c9a24b;
-  --gold2:#e0c47a;
-  --bd:#e6e2d6;
-  --bd2:#d9d4c4;
   --ok:#16805a;
   --bad:#d62828;
   --cur:#fff2bf;
+
+  --bd:#e2dac6;
+  --bd2:#d4c9ad;
   --sh:0 4px 18px rgba(14,60,42,.08);
-  --sh2:0 8px 28px rgba(14,60,42,.12);
-  --r:20px;
+  --sh2:0 10px 30px rgba(14,60,42,.16);
+  --shgold:0 6px 20px rgba(185,143,58,.35);
+
+  --r:18px;
   --r2:14px;
+
+  --f-ui:'Cairo',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-ar:'Amiri','Scheherazade New','Traditional Arabic',serif;
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --bg:#0d1411;
-    --bg2:#131b17;
-    --card:#18231d;
+    --bg:#0a120e;
+    --bg2:#101a15;
+    --card:#13201a;
     --tx:#eaf1eb;
     --tx2:#d6e0d9;
     --mut:#94a69c;
+    --em:#0f3d2c;
+    --em2:#0a2619;
+    --em3:#14503a;
+    --em4:#1c6b4c;
+    --gold:#d8b45e;
+    --gold2:#e8c878;
+    --gold3:#f5e2ac;
+    --goldline:#a8812f;
     --pri:#3fb386;
     --pri2:#1f7a57;
     --pri3:#57c79a;
-    --gold:#d8b45e;
-    --gold2:#e8c878;
-    --bd:#26352d;
-    --bd2:#324239;
     --ok:#4cc38a;
     --bad:#ff5d5d;
     --cur:#3a3a1c;
+    --bd:#26352d;
+    --bd2:#324239;
     --sh:0 4px 18px rgba(0,0,0,.35);
     --sh2:0 8px 28px rgba(0,0,0,.45);
+    --shgold:0 6px 20px rgba(0,0,0,.45);
   }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{
   margin:0 auto;
-  background:var(--bg);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(201,162,75,.07), transparent 40%),
+    radial-gradient(circle at 100% 100%, rgba(12,59,42,.06), transparent 45%),
+    var(--bg);
   color:var(--tx);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-family:var(--f-ui);
   padding:0 14px 130px;
-  max-width:720px;
+  max-width:760px;
   line-height:1.5;
   -webkit-font-smoothing:antialiased;
+  font-weight:600;
 }
 ::selection{background:rgba(201,162,75,.35)}
 
 /* ============================================================
-   HERO
+   HERO ARCHÉ ISLAMIQUE
    ============================================================ */
 .hero{
   position:relative;
   margin:0 -14px 18px;
-  padding:22px 18px 24px;
+  padding:0 0 18px;
   text-align:center;
   color:#fff;
-  background:
-    radial-gradient(circle at 15% 15%, rgba(255,255,255,.10) 0 40%, transparent 41%),
-    radial-gradient(circle at 85% 85%, rgba(255,255,255,.07) 0 38%, transparent 39%),
-    linear-gradient(150deg,#0b4a34 0%,#12694a 45%,#1e8a63 100%);
-  border-radius:0 0 32px 32px;
-  box-shadow:0 10px 34px rgba(14,60,42,.28);
   overflow:hidden;
+  isolation:isolate;
 }
+/* Fond émeraude + motifs arabesques subtils */
 .hero:before{
   content:"";
   position:absolute;inset:0;
-  opacity:.12;
   background:
-    radial-gradient(circle at 20% 30%,#fff 0 1.5px,transparent 2.5px) 0 0/30px 30px,
-    radial-gradient(circle at 70% 70%,#fff 0 1.5px,transparent 2.5px) 15px 15px/30px 30px;
-  pointer-events:none;
+    radial-gradient(circle at 50% 0%, rgba(224,196,122,.18), transparent 55%),
+    radial-gradient(circle at 15% 30%, rgba(245,226,172,.10), transparent 40%),
+    radial-gradient(circle at 85% 30%, rgba(245,226,172,.10), transparent 40%),
+    linear-gradient(180deg, #0a2f21 0%, #0c3b2a 45%, #0f4a35 100%);
+  z-index:-2;
 }
+/* Motif arabesque en SVG inline (repeat) */
 .hero:after{
   content:"";
-  position:absolute;
-  left:50%;bottom:-40px;
-  width:180px;height:80px;
-  transform:translateX(-50%);
-  background:radial-gradient(ellipse at center, rgba(246,227,168,.35), transparent 70%);
-  filter:blur(8px);
+  position:absolute;inset:0;
+  opacity:.10;
+  z-index:-1;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'><g fill='none' stroke='%23f5e2ac' stroke-width='1'><path d='M30 0 L60 30 L30 60 L0 30 Z'/><circle cx='30' cy='30' r='12'/><path d='M30 12 L42 30 L30 48 L18 30 Z'/></g></svg>");
+  background-size:60px 60px;
   pointer-events:none;
 }
-.hero>*{position:relative}
+
+/* Arche : forme en dôme + bordure dorée */
+.arch{
+  position:relative;
+  margin:0 10px;
+  padding:22px 14px 22px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(245,226,172,.16), transparent 60%),
+    linear-gradient(180deg, #0c3b2a 0%, #0a2f21 100%);
+  border:2px solid var(--goldline);
+  border-radius:180px 180px 26px 26px;
+  box-shadow:
+    inset 0 0 0 3px rgba(245,226,172,.25),
+    inset 0 0 40px rgba(0,0,0,.35),
+    0 10px 30px rgba(0,0,0,.28);
+  overflow:hidden;
+}
+.arch:before{
+  /* liseré doré interne */
+  content:"";
+  position:absolute;inset:8px;
+  border:1px solid rgba(245,226,172,.55);
+  border-radius:174px 174px 20px 20px;
+  pointer-events:none;
+}
+.arch:after{
+  /* reflet lumineux haut */
+  content:"";
+  position:absolute;
+  left:50%;top:-40px;transform:translateX(-50%);
+  width:80%;height:120px;
+  background:radial-gradient(ellipse at center, rgba(245,226,172,.35), transparent 70%);
+  filter:blur(6px);
+  pointer-events:none;
+}
+.arch>*{position:relative}
+
+/* Emblème central : médaillon octogonal doré avec livre + croissant */
+.emblem{
+  width:74px;height:74px;
+  margin:0 auto 6px;
+  display:flex;align-items:center;justify-content:center;
+  background:
+    radial-gradient(circle at 50% 40%, var(--gold3), var(--gold) 55%, var(--goldline) 100%);
+  border-radius:50%;
+  box-shadow:
+    0 0 0 3px rgba(245,226,172,.35),
+    0 0 0 5px rgba(12,59,42,.9),
+    0 0 0 7px var(--goldline),
+    0 6px 18px rgba(0,0,0,.4);
+  position:relative;
+}
+.emblem svg{width:46px;height:46px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.emblem:before,
+.emblem:after{
+  content:"";
+  position:absolute;
+  width:10px;height:10px;
+  background:var(--gold);
+  transform:rotate(45deg);
+  box-shadow:0 0 0 1.5px var(--goldline);
+}
+.emblem:before{left:-4px;top:50%;margin-top:-5px}
+.emblem:after{right:-4px;top:50%;margin-top:-5px}
+
 .hero .ar{
-  font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;
-  font-size:2.7rem;
-  line-height:1.3;
-  color:#f6e3a8;
-  text-shadow:0 2px 10px rgba(0,0,0,.3);
+  font-family:var(--f-ar);
+  font-size:2.9rem;
+  line-height:1.15;
+  color:var(--gold3);
+  text-shadow:
+    0 1px 0 var(--goldline),
+    0 2px 10px rgba(0,0,0,.55),
+    0 0 22px rgba(245,226,172,.35);
   letter-spacing:.5px;
+  margin:4px 0 2px;
+  font-weight:700;
 }
 .hero h1{
-  font-size:1.4rem;
-  margin:6px 0 2px;
+  font-family:var(--f-ui);
+  font-size:1.15rem;
+  margin:2px 0 4px;
   font-weight:800;
-  letter-spacing:.3px;
+  letter-spacing:.6px;
+  color:#f7efd6;
+  text-shadow:0 1px 4px rgba(0,0,0,.4);
+  text-transform:none;
 }
 .hero .sub{
-  font-size:.82rem;
-  opacity:.82;
-  letter-spacing:.2px;
+  font-size:.74rem;
+  opacity:.85;
+  letter-spacing:.4px;
+  color:#e7d9ae;
+  font-weight:600;
 }
 
-/* Barre de prière */
-.pray{
-  margin-top:16px;
-  background:rgba(255,255,255,.13);
-  border:1px solid rgba(255,255,255,.22);
-  border-radius:20px;
-  padding:10px 10px 8px;
-  text-align:center;
-  backdrop-filter:blur(6px);
-  -webkit-backdrop-filter:blur(6px);
+/* Petites lanternes décoratives latérales */
+.lantern{
+  position:absolute;
+  top:14px;
+  width:34px;height:74px;
+  pointer-events:none;
+  z-index:2;
+  filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));
 }
-.prow{display:flex;gap:5px}
+.lantern.l{left:6px}
+.lantern.r{right:6px}
+.lantern svg{width:100%;height:100%}
+.lantern .glow{
+  position:absolute;
+  left:50%;top:50%;transform:translate(-50%,-50%);
+  width:34px;height:34px;
+  background:radial-gradient(circle, rgba(255,214,120,.85), rgba(255,214,120,0) 70%);
+  border-radius:50%;
+  animation:pglow 3.2s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes pglow{
+  0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.9)}
+  50%    {opacity:.95;transform:translate(-50%,-50%) scale(1.08)}
+}
+
+/* ============================================================
+   BARRE DE PRIÈRE — cartouche encadré d'or
+   ============================================================ */
+.pray{
+  margin:14px 10px 0;
+  background:
+    linear-gradient(180deg, rgba(12,59,42,.95), rgba(10,47,33,.98));
+  border:1.5px solid var(--goldline);
+  border-radius:22px;
+  padding:12px 10px 10px;
+  text-align:center;
+  box-shadow:
+    inset 0 0 0 1px rgba(245,226,172,.18),
+    0 6px 18px rgba(0,0,0,.30);
+  position:relative;
+}
+.pray:before{
+  content:"";
+  position:absolute;inset:4px;
+  border:1px solid rgba(245,226,172,.25);
+  border-radius:18px;
+  pointer-events:none;
+}
+.prow{display:flex;gap:5px;position:relative}
 .pc{
   flex:1;
-  padding:7px 3px;
-  border-radius:12px;
-  font-size:.68rem;
+  padding:8px 3px 6px;
+  border-radius:14px;
+  font-size:.62rem;
   color:#eafaf2;
-  transition:background .2s;
+  transition:background .25s, box-shadow .25s;
+  position:relative;
+  border:1px solid transparent;
 }
 .pc b{
   display:block;
-  font-family:"Amiri","Scheherazade New",serif;
-  font-size:1.05rem;
-  color:#f6e3a8;
-  font-weight:400;
-  line-height:1.2;
+  font-family:var(--f-ar);
+  font-size:1.08rem;
+  color:var(--gold3);
+  font-weight:700;
+  line-height:1.1;
+  margin-bottom:1px;
+  text-shadow:0 1px 3px rgba(0,0,0,.4);
 }
-.pc span{display:block;opacity:.75;font-size:.62rem;letter-spacing:.3px;text-transform:uppercase}
+.pc span{
+  display:block;
+  opacity:.72;
+  font-size:.56rem;
+  letter-spacing:.6px;
+  text-transform:uppercase;
+  font-weight:700;
+  margin-bottom:2px;
+}
 .pc i{
   display:block;
   font-style:normal;
-  font-weight:700;
-  font-size:.85rem;
+  font-weight:800;
+  font-size:.86rem;
   font-variant-numeric:tabular-nums;
-  margin-top:2px;
   color:#fff;
+  letter-spacing:.3px;
 }
+/* Petite icône soleil/lune au-dessus */
+.pc:before{
+  content:"";
+  display:block;
+  width:14px;height:14px;
+  margin:0 auto 3px;
+  opacity:.85;
+  background-color:var(--gold2);
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='4.2' fill='black'/><g stroke='black' stroke-width='2' stroke-linecap='round'><line x1='12' y1='2' x2='12' y2='4'/><line x1='12' y1='20' x2='12' y2='22'/><line x1='2' y1='12' x2='4' y2='12'/><line x1='20' y1='12' x2='22' y2='12'/><line x1='4.9' y1='4.9' x2='6.3' y2='6.3'/><line x1='17.7' y1='17.7' x2='19.1' y2='19.1'/><line x1='4.9' y1='19.1' x2='6.3' y2='17.7'/><line x1='17.7' y1='6.3' x2='19.1' y2='4.9'/></g></svg>") center/contain no-repeat;
+          mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='4.2' fill='black'/><g stroke='black' stroke-width='2' stroke-linecap='round'><line x1='12' y1='2' x2='12' y2='4'/><line x1='12' y1='20' x2='12' y2='22'/><line x1='2' y1='12' x2='4' y2='12'/><line x1='20' y1='12' x2='22' y2='12'/><line x1='4.9' y1='4.9' x2='6.3' y2='6.3'/><line x1='17.7' y1='17.7' x2='19.1' y2='19.1'/><line x1='4.9' y1='19.1' x2='6.3' y2='17.7'/><line x1='17.7' y1='6.3' x2='19.1' y2='4.9'/></g></svg>") center/contain no-repeat;
+}
+.pc:nth-child(5):before{
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z'/></svg>") center/contain no-repeat;
+          mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z'/></svg>") center/contain no-repeat;
+}
+
 .pc.nx{
-  background:rgba(246,227,168,.24);
-  outline:1px solid rgba(246,227,168,.85);
-  box-shadow:0 0 0 3px rgba(246,227,168,.12);
+  background:linear-gradient(180deg, rgba(245,226,172,.22), rgba(201,162,75,.10));
+  border:1.5px solid var(--gold);
+  box-shadow:
+    0 0 0 2px rgba(245,226,172,.14),
+    inset 0 0 14px rgba(245,226,172,.18),
+    0 4px 12px rgba(0,0,0,.30);
 }
+.pc.nx b{color:#fff}
+.pc.nx i{color:var(--gold3)}
+
 .pinfo{
   display:flex;justify-content:space-between;gap:8px;
-  font-size:.78rem;
+  font-size:.72rem;
   margin-top:10px;
-  color:#f6f0dc;
+  padding-top:8px;
+  border-top:1px solid rgba(245,226,172,.18);
+  color:#e7d9ae;
+  align-items:center;
 }
-#pnext{font-weight:600}
-#ptz{opacity:.75;font-variant-numeric:tabular-nums}
+#pnext{font-weight:700}
+#pnext:before{content:"🕐 ";opacity:.85}
+#ptz{opacity:.85;font-variant-numeric:tabular-nums;font-weight:600}
+#ptz:before{content:"📍 "}
 .pray select{
   margin-top:8px;
   padding:6px 10px;
@@ -188,38 +366,106 @@ body{
   border:0;
   border-radius:10px;
   width:auto;
+  font-family:var(--f-ui);
 }
 
 /* ============================================================
-   BOUTONS PRINCIPAUX
+   BOUTONS PRINCIPAUX — bandeaux vert foncé dorés (Réglages / Aide)
    ============================================================ */
 #gearbar,#helpbar{
-  display:flex;align-items:center;justify-content:center;gap:10px;
+  position:relative;
+  display:flex;align-items:center;
+  gap:12px;
   width:100%;
-  padding:14px 16px;
-  margin:0 0 12px;
+  padding:12px 14px 12px 12px;
+  margin:0 0 10px;
   color:#fff;
-  font-weight:700;
-  font-size:.95rem;
-  border:0;
+  border:1.5px solid var(--goldline);
   border-radius:16px;
   cursor:pointer;
-  letter-spacing:.3px;
+  text-align:left;
+  background:
+    linear-gradient(135deg, #0c3b2a 0%, #0a2f21 60%, #0f4a35 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(245,226,172,.18),
+    0 6px 16px rgba(0,0,0,.22);
   transition:transform .12s ease, box-shadow .2s ease, filter .2s;
+  overflow:hidden;
+  font-family:var(--f-ui);
 }
-#gearbar{
-  background:linear-gradient(135deg,#e04646,#b82020);
-  box-shadow:0 6px 18px rgba(184,32,32,.30);
+#gearbar:before,#helpbar:before{
+  /* motif arabesque très discret */
+  content:"";
+  position:absolute;inset:0;
+  opacity:.07;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><g fill='none' stroke='%23f5e2ac' stroke-width='1'><path d='M20 0 L40 20 L20 40 L0 20 Z'/><circle cx='20' cy='20' r='7'/></g></svg>");
+  background-size:40px 40px;
+  pointer-events:none;
 }
-#gearbar:hover{filter:brightness(1.05)}
-#gearbar:active{transform:scale(.98)}
-#helpbar{
-  background:linear-gradient(135deg,#3d84e8,#1f57b8);
-  box-shadow:0 6px 18px rgba(31,87,184,.30);
+#gearbar:hover,#helpbar:hover{filter:brightness(1.08)}
+#gearbar:active,#helpbar:active{transform:scale(.985)}
+
+/* Médaillon hex/octo doré à gauche */
+#gearbar .ico,#helpbar .ico{
+  flex:none;
+  width:44px;height:44px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.15rem;
+  color:var(--gold3);
+  background:
+    radial-gradient(circle at 50% 35%, #14503a 0%, #0a2f21 80%);
+  clip-path:polygon(50% 0%, 85% 12%, 100% 50%, 85% 88%, 50% 100%, 15% 88%, 0% 50%, 15% 12%);
+  box-shadow:
+    inset 0 0 0 2px var(--gold),
+    inset 0 0 0 4px rgba(12,59,42,.9),
+    inset 0 0 0 5px var(--goldline);
+  position:relative;
+  z-index:1;
+  text-shadow:0 1px 2px rgba(0,0,0,.5);
 }
-#helpbar:hover{filter:brightness(1.05)}
-#helpbar:active{transform:scale(.98)}
-#gearbar .ico,#helpbar .ico{font-size:1.2rem}
+/* Chevron doré à droite */
+#gearbar:after,#helpbar:after{
+  content:"›";
+  margin-left:auto;
+  font-size:1.6rem;
+  line-height:1;
+  color:var(--gold2);
+  font-weight:300;
+  text-shadow:0 1px 2px rgba(0,0,0,.4);
+  flex:none;
+}
+/* Texte bilingue */
+#gearbar .bi,
+#helpbar .bi{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  line-height:1.15;
+  gap:2px;
+  position:relative;
+  z-index:1;
+  min-width:0;
+}
+#gearbar .bi .ar,
+#helpbar .bi .ar{
+  font-family:var(--f-ar);
+  font-size:1.1rem;
+  font-weight:700;
+  color:var(--gold3);
+  letter-spacing:.3px;
+  text-shadow:0 1px 3px rgba(0,0,0,.5);
+  order:1;
+}
+#gearbar .bi .fr,
+#helpbar .bi .fr{
+  font-family:var(--f-ui);
+  font-size:.78rem;
+  font-weight:700;
+  color:#e9dfc4;
+  letter-spacing:.3px;
+  order:2;
+}
 
 /* ============================================================
    CARTES
@@ -245,11 +491,12 @@ body{
   border-radius:2px;
 }
 .sect{
+  font-family:var(--f-ui);
   font-size:.72rem;
   font-weight:800;
   letter-spacing:.1em;
   text-transform:uppercase;
-  color:var(--gold);
+  color:var(--goldline);
   margin:16px 0 6px;
 }
 .sect:first-child{margin-top:0}
@@ -258,11 +505,12 @@ body{
    CHAMPS
    ============================================================ */
 label{
+  font-family:var(--f-ui);
   font-size:.8rem;
   color:var(--mut);
   display:block;
   margin:12px 0 6px;
-  font-weight:600;
+  font-weight:700;
   letter-spacing:.2px;
 }
 select,input{
@@ -272,8 +520,9 @@ select,input{
   border:1.5px solid var(--bd);
   background:var(--bg2);
   color:var(--tx);
-  font-size:1rem;
-  font-family:inherit;
+  font-size:.95rem;
+  font-family:var(--f-ui);
+  font-weight:600;
   transition:border-color .2s, background .2s, box-shadow .2s;
 }
 select:hover,input:hover{border-color:var(--bd2)}
@@ -295,17 +544,17 @@ button{
   padding:14px 16px;
   border:0;
   border-radius:14px;
-  background:linear-gradient(135deg,var(--pri3),var(--pri2));
+  background:linear-gradient(135deg,var(--em4),var(--em3));
   color:#fff;
-  font-size:.98rem;
-  font-weight:700;
-  font-family:inherit;
+  font-size:.95rem;
+  font-weight:800;
+  font-family:var(--f-ui);
   cursor:pointer;
-  box-shadow:0 4px 14px rgba(14,92,64,.28);
+  box-shadow:0 4px 14px rgba(14,60,42,.28);
   transition:transform .1s, box-shadow .2s, filter .2s;
-  letter-spacing:.2px;
+  letter-spacing:.3px;
 }
-button:hover{filter:brightness(1.04)}
+button:hover{filter:brightness(1.06)}
 button:active{transform:scale(.97)}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 button.sec{
@@ -321,7 +570,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
    ============================================================ */
 #text{
   direction:rtl;
-  font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;
+  font-family:var(--f-ar);
   font-size:2.2rem;
   line-height:2.75;
   text-align:right;
@@ -332,9 +581,10 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 .hint{
   direction:ltr;
   text-align:center;
-  font:1rem/1.7 system-ui,sans-serif;
+  font:.95rem/1.7 var(--f-ui);
   color:var(--mut);
   padding:24px 10px;
+  font-weight:600;
 }
 .w{
   padding:0 4px;
@@ -352,39 +602,43 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   50%    {box-shadow:0 0 0 6px rgba(214,40,40,.55)}
 }
 .w.h{color:transparent;background:var(--bd);cursor:pointer}
-.v.cur{background:var(--cur);border-radius:14px;box-shadow:0 0 0 2px rgba(201,162,75,.35)}
+.v.cur{background:var(--cur);border-radius:14px;box-shadow:0 0 0 2px rgba(201,162,75,.45)}
 .n{
-  font-family:system-ui,sans-serif;
-  font-size:.95rem;
-  color:var(--gold);
+  font-family:var(--f-ui);
+  font-size:.9rem;
+  color:var(--goldline);
   margin:0 6px;
-  font-weight:700;
+  font-weight:800;
 }
 #st{
-  font-size:.9rem;
+  font-family:var(--f-ui);
+  font-size:.88rem;
   color:var(--mut);
   text-align:center;
   min-height:1.4em;
   margin-top:14px;
-  font-weight:600;
+  font-weight:700;
   letter-spacing:.2px;
 }
 .note{
+  font-family:var(--f-ui);
   font-size:.78rem;
   color:var(--mut);
   line-height:1.7;
   text-align:center;
   padding:0 12px;
   margin:8px 0 24px;
+  font-weight:600;
 }
 .chk{
   display:flex;align-items:center;gap:10px;
-  font-size:.95rem;color:var(--tx);
+  font-size:.92rem;color:var(--tx);
   margin:14px 0 0;
-  font-weight:500;
+  font-weight:600;
   cursor:pointer;
+  font-family:var(--f-ui);
 }
-.chk input{width:20px;height:20px;accent-color:var(--pri);flex:none}
+.chk input{width:20px;height:20px;accent-color:var(--em3);flex:none}
 
 /* ============================================================
    TRADUCTION
@@ -392,8 +646,8 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 .tr{
   direction:ltr;
   text-align:left;
-  font-family:system-ui,sans-serif;
-  font-size:.95rem;
+  font-family:var(--f-ui);
+  font-size:.92rem;
   line-height:1.7;
   color:var(--mut);
   margin:4px 0 18px;
@@ -401,6 +655,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   background:var(--bg2);
   border-left:3px solid var(--gold);
   border-radius:8px;
+  font-weight:600;
 }
 
 /* ============================================================
@@ -409,18 +664,22 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 #installbox{
   display:none;
   margin:0 0 14px;padding:16px;border-radius:18px;
-  background:linear-gradient(135deg,#16805a,#0e5c40);color:#fff;
-  box-shadow:0 8px 22px rgba(14,92,64,.32);
+  background:linear-gradient(135deg,#0c3b2a,#0a2f21);
+  color:#fff;
+  border:1.5px solid var(--goldline);
+  box-shadow:0 8px 22px rgba(0,0,0,.32);
   align-items:center;gap:12px;
+  font-family:var(--f-ui);
 }
 #installbox.on{display:flex}
-#installbox .ic{font-size:1.9rem;line-height:1;flex:none}
-#installbox .txt{flex:1;font-size:.85rem;line-height:1.4}
-#installbox .txt b{display:block;font-size:.98rem;margin-bottom:3px}
+#installbox .ic{font-size:1.9rem;line-height:1;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
+#installbox .txt{flex:1;font-size:.85rem;line-height:1.4;font-weight:600}
+#installbox .txt b{display:block;font-size:.98rem;margin-bottom:3px;color:var(--gold3);font-weight:800}
 #installbox button{
   flex:none;padding:10px 16px;font-size:.85rem;border-radius:12px;
-  background:#fff;color:#0e5c40;font-weight:800;
+  background:var(--gold3);color:var(--em2);font-weight:800;
   box-shadow:none;border:0;width:auto;
+  font-family:var(--f-ui);
 }
 #installbox button.ghost{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.45)}
 
@@ -429,9 +688,11 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   margin:0 0 14px;padding:16px;border-radius:18px;
   background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);
   font-size:.85rem;line-height:1.7;color:var(--tx);position:relative;
+  font-family:var(--f-ui);
+  font-weight:600;
 }
 #iosguide.on{display:block}
-#iosguide b{color:var(--pri)}
+#iosguide b{color:var(--em4)}
 #iosguide .close{
   position:absolute;top:8px;right:10px;background:none;border:0;
   color:var(--mut);font-size:1.2rem;cursor:pointer;padding:2px 8px;
@@ -451,9 +712,10 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   box-shadow:var(--sh);
 }
 .help-card h2{
-  font-size:1.1rem;
+  font-family:var(--f-ui);
+  font-size:1.05rem;
   margin:0 0 12px;
-  color:var(--pri);
+  color:var(--em4);
   display:flex;align-items:center;gap:8px;
   font-weight:800;
   letter-spacing:.2px;
@@ -465,17 +727,18 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   border-radius:12px;
   border:1px solid var(--bd);
 }
-.help-card .item b{display:block;font-size:.95rem;margin-bottom:5px;color:var(--tx);font-weight:700}
-.help-card .item span{font-size:.85rem;color:var(--mut);line-height:1.6}
+.help-card .item b{display:block;font-size:.92rem;margin-bottom:5px;color:var(--tx);font-weight:800;font-family:var(--f-ui)}
+.help-card .item span{font-size:.83rem;color:var(--mut);line-height:1.6;font-weight:600}
 .help-card .tip{
   margin-top:16px;
   padding:12px 14px;
   background:rgba(201,162,75,.12);
   border-left:3px solid var(--gold);
   border-radius:10px;
-  font-size:.84rem;
+  font-size:.82rem;
   color:var(--mut);
   line-height:1.6;
+  font-weight:600;
 }
 
 .hidden{display:none!important}
@@ -489,20 +752,25 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   width:72px;height:72px;
   border-radius:50%;
   display:flex;align-items:center;justify-content:center;
-  font-size:2rem;color:#fff;
+  font-size:1.9rem;color:#fff;
   cursor:pointer;
   border:0;padding:0;flex:none;
   z-index:90;
-  box-shadow:0 8px 24px rgba(0,0,0,.28), 0 2px 6px rgba(0,0,0,.15);
-  background:linear-gradient(135deg,#34d17a,#1e9e54);
+  box-shadow:
+    0 8px 24px rgba(0,0,0,.30),
+    0 0 0 3px var(--gold),
+    0 0 0 5px rgba(12,59,42,.85),
+    0 0 0 7px var(--goldline);
+  background:radial-gradient(circle at 35% 30%, #1c8a63 0%, #0c3b2a 75%);
   transition:transform .15s ease, background .25s ease, box-shadow .25s;
   -webkit-user-select:none;user-select:none;
   -webkit-touch-callout:none;
+  font-family:var(--f-ui);
 }
-#fab:hover{box-shadow:0 10px 28px rgba(30,158,84,.45)}
+#fab:hover{box-shadow:0 10px 28px rgba(30,158,84,.5), 0 0 0 3px var(--gold), 0 0 0 5px rgba(12,59,42,.85), 0 0 0 7px var(--goldline)}
 #fab:active{transform:scale(.93)}
-#fab.red{background:linear-gradient(135deg,#e85050,#b82020)}
-#fab.red:hover{box-shadow:0 10px 28px rgba(184,32,32,.45)}
+#fab.red{background:radial-gradient(circle at 35% 30%, #e85050 0%, #8a1616 75%)}
+#fab.red:hover{box-shadow:0 10px 28px rgba(184,32,32,.5), 0 0 0 3px var(--gold), 0 0 0 5px rgba(12,59,42,.85), 0 0 0 7px var(--goldline)}
 
 #fabmenu{
   position:fixed;
@@ -514,11 +782,12 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   display:flex;align-items:center;gap:10px;
   padding:13px 20px;
   border-radius:999px;
-  background:rgba(255,255,255,.92);
-  color:#1b2a23;
-  border:1px solid rgba(255,255,255,.6);
-  font-weight:700;font-size:.95rem;
-  box-shadow:0 6px 18px rgba(0,0,0,.18);
+  background:rgba(255,255,255,.95);
+  color:#0c3b2a;
+  border:1.5px solid var(--gold);
+  font-weight:800;font-size:.95rem;
+  font-family:var(--f-ui);
+  box-shadow:0 6px 18px rgba(0,0,0,.22);
   backdrop-filter:blur(10px);
   -webkit-backdrop-filter:blur(10px);
   cursor:pointer;flex:none;width:auto;
@@ -529,11 +798,11 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 #fabmenu .ico{font-size:1.2rem}
 @media (prefers-color-scheme:dark){
   #fabmenu button{
-    background:rgba(38,51,44,.92);
-    color:#eaf1eb;
-    border-color:rgba(255,255,255,.08);
+    background:rgba(20,45,32,.95);
+    color:#f5e2ac;
+    border-color:var(--gold);
   }
-  #fabmenu button:hover{background:#26332c}
+  #fabmenu button:hover{background:#0c3b2a}
 }
 
 #leftbar{
@@ -548,22 +817,24 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   border-radius:50%;
   display:flex;align-items:center;justify-content:center;
   background:var(--card);
-  color:var(--tx);
-  border:1px solid var(--bd);
-  font-size:1.25rem;
+  color:var(--em4);
+  border:1.5px solid var(--gold);
+  font-size:1.15rem;
   cursor:pointer;flex:none;padding:0;
-  box-shadow:0 4px 14px rgba(0,0,0,.14);
+  box-shadow:0 4px 14px rgba(0,0,0,.16);
   transition:transform .1s, box-shadow .2s, border-color .2s, background .2s;
 }
-#leftbar button:hover{box-shadow:0 6px 18px rgba(0,0,0,.20)}
+#leftbar button:hover{box-shadow:0 6px 18px rgba(0,0,0,.22)}
 #leftbar button:active{transform:scale(.92)}
 #leftbar button.active{
   outline:none;
-  border-color:var(--pri);
-  box-shadow:0 0 0 3px rgba(22,128,90,.20), 0 4px 14px rgba(0,0,0,.14);
+  border-color:var(--gold);
+  background:linear-gradient(135deg,#0c3b2a,#0f4a35);
+  color:var(--gold3);
+  box-shadow:0 0 0 3px rgba(201,162,75,.30), 0 4px 14px rgba(0,0,0,.16);
 }
 @media (prefers-color-scheme:dark){
-  #leftbar button.active{box-shadow:0 0 0 3px rgba(63,179,134,.25), 0 4px 14px rgba(0,0,0,.35)}
+  #leftbar button.active{box-shadow:0 0 0 3px rgba(224,196,122,.30), 0 4px 14px rgba(0,0,0,.35)}
 }
 
 /* 👁️ Croix rouge quand le mode mémorisation est actif */
@@ -581,28 +852,6 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 }
 
 /* ============================================================
-   BOUTONS BILINGUES (Réglages / Aide)
-   ============================================================ */
-#gearbar .bi,
-#helpbar .bi{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  line-height:1.25;
-  gap:1px;
-}
-#gearbar .bi .fr,
-#helpbar .bi .fr{font-size:.95rem}
-#gearbar .bi .ar,
-#helpbar .bi .ar{
-  font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;
-  font-size:.9rem;
-  opacity:.92;
-  letter-spacing:.3px;
-}
-
-/* ============================================================
    PAGE AIDE — commutateur FR / AR
    ============================================================ */
 .help-lang{
@@ -615,21 +864,22 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   flex:none;
   width:auto;
   padding:9px 18px;
-  font-size:.88rem;
+  font-size:.85rem;
   border-radius:999px;
   background:var(--bg2);
   color:var(--tx);
   border:1.5px solid var(--bd);
   box-shadow:none;
-  font-weight:700;
+  font-weight:800;
   cursor:pointer;
+  font-family:var(--f-ui);
   transition:background .2s, border-color .2s, color .2s;
 }
 .help-lang button.active{
-  background:linear-gradient(135deg,var(--pri3),var(--pri2));
-  color:#fff;
-  border-color:transparent;
-  box-shadow:0 4px 12px rgba(14,92,64,.28);
+  background:linear-gradient(135deg,#0c3b2a,#0f4a35);
+  color:var(--gold3);
+  border-color:var(--gold);
+  box-shadow:0 4px 12px rgba(14,60,42,.28);
 }
 .help-body[dir="rtl"]{direction:rtl;text-align:right}
 .help-body[dir="rtl"] .help-card h2{flex-direction:row-reverse}
@@ -643,7 +893,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   *{transition:none!important;animation:none!important}
 }
 
-/* 🔧 FIX #9 — Bandeau hors ligne */
+/* Bandeau hors ligne */
 #offlinebar{
   display:none;
   position:fixed;
@@ -652,42 +902,91 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   background:#e08b2a;
   color:#fff;
   font-size:.78rem;
-  font-weight:700;
+  font-weight:800;
   text-align:center;
   z-index:200;
   box-shadow:0 2px 8px rgba(0,0,0,.2);
+  font-family:var(--f-ui);
 }
 #offlinebar.on{display:block}
 </style>
 </head>
 <body>
 
-<!-- 🔧 FIX #9 — Bandeau hors ligne -->
 <div id="offlinebar">⚠️ Hors ligne — l'écoute et la récitation peuvent être limitées</div>
 
 <header class="hero">
-  <div class="ar">حفظ القرآن</div>
-  <h1>Apprendre le Coran</h1>
-  <div class="sub">Hafd al-Qur'an · Écouter · Réciter · Corriger</div>
+  <!-- Lanternes décoratives -->
+  <div class="lantern l">
+    <div class="glow"></div>
+    <svg viewBox="0 0 40 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <line x1="20" y1="0" x2="20" y2="12" stroke="#c9a24b" stroke-width="1.6"/>
+      <path d="M12 12 L28 12 L26 16 L14 16 Z" fill="#0c3b2a" stroke="#c9a24b" stroke-width="1.4"/>
+      <path d="M10 18 Q20 14 30 18 L30 24 Q20 20 10 24 Z" fill="#0c3b2a" stroke="#c9a24b" stroke-width="1.4"/>
+      <path d="M10 24 L30 24 L32 54 L8 54 Z" fill="#0a2f21" stroke="#c9a24b" stroke-width="1.4"/>
+      <line x1="15" y1="24" x2="13" y2="54" stroke="#c9a24b" stroke-width="1.2"/>
+      <line x1="25" y1="24" x2="27" y2="54" stroke="#c9a24b" stroke-width="1.2"/>
+      <circle cx="20" cy="39" r="6" fill="none" stroke="#e0c47a" stroke-width="1.2"/>
+      <path d="M8 54 L32 54 L29 62 L11 62 Z" fill="#0c3b2a" stroke="#c9a24b" stroke-width="1.4"/>
+      <line x1="20" y1="62" x2="20" y2="74" stroke="#c9a24b" stroke-width="1.4"/>
+      <circle cx="20" cy="78" r="4" fill="#c9a24b"/>
+    </svg>
+  </div>
+  <div class="lantern r">
+    <div class="glow"></div>
+    <svg viewBox="0 0 40 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <line x1="20" y1="0" x2="20" y2="12" stroke="#c9a24b" stroke-width="1.6"/>
+      <path d="M12 12 L28 12 L26 16 L14 16 Z" fill="#0c3b2a" stroke="#c9a24b" stroke-width="1.4"/>
+      <path d="M10 18 Q20 14 30 18 L30 24 Q20 20 10 24 Z" fill="#0c3b2a" stroke="#c9a24b" stroke-width="1.4"/>
+      <path d="M10 24 L30 24 L32 54 L8 54 Z" fill="#0a2f21" stroke="#c9a24b" stroke-width="1.4"/>
+      <line x1="15" y1="24" x2="13" y2="54" stroke="#c9a24b" stroke-width="1.2"/>
+      <line x1="25" y1="24" x2="27" y2="54" stroke="#c9a24b" stroke-width="1.2"/>
+      <circle cx="20" cy="39" r="6" fill="none" stroke="#e0c47a" stroke-width="1.2"/>
+      <path d="M8 54 L32 54 L29 62 L11 62 Z" fill="#0c3b2a" stroke="#c9a24b" stroke-width="1.4"/>
+      <line x1="20" y1="62" x2="20" y2="74" stroke="#c9a24b" stroke-width="1.4"/>
+      <circle cx="20" cy="78" r="4" fill="#c9a24b"/>
+    </svg>
+  </div>
+
+  <div class="arch">
+    <div class="emblem" aria-hidden="true">
+      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <!-- croissant -->
+        <path d="M46 14 A16 16 0 0 0 30 38 A13 13 0 0 1 46 14 Z" fill="#0c3b2a" opacity=".92"/>
+        <circle cx="43" cy="18" r="2.2" fill="#f5e2ac"/>
+        <!-- livre ouvert -->
+        <path d="M8 34 Q16 30 32 34 Q48 30 56 34 L56 50 Q48 46 32 50 Q16 46 8 50 Z" fill="#0c3b2a" stroke="#0c3b2a" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M32 34 L32 50" stroke="#f5e2ac" stroke-width="1.6"/>
+        <path d="M12 38 Q20 35 29 38" stroke="#f5e2ac" stroke-width="1.4" fill="none"/>
+        <path d="M35 38 Q44 35 52 38" stroke="#f5e2ac" stroke-width="1.4" fill="none"/>
+        <path d="M12 43 Q20 40 29 43" stroke="#f5e2ac" stroke-width="1.4" fill="none"/>
+        <path d="M35 43 Q44 40 52 43" stroke="#f5e2ac" stroke-width="1.4" fill="none"/>
+      </svg>
+    </div>
+    <div class="ar">حفظ القرآن</div>
+    <h1>Apprendre le Coran</h1>
+    <div class="sub">Hafd al-Qur'an · Écouter · Réciter · Corriger</div>
+  </div>
+
   <div class="pray">
-   <div id="prow" class="prow"></div>
-   <div class="pinfo"><span id="pnext">…</span><span id="ptz"></span></div>
+    <div id="prow" class="prow"></div>
+    <div class="pinfo"><span id="pnext">…</span><span id="ptz"></span></div>
   </div>
 </header>
 
 <button id="gearbar" aria-label="Ouvrir les réglages">
   <span class="ico">⚙️</span>
   <span class="bi">
+    <span class="ar">الإعدادات</span>
     <span class="fr">Réglages — Écoute & Récitation</span>
-    <span class="ar">الإعدادات — الاستماع والتلاوة</span>
   </span>
 </button>
 
 <button id="helpbar" aria-label="Aide">
   <span class="ico">❓</span>
   <span class="bi">
+    <span class="ar">المساعدة</span>
     <span class="fr">Aide — Comment utiliser l'application</span>
-    <span class="ar">المساعدة — كيفية استخدام التطبيق</span>
   </span>
 </button>
 
@@ -730,13 +1029,13 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   </select>
 
   <div class="btns">
-    <button id="dl" class="sec" style="border-color:var(--gold);color:var(--gold);margin-top:14px">⬇️ Télécharger hors ligne</button>
+    <button id="dl" class="sec" style="border-color:var(--gold);color:var(--goldline);margin-top:14px">⬇️ Télécharger hors ligne</button>
   </div>
   <div id="dlbar" style="display:none;margin-top:10px">
     <div style="background:var(--bd);border-radius:8px;height:8px;overflow:hidden">
-      <div id="dlprog" style="background:var(--pri);height:100%;width:0%;transition:width .2s"></div>
+      <div id="dlprog" style="background:linear-gradient(90deg,var(--em3),var(--gold));height:100%;width:0%;transition:width .2s"></div>
     </div>
-    <div id="dltxt" style="font-size:.8rem;color:var(--mut);text-align:center;margin-top:6px"></div>
+    <div id="dltxt" style="font-size:.8rem;color:var(--mut);text-align:center;margin-top:6px;font-weight:600"></div>
   </div>
 
   <div id="st"></div>
@@ -791,7 +1090,6 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
     <button id="hl-ar">العربية</button>
   </div>
 
-  <!-- ================= VERSION FRANÇAISE ================= -->
   <div id="help-fr" class="help-body">
     <div class="help-card">
       <h2>📖 Écouter</h2>
@@ -849,7 +1147,6 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
     </div>
   </div>
 
-  <!-- ================= النسخة العربية ================= -->
   <div id="help-ar" class="help-body hidden" dir="rtl">
     <div class="help-card">
       <h2>📖 الاستماع</h2>
@@ -931,9 +1228,7 @@ window.addEventListener("error",e=>{
 });
 window.addEventListener("unhandledrejection",e=>{console.error("Promise rejection:",e.reason)});
 
-/* ============================================================
-   🔧 FIX #9 — Bandeau hors ligne
-   ============================================================ */
+/* Bandeau hors ligne */
 (function(){
   const bar=$("offlinebar");
   function update(){ if(bar) bar.classList.toggle("on",!navigator.onLine); }
@@ -1008,7 +1303,6 @@ const pad=n=>String(n).padStart(3,"0");
 const norm=s=>s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").trim();
 const status=t=>$("st").textContent=t;
 
-/* 🔧 FIX #5 — stripBism ne tronque pas un verset court */
 const stripBism=t=>{
   const p=t.split(" ");
   if(p.length<=4) return t;
@@ -1019,9 +1313,7 @@ function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let 
  for(let i=1;i<=m;i++){c[0]=i;const ai=a.charCodeAt(i-1);for(let j=1;j<=n;j++){const t=p[j-1]+(ai===b.charCodeAt(j-1)?0:1),u=p[j]+1,v=c[j-1]+1;c[j]=t<u?(t<v?t:v):(u<v?u:v)}const x=p;p=c;c=x}return p[n]}
 const sim=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1);
 
-/* ============================================================
-   ANTI-MENU CONTEXTUEL
-   ============================================================ */
+/* ANTI-MENU CONTEXTUEL */
 document.addEventListener("contextmenu",e=>{
   if(e.target.closest && e.target.closest("#text")){ e.preventDefault(); return false; }
 }, {capture:true});
@@ -1031,9 +1323,7 @@ document.addEventListener("contextmenu",e=>{
   }, {capture:true});
 });
 
-/* ============================================================
-   ALERTE D'ERREUR
-   ============================================================ */
+/* ALERTE */
 function playBeep(){
   try{
     const c=new (window.AudioContext||window.webkitAudioContext)(),
@@ -1053,7 +1343,6 @@ function beep(){
   if(mode==="bip"||mode==="both") playBeep();
   if(mode==="vib"||mode==="both") playVibration();
 }
-/* Vibration seule (mode Sans correction) */
 function vibOnly(){
   try{ if(navigator.vibrate) navigator.vibrate(40); }catch(e){}
 }
@@ -1123,7 +1412,7 @@ function render(){
  $("text").innerHTML=h;
 }
 
-/* ---------- Anti-veille ---------- */
+/* ANTI-VEILLE */
 let wakeLock=null;
 async function requestWakeLock(){
   try{ if("wakeLock"in navigator){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null})} }catch(e){}
@@ -1131,7 +1420,7 @@ async function requestWakeLock(){
 function releaseWakeLock(){try{if(wakeLock){wakeLock.release();wakeLock=null}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(playing||recOn))requestWakeLock()});
 
-/* ---------- Écoute ---------- */
+/* ÉCOUTE */
 let curK=0;
 function setMeta(s,i){
  if(!("mediaSession"in navigator))return;
@@ -1183,7 +1472,6 @@ function playAt(k){
  };
  audio.play().catch(resumeMsg);
 
- /* 🔧 FIX #6 — Progression visible */
  const prog = ayat.length>1 ? ` (${k+1}/${ayat.length})` : "";
  status(`Verset ${i}${prog}`+($("rep").value==="1"?"":` — passage ${loops+1}${$("rep").value==="inf"?"":"/"+$("rep").value}`));
 }
@@ -1240,12 +1528,10 @@ function stopListen(){
  updateFab();
 }
 
-/* ---------- Récitation ---------- */
+/* RÉCITATION */
 let pos=0,errAt=-1,lastLen=0,beepedThis=false,allowBism=false,detect=false,detKey="";
-/* —— Robustesse récitation —— */
 let recRetries=0,recRetryTimer=null,recStoppedByUser=false,lastNoSpeechAt=0;
 const REC_MAX_RETRIES=5;
-/* —— Feedback erreurs —— */
 let errCount=0,lastErrPos=-1,missCount=0;
 
 function stopRec(){
@@ -1297,7 +1583,6 @@ function advance(R,final){
  }
  const sensVal = +$("sens").value;
 
- /* MODE "SANS CORRECTION" */
  if(sensVal === 0){
   while(lastLen < R.length && pos < words.length){
    const r = R[lastLen];
@@ -1323,7 +1608,6 @@ function advance(R,final){
   return;
  }
 
- /* Modes avec correction */
  while(lastLen<R.length&&pos<words.length){
   const r=R[lastLen],isLast=lastLen===R.length-1,w=words[pos],w2=words[pos+1];
   if(hit(r,w)){okW(pos);pos++;errAt=-1;lastLen++;beepedThis=false;continue}
@@ -1361,9 +1645,7 @@ function advance(R,final){
  }
 }
 
-/* ============================================================
-   DÉTECTION DE SOURATE
-   ============================================================ */
+/* DÉTECTION DE SOURATE */
 function collapse(R){const C=[],L=[];let i=0;
  while(i<R.length){let done=false;
   for(const k of FK){const n=FAW[k],t=n.length===1?.85:.6;
@@ -1373,8 +1655,6 @@ function collapse(R){const C=[],L=[];let i=0;
 }
 let Qp=null;
 function loadQ(silent){if(!Qp)Qp=loadQ0(silent).catch(e=>{Qp=null;throw e});return Qp}
-
-/* 🔧 FIX #4 — Chargement atomique de Q (pas de corruption si échec) */
 async function loadQ0(silent){
  if(Q)return;
  if(!silent)status("Chargement du Coran…");
@@ -1390,7 +1670,7 @@ async function loadQ0(silent){
    for(let j=i+1;j<tmp.length&&tmp[j].s===v.s&&e.length<12;j++)e.push(...tmp[j].w);
    v.e=e;
  });
- Q=tmp; // ✅ assignation atomique
+ Q=tmp;
 }
 
 function detectSura(R0){
@@ -1423,7 +1703,6 @@ function detectSura(R0){
  else if(gap<0.08 && best.sc>=0.75 && X.length>=5) ok=true;
  if(!ok && best.sc>=0.90 && X.length>=3 && gap>=0.05) ok=true;
  if(!ok)return null;
- /* 🔧 FIX #5b — borne de sécurité sur L.length */
  let raw=0;
  const maxK=Math.min(off+best.m,L.length);
  for(let k=0;k<maxK;k++)raw+=L[k];
@@ -1451,7 +1730,6 @@ function startRecite(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){status("Reconnaissance vocale non supportée : utilisez Chrome, Edge ou Safari.");return}
 
- /* 🔧 FIX #9b — HTTPS requis pour le micro */
  if(location.protocol!=="https:" && location.hostname!=="localhost" && location.hostname!=="127.0.0.1"){
    status("⚠️ Le micro nécessite HTTPS (ou localhost)");
    return;
@@ -1553,9 +1831,7 @@ function startRecite(){
  updateFab();
 }
 
-/* ============================================================
-   FAB + MENU + APPUI LONG + ŒIL contextuel
-   ============================================================ */
+/* FAB */
 let fabMenuOpen=false;
 let pressTimer=null, longPressFired=false;
 
@@ -1599,8 +1875,6 @@ fab.addEventListener("pointerup",fabUp);
 fab.addEventListener("pointercancel",fabCancel);
 fab.addEventListener("pointerleave",fabCancel);
 fab.addEventListener("contextmenu",e=>e.preventDefault());
-
-/* 🔧 FIX #8 — FAB accessible au clavier */
 fab.addEventListener("keydown",e=>{
   if(e.key==="Enter"||e.key===" "){
     e.preventDefault();
@@ -1641,9 +1915,7 @@ function markActive(which){
   $("fm-recite").classList.toggle("active",which==="recite");
 }
 
-/* ============================================================
-   BOUTONS BAS GAUCHE
-   ============================================================ */
+/* BOUTONS BAS GAUCHE */
 $("lb-book").onclick=()=>{
   const t=$("trans");t.checked=!t.checked;
   store.set("o_trans",t.checked);
@@ -1658,9 +1930,7 @@ $("lb-eye").onclick=()=>{
   updateFab();
 };
 
-/* ============================================================
-   RESTE DU CODE
-   ============================================================ */
+/* RESTE */
 $("speed").onchange=()=>{audio.defaultPlaybackRate=audio.playbackRate=+$("speed").value};
 const wa=new Audio();
 function sayWord(el){
@@ -1672,13 +1942,10 @@ function sayWord(el){
  wa.playbackRate=+$("speed").value;
  wa.play().then(()=>{if(!recOn)status("🔊 Mot isolé (voix wbw)")}).catch(fallback);
 }
-
-/* 🔧 FIX #3 — Clic sur mot caché : autoriser l'écoute même hors récitation */
 $("text").onclick=e=>{
   const el=e.target.closest(".w");if(!el)return;
   const wasHidden = el.classList.contains("h");
   el.classList.remove("h");
-  /* Écoute du mot isolé si : (a) mot était caché, OU (b) mode récitation actif */
   if(recOn || wasHidden){
     sayWord(el);
   }
@@ -1705,7 +1972,7 @@ $("sura").onchange=()=>{
 };
 $("from").onchange=$("to").onchange=()=>{stopRec();render()};
 
-/* ---------- Heures de prière ---------- */
+/* HEURES DE PRIÈRE */
 const PR=[["Fajr","الفجر","Fajr"],["Dhuhr","الظهر","Dhuhr"],["Asr","العصر","Asr"],["Maghrib","المغرب","Maghrib"],["Isha","العشاء","Isha"]];
 let ptimes=null;
 const dstr=d=>String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear();
@@ -1760,18 +2027,21 @@ function initPrayer(){
  cleanupPrayerCache();
  loadPrayer();setInterval(renderPrayer,30000);
 }
-/* ---------- Icône PNG + manifeste générés ---------- */
+
+/* ICÔNE + MANIFESTE */
 (function(){
  const star=(x,cx,cy,r)=>{x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.4:r;x.lineTo(cx+q*Math.cos(a),cy+q*Math.sin(a))}x.closePath();x.fill()};
  const draw=S=>{const c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d");
-  x.fillStyle="#16805a";x.fillRect(0,0,S,S);
-  x.fillStyle="#f6e3a8";x.beginPath();x.arc(S*.46,S*.5,S*.26,0,7);x.fill();
-  x.fillStyle="#16805a";x.beginPath();x.arc(S*.55,S*.45,S*.22,0,7);x.fill();
-  x.fillStyle="#f6e3a8";star(x,S*.68,S*.42,S*.07);
+  x.fillStyle="#0c3b2a";x.fillRect(0,0,S,S);
+  x.fillStyle="#c9a24b";x.beginPath();x.arc(S*.5,S*.5,S*.40,0,7);x.fill();
+  x.fillStyle="#0c3b2a";x.beginPath();x.arc(S*.5,S*.5,S*.36,0,7);x.fill();
+  x.fillStyle="#f5e2ac";x.beginPath();x.arc(S*.42,S*.5,S*.16,0,7);x.fill();
+  x.fillStyle="#0c3b2a";x.beginPath();x.arc(S*.50,S*.45,S*.14,0,7);x.fill();
+  x.fillStyle="#f5e2ac";star(x,S*.62,S*.42,S*.055);
   return c.toDataURL("image/png")};
  try{
   const i192=draw(192),i512=draw(512),base=location.href.split("#")[0].split("?")[0];
-  const m={name:"Apprendre le Coran - Hafd al-Qur'an",short_name:"Hafd",start_url:base,scope:base,display:"standalone",background_color:"#f3f1ea",theme_color:"#16805a",
+  const m={name:"Apprendre le Coran - Hafd al-Qur'an",short_name:"Hafd",start_url:base,scope:base,display:"standalone",background_color:"#f3efe4",theme_color:"#0c3b2a",
    icons:[{src:i192,sizes:"192x192",type:"image/png",purpose:"any maskable"},{src:i512,sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
   const l=document.querySelector('link[rel="manifest"]');
   if(l)l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"}));
@@ -1779,9 +2049,7 @@ function initPrayer(){
  }catch(e){}
 })();
 
-/* ============================================================
-   INSTALLATION ASSISTÉE
-   ============================================================ */
+/* INSTALLATION */
 let deferredPrompt=null;
 const installBox=$("installbox");
 const iosGuide=$("iosguide");
@@ -1825,13 +2093,12 @@ setTimeout(()=>{
   if(isIOS()||isFirefoxAndroid()){iosGuide.classList.add("on")}
 },3500);
 
-/* ---------- Téléchargement hors ligne ---------- */
+/* TÉLÉCHARGEMENT HORS LIGNE */
 const CACHE_NAME="easy-coran-v6";
 function isWholeSura(s){const l=getList(),k=$("reciter").value;return !!(l[k]&&l[k][s]&&l[k][s].whole)}
 function markWhole(s){const l=getList(),k=$("reciter").value;l[k]=l[k]||{};l[k][s]={whole:true,t:Date.now()};setList(l)}
 function unmarkWhole(s){const l=getList(),k=$("reciter").value;if(l[k]&&l[k][s]){delete l[k][s];setList(l)}}
 
-/* 🔧 FIX #7 — verifyCacheIntegrity avec throttle (1 vérif / 24h max) */
 let _verifyCache = {};
 async function verifyCacheIntegrity(s){
  const rec=$("reciter").value;
@@ -1855,7 +2122,7 @@ async function verifyCacheIntegrity(s){
 function updateDlButton(){
  const b=$("dl"),s=+$("sura").value;
  if(!b)return;
- if(!s){b.textContent="⬇️ Télécharger hors ligne";b.style.borderColor="var(--gold)";b.style.color="var(--gold)";return}
+ if(!s){b.textContent="⬇️ Télécharger hors ligne";b.style.borderColor="var(--gold)";b.style.color="var(--goldline)";return}
  if($("reciter").value==="hs"){
   b.textContent="ℹ️ Hassan Saleh : lecture en ligne uniquement";
   b.style.borderColor="var(--bd)";b.style.color="var(--mut)";return;
@@ -1872,7 +2139,7 @@ function updateDlButton(){
   });
  }else{
   b.textContent="⬇️ Télécharger la sourate pour hors ligne";
-  b.style.borderColor="var(--gold)";b.style.color="var(--gold)";
+  b.style.borderColor="var(--gold)";b.style.color="var(--goldline)";
  }
 }
 
@@ -1890,7 +2157,6 @@ async function downloadRange(s,a1,a2){
  const cancelHandler=()=>{ if(dlAbort) dlAbort.abort(); };
  btn.onclick=cancelHandler;
 
- /* 🔧 FIX #2 — try/finally pour toujours restaurer btn.onclick */
  try{
   for(let a=a1;a<=a2;a++){
    if(dlAbort.signal.aborted){ txt.textContent="⏹ Annulé"; break }
@@ -1907,7 +2173,6 @@ async function downloadRange(s,a1,a2){
    done++;
    prog.style.width=Math.round(done/total*100)+"%";
    txt.textContent=`Téléchargement ${done}/${total} (${ok} en cache${fail?`, ${fail} échecs`:""})`;
-   /* 🔧 FIX — pause toutes les 10 itérations (au lieu de 5) */
    if(done%10===0)await new Promise(r=>setTimeout(r,30));
   }
  } finally {
@@ -1960,7 +2225,7 @@ async function downloadBtnHandler(){
 }
 $("dl").onclick=downloadBtnHandler;
 
-/* ---------- Bascule FR / AR de la page Aide ---------- */
+/* BASCULE FR/AR AIDE */
 (function(){
   const saved = store.get("o_help_lang") || "fr";
   const bFr = $("hl-fr"), bAr = $("hl-ar");
@@ -1979,13 +2244,12 @@ $("dl").onclick=downloadBtnHandler;
 })();
 
 initOptions();setupMS();init();initPrayer();
-/* 🔧 FIX #1 — syncReciter au démarrage */
 setTimeout(syncReciter, 150);
 setTimeout(()=>loadQ(true).catch(()=>{}),1500);
 setTimeout(updateDlButton,800);
 updateFab();
 
-/* ---------- Service worker ---------- */
+/* SERVICE WORKER */
 if("serviceWorker"in navigator){
  navigator.serviceWorker.register("sw.js",{scope:"./"}).then(reg=>{
   console.log("SW enregistré, scope:",reg.scope);
