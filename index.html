@@ -116,23 +116,25 @@ button,select,input{font-family:inherit}
 .pinfo{display:flex;justify-content:space-between;gap:8px;font-size:.72rem;margin-top:10px;padding-top:8px;border-top:1px solid rgba(245,226,172,.18);color:#e7d9ae;align-items:center}
 #pnext{font-weight:700}#ptz{opacity:.85;font-variant-numeric:tabular-nums;font-weight:600}
 
-/* GROS BOUTONS */
-#gearbar,#helpbar{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px 12px 12px;margin:0 0 10px;
+/* LIGNE RÉGLAGES / AIDE (côte à côte) */
+.top-actions{display:flex;gap:10px;margin:0 0 12px}
+#gearbar,#helpbar{position:relative;flex:1;display:flex;align-items:center;gap:10px;padding:12px 12px;
   color:#fff;border:1.5px solid var(--goldline);border-radius:16px;cursor:pointer;text-align:left;
   background:linear-gradient(135deg,#0c3b2a 0%,#0a2f21 60%,#0f4a35 100%);
   box-shadow:inset 0 0 0 1px rgba(245,226,172,.18), 0 6px 16px rgba(0,0,0,.22);
-  transition:transform .12s,box-shadow .2s,filter .2s;overflow:hidden}
+  transition:transform .12s,box-shadow .2s,filter .2s;overflow:hidden;min-width:0}
 #gearbar:hover,#helpbar:hover{filter:brightness(1.08)}
 #gearbar:active,#helpbar:active{transform:scale(.985)}
-#gearbar .ico,#helpbar .ico{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;color:var(--gold3);
+#gearbar .ico,#helpbar .ico{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+  font-size:1.15rem;line-height:1;color:var(--gold3);
   background:radial-gradient(circle at 50% 35%, #14503a 0%, #0a2f21 80%);
-  clip-path:polygon(50% 0%,85% 12%,100% 50%,85% 88%,50% 100%,15% 88%,0% 50%,15% 12%);
-  box-shadow:inset 0 0 0 2px var(--gold), inset 0 0 0 4px rgba(12,59,42,.9), inset 0 0 0 5px var(--goldline);
-  position:relative;z-index:1;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-#gearbar:after,#helpbar:after{content:"›";margin-left:auto;font-size:1.6rem;line-height:1;color:var(--gold2);font-weight:300;flex:none}
-#gearbar .bi,#helpbar .bi{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.15;gap:2px;position:relative;z-index:1;min-width:0}
-#gearbar .bi .ar,#helpbar .bi .ar{font-family:var(--f-ar);font-size:1.1rem;font-weight:700;color:var(--gold3);order:1}
-#gearbar .bi .fr,#helpbar .bi .fr{font-size:.78rem;font-weight:700;color:#e9dfc4;order:2}
+  border-radius:12px;
+  border:1.5px solid var(--gold);
+  box-shadow:inset 0 0 0 2px rgba(12,59,42,.9), inset 0 0 0 4px var(--goldline);
+  position:relative;z-index:1}
+#gearbar .bi,#helpbar .bi{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.2;gap:2px;position:relative;z-index:1;min-width:0;flex:1}
+#gearbar .bi .ar,#helpbar .bi .ar{font-family:var(--f-ar);font-size:1.05rem;font-weight:700;color:var(--gold3);order:1}
+#gearbar .bi .fr,#helpbar .bi .fr{font-size:.75rem;font-weight:700;color:#e9dfc4;order:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 
 /* CARTES */
 .card{position:relative;background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:var(--sh)}
@@ -198,15 +200,8 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 .vs-result .meta .score.hi{color:#fff;background:var(--ok)}
 .vs-result .ar{direction:rtl;font-family:var(--f-ar);font-size:1.35rem;line-height:1.75;text-align:right;color:var(--tx)}
 .vs-result .ref{font-size:.75rem;color:var(--mut);margin-top:6px;font-weight:600}
-#vs-history{margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)}
-#vs-history:empty{display:none}
-#vs-history .vs-history-title{font-size:.75rem;color:var(--mut);margin-bottom:8px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
-#vs-history .vs-history-item{padding:8px 12px;margin:6px 0;background:var(--bg2);border-radius:10px;cursor:pointer;font-size:.85rem;
-  display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--bd);transition:border-color .2s}
-#vs-history .vs-history-item:hover{border-color:var(--gold)}
-#vs-history .vs-history-item .qh{direction:rtl;font-family:var(--f-ar);font-size:1rem;color:var(--tx);flex:1;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#vs-history .vs-history-item .qr{font-size:.72rem;color:var(--goldline);font-weight:800;flex:none}
+/* Historique supprimé */
+#vs-history{display:none!important}
 
 /* BOUTON VERT ÉCOUTER SOURATE */
 #vs-listen-btn{width:100%;margin-top:12px;padding:14px 16px;border-radius:14px;
@@ -289,8 +284,17 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   </div>
 </header>
 
-<button id="gearbar" aria-label="Ouvrir les réglages"><span class="ico">⚙️</span><span class="bi"><span class="ar">الإعدادات</span><span class="fr">Réglages — Écoute &amp; Récitation</span></span></button>
-<button id="helpbar" aria-label="Aide"><span class="ico">❓</span><span class="bi"><span class="ar">المساعدة</span><span class="fr">Aide — Comment utiliser l'application</span></span></button>
+<!-- RÉGLAGES ET AIDE SUR UNE SEULE LIGNE -->
+<div class="top-actions">
+  <button id="gearbar" aria-label="Ouvrir les réglages">
+    <span class="ico">⚙️</span>
+    <span class="bi"><span class="ar">الإعدادات</span><span class="fr">Réglages</span></span>
+  </button>
+  <button id="helpbar" aria-label="Aide">
+    <span class="ico">❓</span>
+    <span class="bi"><span class="ar">المساعدة</span><span class="fr">Aide</span></span>
+  </button>
+</div>
 
 <div id="installbox"><span class="ic">📲</span><div class="txt"><b>Installer l'application</b>Accès rapide depuis l'écran d'accueil, même hors ligne.</div><button id="installbtn">Installer</button><button id="installdismiss" class="ghost" aria-label="Plus tard">✕</button></div>
 
@@ -310,12 +314,11 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
       Vous pouvez aussi choisir une sourate manuellement ci-dessous.
     </p>
     <button id="vs-btn" type="button"><span class="ic">🎤</span> Réciter pour rechercher</button>
-    <!-- BOUTON VERT ÉCOUTER SOURATE (sous le bouton doré) -->
     <button id="vs-listen-btn" type="button"><span>▶</span> Écouter la sourate</button>
     <div id="vs-status" role="status" aria-live="polite"></div>
     <div id="vs-live" aria-live="polite"></div>
     <div id="vs-results"></div>
-    <div id="vs-history"></div>
+    <!-- Historique supprimé -->
   </div>
 
   <!-- ÉCOUTE / RÉCITATION -->
@@ -400,7 +403,6 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
       <div class="item"><b>Récitez au moins 10 mots</b><span>Touchez <b>🎤 Réciter pour rechercher</b>, prononcez au moins 10 mots. L'application identifie la sourate et le verset, puis continue la correction mot par mot.</span></div>
       <div class="item"><b>Résultats classés</b><span>Chaque résultat affiche sa sourate, son numéro de verset et un <b>score de correspondance</b>.</span></div>
       <div class="item"><b>Navigation directe</b><span>Touchez un résultat : l'application charge la sourate et fait défiler jusqu'au verset.</span></div>
-      <div class="item"><b>Historique</b><span>Vos 5 dernières recherches sont conservées localement.</span></div>
     </div>
     <div class="help-card">
       <h2>📖 Écouter</h2>
@@ -424,7 +426,6 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
       <div class="item"><b>اتلُ 10 كلمات على الأقل</b><span>اضغط <b>🎤 اتلُ للبحث</b>، انطق 10 كلمات على الأقل. يحلّل التطبيق تلاوتك ويحدد السورة والآية، ثم يواصل التصحيح كلمة بكلمة.</span></div>
       <div class="item"><b>نتائج مرتّبة</b><span>كل نتيجة تعرض السورة ورقم الآية و<b>درجة المطابقة</b>.</span></div>
       <div class="item"><b>انتقال مباشر</b><span>اضغط على نتيجة: يحمّل التطبيق السورة وينتقل إلى الآية.</span></div>
-      <div class="item"><b>السجل</b><span>آخر 5 عمليات بحث محفوظة محليًا.</span></div>
     </div>
     <div class="help-card">
       <h2>📖 الاستماع</h2>
@@ -1058,7 +1059,7 @@ function searchVerses(transcript,maxResults=10){
 }
 
 /* ============================================================
-   INTERFACE RECHERCHE VOCALE (historique conservé)
+   INTERFACE RECHERCHE VOCALE (historique conservé dans le JS, mais masqué en CSS)
    ============================================================ */
 let vsRec=null;
 let vsActive=false;
@@ -1067,33 +1068,7 @@ let vsInterimTranscript="";
 const VS_HISTORY_KEY="vs_history";
 
 function renderVsHistory(){
-  const hist=store.get(VS_HISTORY_KEY)||[];
-  const box=$("vs-history");
-  if(!hist.length){box.innerHTML="";return}
-  box.innerHTML=`<div class="vs-history-title">🕘 Recherches récentes</div>`+
-    hist.map(h=>`
-      <div class="vs-history-item" data-s="${h.s}" data-a="${h.a}">
-        <span class="qh">${h.text||"…"}</span>
-        <span class="qr">${h.s}:${h.a}</span>
-      </div>
-    `).join("");
-  box.querySelectorAll(".vs-history-item").forEach(el=>{
-    el.onclick=async()=>{
-      const s=+el.dataset.s,a=+el.dataset.a;
-      $("sura").value=s;
-      try{await loadSura(a)}catch(_){}
-      const target=$("v"+a);
-      if(target)target.scrollIntoView({block:"center",behavior:"smooth"});
-      status(`📖 ${s}:${a}`);
-    };
-  });
-}
-function pushVsHistory(item){
-  const hist=store.get(VS_HISTORY_KEY)||[];
-  const filtered=hist.filter(h=>!(h.s===item.s&&h.a===item.a));
-  filtered.unshift({s:item.s,a:item.a,text:item.text.slice(0,60),t:Date.now()});
-  store.set(VS_HISTORY_KEY,filtered.slice(0,5));
-  renderVsHistory();
+  /* historique supprimé visuellement */
 }
 
 function setVsStatus(t){$("vs-status").textContent=t}
