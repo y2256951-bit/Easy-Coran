@@ -40,7 +40,6 @@
   --ok:#16805a;
   --bad:#d62828;
   --cur:#fff2bf;
-  --warn:#e08b2a;
 
   --bd:#e2dac6;
   --bd2:#d4c9ad;
@@ -76,7 +75,6 @@
     --ok:#4cc38a;
     --bad:#ff5d5d;
     --cur:#3a3a1c;
-    --warn:#e0a040;
     --bd:#26352d;
     --bd2:#324239;
     --sh:0 4px 18px rgba(0,0,0,.35);
@@ -582,7 +580,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 }
 .w.ok{color:var(--ok)}
 .w.bad{color:#fff;background:var(--bad);box-shadow:0 0 0 3px rgba(214,40,40,.18)}
-.w.miss{color:#fff;background:var(--warn);box-shadow:0 0 0 3px rgba(224,139,42,.18)}
+.w.miss{color:#fff;background:#e08b2a;box-shadow:0 0 0 3px rgba(224,139,42,.18)}
 .w-flash{animation:wflash .5s ease-in-out 2}
 @keyframes wflash{
   0%,100%{box-shadow:0 0 0 3px rgba(214,40,40,.18)}
@@ -756,11 +754,8 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 }
 #fab:hover{box-shadow:0 10px 28px rgba(30,158,84,.5), 0 0 0 3px var(--gold), 0 0 0 5px rgba(12,59,42,.85), 0 0 0 7px var(--goldline)}
 #fab:active{transform:scale(.93)}
-/* 🔧 FIX #12 — États FAB : rouge (actif) et orange (pause) */
 #fab.red{background:radial-gradient(circle at 35% 30%, #e85050 0%, #8a1616 75%)}
 #fab.red:hover{box-shadow:0 10px 28px rgba(184,32,32,.5), 0 0 0 3px var(--gold), 0 0 0 5px rgba(12,59,42,.85), 0 0 0 7px var(--goldline)}
-#fab.paused{background:radial-gradient(circle at 35% 30%, #e8a850 0%, #8a5a16 75%)}
-#fab.paused:hover{box-shadow:0 10px 28px rgba(224,139,42,.5), 0 0 0 3px var(--gold), 0 0 0 5px rgba(12,59,42,.85), 0 0 0 7px var(--goldline)}
 
 #fabmenu{
   position:fixed;
@@ -1108,11 +1103,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
       </div>
       <div class="item">
         <b>Bouton flottant rouge 🎤</b>
-        <span>Touchez le menu puis <b>🎤 Réciter</b> pour activer le micro. Le bouton devient rouge et affiche ⏸ pour mettre en pause.</span>
-      </div>
-      <div class="item">
-        <b>⏸ Pause / ▶ Reprendre</b>
-        <span>Pendant la récitation, touchez le bouton flottant pour <b>mettre en pause</b> (⏸). Touchez-le à nouveau (▶) pour <b>reprendre exactement là où vous étiez</b>. Pour terminer complètement, faites un appui long puis choisissez ⏹.</span>
+        <span>Touchez le menu puis <b>🎤 Réciter</b> pour activer le micro. Le bouton devient rouge et affiche ⏹ pour arrêter la récitation.</span>
       </div>
       <div class="item">
         <b>Sensibilité de la correction</b>
@@ -1169,11 +1160,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
       </div>
       <div class="item">
         <b>الزر الأحمر العائم 🎤</b>
-        <span>اضغط على القائمة ثم <b>🎤 تلاوة</b> لتفعيل الميكروفون. يصبح الزر أحمر ويعرض ⏸ للإيقاف المؤقت.</span>
-      </div>
-      <div class="item">
-        <b>⏸ إيقاف مؤقت / ▶ استئناف</b>
-        <span>أثناء التلاوة، اضغط على الزر العائم <b>للإيقاف المؤقت</b> (⏸). اضغط مرة أخرى (▶) <b>للاستئناف من نفس المكان</b>. لإنهاء التلاوة نهائيًا، اضغط مطوّلًا ثم اختر ⏹.</span>
+        <span>اضغط على القائمة ثم <b>🎤 تلاوة</b> لتفعيل الميكروفون. يصبح الزر أحمر ويعرض ⏹ لإيقاف التلاوة.</span>
       </div>
       <div class="item">
         <b>حساسية التصحيح</b>
@@ -1411,7 +1398,7 @@ async function requestWakeLock(){
   try{ if("wakeLock"in navigator){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null})} }catch(e){}
 }
 function releaseWakeLock(){try{if(wakeLock){wakeLock.release();wakeLock=null}}catch(e){}}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(playing||(recOn&&!recPaused)))requestWakeLock()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(playing||recOn))requestWakeLock()});
 
 /* ÉCOUTE */
 let curK=0;
@@ -1521,23 +1508,15 @@ function stopListen(){
  updateFab();
 }
 
-/* ============================================================
-   RÉCITATION
-   ============================================================ */
+/* RÉCITATION */
 let pos=0,errAt=-1,lastLen=0,beepedThis=false,allowBism=false,detect=false,detKey="";
 let recRetries=0,recRetryTimer=null,recStoppedByUser=false,lastNoSpeechAt=0;
 const REC_MAX_RETRIES=5;
 let errCount=0,lastErrPos=-1,missCount=0;
-/* 🔧 FIX #12 — État de pause récitation */
-let recPaused=false;
 
 function stopRec(){
-  /* Arrêt complet : réinitialise tout sauf pos/lastLen pour permettre
-     à un prochain startRecite() de repartir à zéro (dans fm-recite). */
   recStoppedByUser=true;
-  recOn=false;
-  recPaused=false;
-  releaseWakeLock();
+  recOn=false;releaseWakeLock();
   if(recRetryTimer){clearTimeout(recRetryTimer);recRetryTimer=null;}
   recRetries=0;
   if(rec){
@@ -1549,14 +1528,9 @@ function stopRec(){
   updateFab();
   updateRecStatus();
 }
-
-/* 🔧 FIX #11 — Affichage du statut "reprise" seulement après ≥3 échecs réels */
 function updateRecStatus(){
   if(!recOn)return;
-  if(recPaused)return;
-  if(recRetryTimer && recRetries >= 3){
-    status("🎤 Micro interrompu — reprise automatique…");
-  }
+  if(recRetryTimer){status("🎤 Micro interrompu — reprise automatique…");}
 }
 
 const setCls=(i,c)=>{const e=$("w"+i);if(e)e.className=c};
@@ -1732,9 +1706,6 @@ async function onDetected(d){
  busy=false;
 }
 
-/* ============================================================
-   🔧 FIX #12 — Démarrage / Pause / Reprise de la récitation
-   ============================================================ */
 function startRecite(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){status("Reconnaissance vocale non supportée : utilisez Chrome, Edge ou Safari.");return}
@@ -1746,9 +1717,7 @@ function startRecite(){
 
  playing=false;audio.pause();
 
- /* Reset complet de session */
  recStoppedByUser=false;
- recPaused=false;
  recRetries=0;
  if(recRetryTimer){clearTimeout(recRetryTimer);recRetryTimer=null;}
  missCount=0;
@@ -1771,25 +1740,10 @@ function startRecite(){
    document.querySelectorAll(".w.ok,.w.bad,.w.miss").forEach(e=>{e.classList.remove("ok","bad","miss")});
    document.querySelectorAll(".w.h").forEach(e=>{e.classList.remove("h")});
  }
- recOn=true;
- requestWakeLock();
- status(detect?"🎤 Commencez à réciter, la sourate sera reconnue…":"🎤 Récitez le passage affiché…");
- launchRecognition();
- updateFab();
-}
-
-/* Lance une instance SpeechRecognition avec l'état courant (pos, lastLen, etc.) */
-let hadResult=false;
-function launchRecognition(){
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  const start=()=>{
-  const me=rec=new SR();me.lang="ar-SA";me.continuous=true;me.interimResults=true;
-  hadResult=false;
-
+  const me=rec=new SR();me.lang="ar-SA";me.continuous=true;me.interimResults=true;lastLen=0;
   me.onresult=e=>{
    if(busy||me!==rec)return;
-   if(recPaused)return; /* 🔧 FIX #12 — ne rien traiter en pause */
-   hadResult=true;
    recRetries=0;
    const{R,final}=getWords(e);
    if(detect){const key=R.join(" ");if(key===detKey)return;detKey=key;const d=detectSura(R);if(d)onDetected(d);else status("🎤 Écoute… continuez à réciter");return}
@@ -1812,7 +1766,7 @@ function launchRecognition(){
     const now=Date.now();
     if(now-lastNoSpeechAt>3000){
      lastNoSpeechAt=now;
-     if(!recPaused) status("🎤 Silence détecté — récitez à voix haute pour continuer");
+     status("🎤 Silence détecté — récitez à voix haute pour continuer");
     }
     return;
    }
@@ -1829,27 +1783,9 @@ function launchRecognition(){
    status("⚠️ Erreur micro : "+e.error);
   };
 
-  /* 🔧 FIX #11 — Fin de session : distinguer normale vs anormale */
   me.onend=()=>{
    if(me!==rec)return;
    if(recStoppedByUser||!recOn)return;
-   if(recPaused)return; /* 🔧 FIX #12 — ne pas relancer si en pause */
-
-   /* Reprise silencieuse si fin normale (résultat reçu OU premier cycle) */
-   const wasClean = hadResult || recRetries === 0;
-   hadResult = false;
-   if(wasClean){
-     if(recRetryTimer)clearTimeout(recRetryTimer);
-     recRetryTimer=setTimeout(()=>{
-       recRetryTimer=null;
-       if(recOn&&!recStoppedByUser&&!recPaused){
-         if(pos>0)allowBism=false;
-         start();
-       }
-     }, 50);
-     return;
-   }
-
    if(recRetries>=REC_MAX_RETRIES){
     status("🎤 Micro interrompu après plusieurs tentatives. Touchez ⏹ puis 🎤 pour reprendre.");
     stopRec();
@@ -1860,86 +1796,30 @@ function launchRecognition(){
    if(recRetryTimer)clearTimeout(recRetryTimer);
    recRetryTimer=setTimeout(()=>{
     recRetryTimer=null;
-    if(recOn&&!recStoppedByUser&&!recPaused){
+    if(recOn&&!recStoppedByUser){
      if(pos>0)allowBism=false;
      start();
     }
    },delay);
    updateRecStatus();
   };
-
-  try{ me.start(); }catch(e){ status("⚠️ Erreur démarrage micro : "+e.message); }
+  me.start();
  };
+ recOn=true;requestWakeLock();
+ status(detect?"🎤 Commencez à réciter, la sourate sera reconnue…":"🎤 Récitez le passage affiché…");
  start();
-}
-
-/* 🔧 FIX #12 — Pause / Reprise de la récitation */
-function pauseRecite(){
- if(!recOn || recPaused) return;
- recPaused=true;
- releaseWakeLock();
- if(recRetryTimer){clearTimeout(recRetryTimer);recRetryTimer=null;}
- if(rec){
-   rec.onend=null;rec.onresult=null;rec.onerror=null;
-   try{rec.stop()}catch(e){}
-   rec=null;
- }
- status("⏸ Récitation en pause — touchez ▶ pour reprendre");
  updateFab();
 }
 
-function resumeRecite(){
- if(!recOn || !recPaused) return;
- recPaused=false;
- recStoppedByUser=false;
- recRetries=0;
- lastNoSpeechAt=0;
- requestWakeLock();
- status("🎤 Reprise de la récitation…");
- updateFab();
- launchRecognition();
-}
-
-/* ============================================================
-   FAB + MENU + APPUI LONG
-   ============================================================ */
+/* FAB */
 let fabMenuOpen=false;
 let pressTimer=null, longPressFired=false;
 
-/* 🔧 FIX #12 — 4 états du FAB :
-   - 🎤 vert : repos
-   - ⏸ rouge : récitation active / écoute en cours
-   - ▶ orange : en pause (récitation OU écoute)
-*/
 function updateFab(){
   const f=$("fab");
-  f.classList.remove("red","paused");
-
-  /* Récitation */
-  if(recOn){
-    if(recPaused){
-      f.classList.add("paused");
-      f.textContent="▶";
-    } else {
-      f.classList.add("red");
-      f.textContent="⏸";
-    }
-  }
-  /* Écoute audio */
-  else if(playing){
-    if(audio.paused){
-      f.classList.add("paused");
-      f.textContent="▶";
-    } else {
-      f.classList.add("red");
-      f.textContent="⏸";
-    }
-  }
-  /* Repos */
-  else {
-    f.textContent="🎤";
-  }
-
+  if(recOn){ f.classList.add("red"); f.textContent="⏹"; }
+  else if(playing){ f.classList.add("red"); f.textContent=audio.paused?"▶":"⏸"; }
+  else{ f.classList.remove("red"); f.textContent="🎤"; }
   const eye=$("lb-eye");
   if(eye) eye.classList.toggle("hidden", !recOn);
   if(eye) eye.classList.toggle("active", $("memo").checked);
@@ -1957,20 +1837,12 @@ function fabUp(e){
   if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}
   if(longPressFired) return;
 
-  /* 🔧 FIX #12 — Comportement contextuel du tap */
-  /* 1. Récitation active */
-  if(recOn){
-    if(recPaused) resumeRecite();
-    else pauseRecite();
-    return;
-  }
-  /* 2. Écoute audio */
+  if(recOn){ stopRec(); markActive(null); status("Récitation terminée"); return; }
   if(playing){
     if(audio.paused){ userPause=false; requestWakeLock(); audio.play().catch(resumeMsg); }
     else{ userPause=true; releaseWakeLock(); audio.pause(); }
     updateFab(); return;
   }
-  /* 3. Repos : ouvrir/fermer le menu */
   if(fabMenuOpen) closeFabMenu(); else openFabMenu();
 }
 function fabCancel(){
@@ -1986,7 +1858,7 @@ fab.addEventListener("contextmenu",e=>e.preventDefault());
 fab.addEventListener("keydown",e=>{
   if(e.key==="Enter"||e.key===" "){
     e.preventDefault();
-    if(recOn){ recPaused ? resumeRecite() : pauseRecite(); return; }
+    if(recOn){ stopRec(); markActive(null); status("Récitation terminée"); return; }
     if(playing){
       if(audio.paused){ userPause=false; requestWakeLock(); audio.play().catch(resumeMsg); }
       else{ userPause=true; releaseWakeLock(); audio.pause(); }
@@ -1999,7 +1871,7 @@ fab.addEventListener("keydown",e=>{
 $("fm-listen").onclick=()=>{
   closeFabMenu();
   if(!$("sura").value){status("Choisissez d'abord une sourate pour l'écouter");return}
-  if(recOn) stopRec();
+  stopRec();
   audio.pause();playing=false;userPause=false;
   requestWakeLock();
   playing=true;loops=0;
