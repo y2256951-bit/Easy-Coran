@@ -1,24 +1,12 @@
-// ============================================================
-// Service Worker — Apprendre le Coran (Hafd al-Qur'an)
-// Version : v6
-// Rôle :
-//   - Mettre en cache la coque de l'app (HTML/CSS/JS)
-//   - Mettre en cache les audios téléchargés (EveryAyah, MP3Quran, Qurancdn)
-//   - Mettre en cache les réponses API (AlQuran.cloud, AlAdhan.com)
-// ============================================================
+// Service Worker — Apprendre le Coran (Hafd al-Qur'an) — v7
+const CACHE_STATIC = "easy-coran-static-v7";
+const CACHE_AUDIO  = "easy-coran-v6"; // doit correspondre à CACHE_NAME dans index.html
 
-const CACHE_STATIC = "easy-coran-static-v6";
-const CACHE_AUDIO  = "easy-coran-v6"; // ⚠️ doit correspondre à CACHE_NAME dans index.html
-
-// Fichiers de base de l'application (coque)
 const STATIC_FILES = [
   "./",
   "./index.html"
 ];
 
-// ------------------------------------------------------------
-// Installation : pré-cache de la coque + activation immédiate
-// ------------------------------------------------------------
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_STATIC)
@@ -27,9 +15,6 @@ self.addEventListener("install", event => {
   );
 });
 
-// ------------------------------------------------------------
-// Activation : nettoyage des anciens caches + prise de contrôle
-// ------------------------------------------------------------
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
@@ -42,16 +27,12 @@ self.addEventListener("activate", event => {
   );
 });
 
-// ------------------------------------------------------------
-// Interception des requêtes
-// ------------------------------------------------------------
 self.addEventListener("fetch", event => {
   const req = event.request;
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
 
-  // 1) Audio (EveryAyah / MP3Quran / Qurancdn) → cache-first
   const isAudio =
     url.hostname.includes("everyayah.com") ||
     url.hostname.includes("mp3quran.net") ||
@@ -74,7 +55,6 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // 2) API (AlQuran, AlAdhan) → réseau d'abord, cache en secours
   const isAPI =
     url.hostname.includes("api.alquran.cloud") ||
     url.hostname.includes("api.aladhan.com");
@@ -90,7 +70,6 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // 3) Reste (HTML, JS, CSS, images) → réseau d'abord, cache en secours
   event.respondWith(
     fetch(req).then(res => {
       if (res && res.ok && req.destination !== "document") {
@@ -104,9 +83,6 @@ self.addEventListener("fetch", event => {
   );
 });
 
-// ------------------------------------------------------------
-// Message optionnel : forcer la mise à jour depuis l'app
-// ------------------------------------------------------------
 self.addEventListener("message", event => {
   if (event.data === "SKIP_WAITING") {
     self.skipWaiting();
