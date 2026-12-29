@@ -52,7 +52,7 @@ body{
     radial-gradient(circle at 100% 100%, rgba(12,59,42,.06), transparent 45%),
     var(--bg);
   color:var(--tx); font-family:var(--f-ui);
-  padding:0 14px calc(120px + env(safe-area-inset-bottom));
+  padding:0 14px calc(130px + env(safe-area-inset-bottom));
   max-width:760px; line-height:1.5;
   -webkit-font-smoothing:antialiased; font-weight:600;
   overscroll-behavior-y:contain;
@@ -138,7 +138,7 @@ button,select,input{font-family:inherit}
 .card{position:relative;background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:var(--sh)}
 .card:before{content:"";position:absolute;top:0;left:18px;right:18px;height:2px;
   background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.55;border-radius:2px}
-.sect{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--goldline);margin:0 0 12px}
+.sect{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--goldline);margin:16px 0 6px}
 .sect:first-child{margin-top:0}
 label{font-size:.8rem;color:var(--mut);display:block;margin:12px 0 6px;font-weight:700}
 select,input{width:100%;padding:13px 14px;border-radius:14px;border:1.5px solid var(--bd);background:var(--bg2);color:var(--tx);font-size:.95rem;font-weight:600;transition:border-color .2s,background .2s}
@@ -169,13 +169,12 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 .chk input{width:20px;height:20px;accent-color:var(--em3);flex:none}
 .tr{direction:ltr;text-align:left;font-size:.92rem;line-height:1.7;color:var(--mut);margin:4px 0 18px;padding:8px 12px;background:var(--bg2);border-left:3px solid var(--gold);border-radius:8px;font-weight:600}
 
-/* RÉCITATION / RECHERCHE VOCALE */
-#vs-card{position:relative;padding-bottom:20px}
+/* RECHERCHE VOCALE */
+#vs-card{position:relative}
 #vs-card.live{border-color:var(--pri);box-shadow:0 0 0 2px rgba(22,128,90,.18), var(--sh)}
-#vs-btn{position:relative;width:100%;padding:16px 18px;font-size:1.02rem;font-weight:800;
+#vs-btn{position:relative;width:100%;padding:18px;font-size:1.05rem;font-weight:800;
   background:linear-gradient(135deg,var(--gold),var(--goldline));color:var(--em2);
-  box-shadow:0 6px 20px rgba(185,143,58,.30);display:flex;align-items:center;justify-content:center;gap:10px;flex:none;
-  transition:font-size .2s}
+  box-shadow:0 6px 20px rgba(185,143,58,.30);display:flex;align-items:center;justify-content:center;gap:10px;flex:none}
 #vs-btn:hover{filter:brightness(1.05)}
 #vs-btn.rec{background:linear-gradient(135deg,#e85050,#8a1616);color:#fff;animation:vsPulse 1.6s ease-in-out infinite}
 @keyframes vsPulse{
@@ -208,21 +207,6 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #vs-history .vs-history-item .qr{font-size:.72rem;color:var(--goldline);font-weight:800;flex:none}
 
-/* BOUTON VERT ÉCOUTER SOURATE */
-#vs-listen-btn{width:100%;margin-top:12px;padding:14px 16px;border-radius:14px;
-  background:linear-gradient(135deg,var(--pri3),var(--pri2));color:#fff;font-size:1rem;font-weight:800;
-  box-shadow:0 5px 16px rgba(22,128,90,.30);display:flex;align-items:center;justify-content:center;gap:8px;flex:none}
-#vs-listen-btn:hover{filter:brightness(1.06)}
-#vs-listen-btn.active{background:linear-gradient(135deg,#e8a04a,#b96a12);box-shadow:0 5px 16px rgba(185,106,18,.35)}
-
-/* BOUTON FLOTTANT FIXE — PAUSE/LECTURE UNIQUEMENT (visible pendant le défilement) */
-#fab{position:fixed;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));width:72px;height:72px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;font-size:1.9rem;color:#fff;cursor:pointer;border:0;padding:0;flex:none;z-index:90;
-  box-shadow:0 8px 24px rgba(0,0,0,.30), 0 0 0 3px var(--gold), 0 0 0 5px rgba(12,59,42,.85), 0 0 0 7px var(--goldline);
-  background:radial-gradient(circle at 35% 30%, #e85050 0%, #8a1616 75%);
-  transition:transform .15s,background .25s,box-shadow .25s;-webkit-user-select:none;user-select:none;touch-action:none}
-#fab:active{transform:scale(.93)}
-
 /* INSTALLATION */
 #installbox{display:none;margin:0 0 14px;padding:16px;border-radius:18px;background:linear-gradient(135deg,#0c3b2a,#0a2f21);color:#fff;
   border:1.5px solid var(--goldline);box-shadow:0 8px 22px rgba(0,0,0,.32);align-items:center;gap:12px}
@@ -250,7 +234,20 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 .help-body[dir="rtl"]{direction:rtl;text-align:right}
 .help-body[dir="rtl"] .help-card .tip{border-left:0;border-right:3px solid var(--gold)}
 
-/* BOUTONS BAS GAUCHE */
+/* FAB + MENU */
+#fab{position:fixed;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));width:72px;height:72px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:1.9rem;color:#fff;cursor:pointer;border:0;padding:0;flex:none;z-index:90;
+  box-shadow:0 8px 24px rgba(0,0,0,.30), 0 0 0 3px var(--gold), 0 0 0 5px rgba(12,59,42,.85), 0 0 0 7px var(--goldline);
+  background:radial-gradient(circle at 35% 30%, #1c8a63 0%, #0c3b2a 75%);
+  transition:transform .15s,background .25s,box-shadow .25s;-webkit-user-select:none;user-select:none;touch-action:none}
+#fab:active{transform:scale(.93)}
+#fab.red{background:radial-gradient(circle at 35% 30%, #e85050 0%, #8a1616 75%)}
+#fabmenu{position:fixed;right:20px;bottom:calc(108px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;z-index:89;align-items:flex-end}
+#fabmenu button{display:flex;align-items:center;gap:10px;padding:13px 20px;border-radius:999px;background:rgba(255,255,255,.95);color:#0c3b2a;
+  border:1.5px solid var(--gold);font-weight:800;font-size:.95rem;box-shadow:0 6px 18px rgba(0,0,0,.22);backdrop-filter:blur(10px);cursor:pointer;flex:none;width:auto}
+#fabmenu button.active{background:linear-gradient(135deg,var(--em3),var(--em4));color:var(--gold3);border-color:var(--gold)}
+#fabmenu .ico{font-size:1.2rem}
+@media (prefers-color-scheme:dark){#fabmenu button{background:rgba(20,45,32,.95);color:#f5e2ac}}
 #leftbar{position:fixed;left:16px;bottom:calc(28px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:88}
 #leftbar button{position:relative;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:var(--card);color:var(--em4);border:1.5px solid var(--gold);font-size:1.15rem;cursor:pointer;flex:none;padding:0;
@@ -303,12 +300,14 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 
 <div id="mainpage">
 
-  <!-- RÉCITATION / RECHERCHE VOCALE -->
+  <!-- RECHERCHE VOCALE LIBRE -->
   <div class="card" id="vs-card">
-    <div class="sect">🎤 Réciter (détection automatique)</div>
+    <div class="sect">🔍 Recherche vocale dans le Coran</div>
+    <p class="note" style="margin:0 0 12px;text-align:left">
+      Récitez <b>n'importe quelle phrase</b> du Coran (un mot, un fragment, un verset entier).
+      L'application localise automatiquement le(s) verset(s) correspondant(s) et vous y amène.
+    </p>
     <button id="vs-btn" type="button"><span class="ic">🎤</span> Réciter pour rechercher</button>
-    <button id="vs-listen-btn" type="button"><span>▶</span> Écouter la sourate</button>
-
     <div id="vs-status" role="status" aria-live="polite"></div>
     <div id="vs-live" aria-live="polite"></div>
     <div id="vs-results"></div>
@@ -394,22 +393,22 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   <div id="help-fr" class="help-body">
     <div class="help-card">
       <h2>🔍 Recherche vocale</h2>
-      <div class="item"><b>Récitez 10 mots</b><span>Touchez <b>🎤 Réciter pour rechercher</b>, prononcez 10 mots. Dès le 10ᵉ mot, l'application identifie la sourate et le verset, puis continue la correction mot par mot.</span></div>
-      <div class="item"><b>Résultats classés</b><span>Chaque résultat affiche sa sourate, son numéro de verset et un <b>score de correspondance</b>.</span></div>
-      <div class="item"><b>Navigation directe</b><span>Touchez un résultat : l'application charge la sourate et fait défiler jusqu'au verset.</span></div>
+      <div class="item"><b>Récitez n'importe quelle phrase</b><span>Touchez <b>🎤 Réciter pour rechercher</b>, prononcez un mot, un fragment ou un verset entier. L'application analyse votre récitation et vous propose les versets les plus probables.</span></div>
+      <div class="item"><b>Résultats classés</b><span>Chaque résultat affiche sa sourate, son numéro de verset et un <b>score de correspondance</b>. Le meilleur résultat est en surbrillance dorée.</span></div>
+      <div class="item"><b>Navigation directe</b><span>Touchez un résultat : l'application charge la sourate et fait défiler jusqu'au verset. Vous pouvez ensuite l'écouter ou le réciter.</span></div>
       <div class="item"><b>Historique</b><span>Vos 5 dernières recherches sont conservées localement.</span></div>
+      <div class="item"><b>Seuil de correspondance</b><span>Réglable dans les options : « Large » pour retrouver beaucoup de candidats, « Strict » pour n'afficher que les correspondances très proches.</span></div>
     </div>
     <div class="help-card">
       <h2>📖 Écouter</h2>
-      <div class="item"><b>Bouton vert « Écouter la sourate »</b><span>Sous le bouton doré, il lance l'écoute audio de la sourate.</span></div>
-      <div class="item"><b>Bouton flottant ▶/⏸</b><span>En bas à droite (fixe pendant le défilement) : sert uniquement à mettre en pause ou reprendre la lecture audio.</span></div>
+      <div class="item"><b>Bouton flottant ▶</b><span>Touchez le gros bouton en bas à droite pour ouvrir le menu et choisir <b>▶ Écoute</b>.</span></div>
       <div class="item"><b>Sourate &amp; versets</b><span>Choisissez la sourate et précisez éventuellement un verset de début et de fin.</span></div>
       <div class="item"><b>Récitateur</b><span>« Hassan Saleh » lit la sourate entière en un seul fichier audio.</span></div>
       <div class="item"><b>Vitesse</b><span>Réglez la vitesse dans les réglages : 1×, 1,25×, 1,5× ou 2×.</span></div>
     </div>
     <div class="help-card">
       <h2>🎤 Réciter</h2>
-      <div class="item"><b>Deux modes</b><span>• <b>Avec sourate choisie</b> : la récitation suit le passage affiché (vous pouvez commencer à n'importe quel verset).<br>• <b>Sans sourate</b> : récitez 10 mots, la sourate est détectée automatiquement.</span></div>
+      <div class="item"><b>Deux modes</b><span>• <b>Avec sourate choisie</b> : la récitation suit le passage affiché.<br>• <b>Sans sourate</b> : récitez librement, la sourate est détectée automatiquement.</span></div>
       <div class="item"><b>Sensibilité</b><span>« Souple » tolère de petites différences ; « Strict » exige une prononciation proche. <b>Sans correction</b> : la lecture ne s'arrête jamais.</span></div>
       <div class="item"><b>📖 Livre</b><span>Bouton en bas à gauche : affiche ou masque la traduction française.</span></div>
       <div class="item"><b>👁️ Œil</b><span>Visible pendant la récitation : masque ou affiche le texte pour réciter de mémoire.</span></div>
@@ -418,21 +417,20 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   <div id="help-ar" class="help-body hidden" dir="rtl">
     <div class="help-card">
       <h2>🔍 البحث الصوتي</h2>
-      <div class="item"><b>اتلُ 10 كلمات</b><span>اضغط <b>🎤 اتلُ للبحث</b>، انطق 10 كلمات. بمجرد الكلمة العاشرة، يحدد التطبيق السورة والآية، ثم يواصل التصحيح كلمة بكلمة.</span></div>
-      <div class="item"><b>نتائج مرتّبة</b><span>كل نتيجة تعرض السورة ورقم الآية و<b>درجة المطابقة</b>.</span></div>
-      <div class="item"><b>انتقال مباشر</b><span>اضغط على نتيجة: يحمّل التطبيق السورة وينتقل إلى الآية.</span></div>
+      <div class="item"><b>اتلُ أي عبارة</b><span>اضغط <b>🎤 اتلُ للبحث</b>، انطق كلمة أو مقطعًا أو آية كاملة. يحلّل التطبيق تلاوتك ويقترح الآيات الأقرب.</span></div>
+      <div class="item"><b>نتائج مرتّبة</b><span>كل نتيجة تعرض السورة ورقم الآية و<b>درجة المطابقة</b>. أفضل نتيجة مميزة بالذهبي.</span></div>
+      <div class="item"><b>انتقال مباشر</b><span>اضغط على نتيجة: يحمّل التطبيق السورة وينتقل إلى الآية. يمكنك بعدها الاستماع أو التلاوة.</span></div>
       <div class="item"><b>السجل</b><span>آخر 5 عمليات بحث محفوظة محليًا.</span></div>
     </div>
     <div class="help-card">
       <h2>📖 الاستماع</h2>
-      <div class="item"><b>الزر الأخضر « استمع للسورة »</b><span>تحت الزر الذهبي، يبدأ الاستماع الصوتي للسورة.</span></div>
-      <div class="item"><b>الزر العائم ▶/⏸</b><span>أسفل اليمين (ثابت أثناء التمرير): يعمل فقط للإيقاف المؤقت أو استئناف الاستماع.</span></div>
+      <div class="item"><b>الزر العائم ▶</b><span>اضغط على الزر الكبير أسفل اليمين لفتح القائمة واختيار <b>▶ استماع</b>.</span></div>
       <div class="item"><b>السورة والآيات</b><span>اختر السورة وحدد آية البداية والنهاية إن أردت.</span></div>
       <div class="item"><b>القارئ</b><span>« حسن صالح » يقرأ السورة كاملة في ملف واحد.</span></div>
     </div>
     <div class="help-card">
       <h2>🎤 التلاوة</h2>
-      <div class="item"><b>طريقتان</b><span>• <b>مع سورة مختارة</b>: تتبع التلاوة المقطع المعروض.<br>• <b>بدون سورة</b>: اتلُ 10 كلمات، يتم التعرف على السورة تلقائيًا.</span></div>
+      <div class="item"><b>طريقتان</b><span>• <b>مع سورة مختارة</b>: تتبع التلاوة المقطع المعروض.<br>• <b>بدون سورة</b>: اتلُ بحرية، يتم التعرف على السورة تلقائيًا.</span></div>
       <div class="item"><b>الحساسية</b><span>« مرنة » تتسامح مع الفروق الصغيرة؛ « صارمة » تتطلب نطقًا قريبًا.</span></div>
       <div class="item"><b>📖 الكتاب</b><span>زر أسفل اليسار: يعرض أو يخفي الترجمة الفرنسية.</span></div>
       <div class="item"><b>👁️ العين</b><span>يظهر أثناء التلاوة: يخفي أو يعرض النص للتلاوة من الحفظ.</span></div>
@@ -441,8 +439,11 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   <div class="btns"><button id="helpback">✔ Fermer l'aide</button></div>
 </div>
 
-<!-- BOUTON FLOTTANT FIXE EN BAS À DROITE (visible pendant le défilement) -->
-<button id="fab" class="hidden" aria-label="Pause / Lecture" tabindex="0">⏸</button>
+<div id="fabmenu" class="hidden">
+  <button id="fm-listen"><span class="ico">▶</span> Écoute</button>
+  <button id="fm-recite"><span class="ico">🎤</span> Réciter</button>
+</div>
+<button id="fab" aria-label="Actions" tabindex="0">🎤</button>
 <div id="leftbar">
   <button id="lb-book" aria-label="Traduction">📖</button>
   <button id="lb-eye" aria-label="Masquer / afficher le texte" class="hidden">👁️</button>
@@ -559,11 +560,12 @@ let busy=false,detect=false,detKey="";
 let pos=0,errAt=-1,lastLen=0,beepedThis=false,allowBism=false;
 let errCount=0,lastErrPos=-1,missCount=0;
 let recRetries=0,recRetryTimer=null,recStoppedByUser=false,lastNoSpeechAt=0;
-const REC_MAX_RETRIES=20;
+const REC_MAX_RETRIES=8;
 const audio=new Audio();
 const pre=new Audio();pre.preload="auto";
 const wa=new Audio();
 let wakeLock=null;
+let fabMenuOpen=false,pressTimer=null,longPressFired=false;
 let dlAbort=null,_verifyCache={},_verifyInflight={};
 
 /* ============================================================
@@ -609,7 +611,7 @@ function buildSuraOptions(){
 
 function hint(){
   ayat=[];words=[];fw=[];cur=null;
-  $("text").innerHTML='<div class="hint">Choisissez une sourate. Touchez <b>🎤 Réciter pour rechercher</b> en haut, ou <b>▶ Écouter la sourate</b> pour l\'écoute audio. Pendant la lecture, le bouton flottant en bas à droite sert à <b>Pause / Lecture</b>.</div>';
+  $("text").innerHTML='<div class="hint">Choisissez une sourate. Touchez le bouton en bas à droite pour <b>▶ Écoute</b> ou <b>🎤 Réciter</b>. Ou utilisez la <b>🔍 Recherche vocale</b> ci-dessus.</div>';
 }
 
 async function loadSura(startAyah){
@@ -804,7 +806,6 @@ function stopListen(){
   releaseWakeLock();audio.pause();
   document.querySelectorAll(".v.cur").forEach(e=>e.classList.remove("cur"));
   status("");updateFab();
-  syncListenButton();
 }
 function syncReciter(){
   const hs=$("reciter").value==="hs";
@@ -1056,7 +1057,7 @@ function searchVerses(transcript,maxResults=10){
 }
 
 /* ============================================================
-   INTERFACE RECHERCHE VOCALE (historique conservé)
+   INTERFACE DE RECHERCHE VOCALE
    ============================================================ */
 let vsRec=null;
 let vsActive=false;
@@ -1109,24 +1110,162 @@ function stopVoiceSearch(){
   $("vs-live").textContent="";
 }
 
-/* ============================================================
-   HELPER : AFFICHER STATUT SUR LE BOUTON DORÉ
-   ============================================================ */
-function setGoldButtonText(html){
-  const b=$("vs-btn");
-  if(!b)return;
-  b.innerHTML=html;
-}
-function resetGoldButton(){
-  const b=$("vs-btn");
-  if(!b)return;
-  b.classList.remove("rec");
-  b.innerHTML='<span class="ic">🎤</span> Réciter pour rechercher';
-  $("vs-card").classList.remove("live");
+function startVoiceSearch(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    setVsStatus("Reconnaissance vocale non supportée : utilisez Chrome, Edge ou Safari.");
+    return;
+  }
+  if(location.protocol!=="https:"&&location.hostname!=="localhost"&&location.hostname!=="127.0.0.1"){
+    setVsStatus("⚠️ Le micro nécessite HTTPS (ou localhost).");
+    return;
+  }
+
+  if(!Q){
+    setVsStatus("Chargement du Coran…");
+    loadQ().then(()=>{
+      setVsStatus("Coran prêt. Récitez…");
+      startVoiceSearch();
+    }).catch(()=>{
+      setVsStatus("❌ Impossible de charger le Coran (connexion requise).");
+    });
+    return;
+  }
+
+  vsActive=true;
+  vsFinalTranscript="";
+  vsInterimTranscript="";
+  $("vs-btn").classList.add("rec");
+  $("vs-btn").innerHTML='<span class="ic">⏹</span> Arrêter la recherche';
+  $("vs-card").classList.add("live");
+  $("vs-live").textContent="";
+  $("vs-results").innerHTML="";
+  setVsStatus("🎤 Récitez maintenant… (quelques mots suffisent)");
+
+  vsRec=new SR();
+  vsRec.lang="ar-SA";
+  vsRec.continuous=false;
+  vsRec.interimResults=true;
+  vsRec.maxAlternatives=3;
+
+  vsRec.onresult=e=>{
+    let interim="",final="";
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const t=e.results[i][0].transcript;
+      if(e.results[i].isFinal)final+=t+" ";
+      else interim+=t;
+    }
+    if(interim){
+      vsInterimTranscript=interim;
+      $("vs-live").textContent=interim;
+      clearTimeout(vsRec.__t);
+      vsRec.__t=setTimeout(()=>{
+        if(!vsActive)return;
+        const live=vsInterimTranscript.trim();
+        if(live.length>=3)doVoiceSearch(live,true);
+      },350);
+    }
+    if(final){
+      vsFinalTranscript+=final;
+      vsInterimTranscript="";
+      $("vs-live").textContent=vsFinalTranscript;
+      doVoiceSearch(vsFinalTranscript.trim(),false);
+    }
+  };
+
+  vsRec.onerror=e=>{
+    if(e.error==="no-speech"){
+      setVsStatus("Aucune parole détectée. Réessayez.");
+    } else if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+      setVsStatus("🎤 Micro refusé. Autorisez le micro dans les réglages du navigateur.");
+    } else if(e.error==="aborted"){
+    } else if(e.error==="network"){
+      setVsStatus("⚠️ Réseau requis pour la reconnaissance vocale.");
+    } else {
+      setVsStatus("⚠️ Erreur micro : "+e.error);
+    }
+    stopVoiceSearch();
+  };
+
+  vsRec.onend=()=>{
+    if(vsActive){
+      if(vsFinalTranscript.trim().length===0&&vsInterimTranscript.trim().length===0){
+        setVsStatus("Récitation trop courte. Réessayez.");
+      }
+      stopVoiceSearch();
+    }
+  };
+
+  try{vsRec.start()}catch(_){}
 }
 
+function doVoiceSearch(transcript,liveMode){
+  if(!Q||!Qindex){
+    if(!liveMode)setVsStatus("Coran non chargé.");
+    return;
+  }
+  if(transcript.trim().length<2)return;
+
+  setVsStatus(liveMode?"🔎 Recherche…":"🔎 Analyse…");
+  const t0=performance.now();
+  const results=searchVerses(transcript,10);
+  const dt=Math.round(performance.now()-t0);
+
+  if(results.length===0){
+    if(!liveMode){
+      $("vs-results").innerHTML=
+        `<div class="hint" style="padding:14px">Aucun verset trouvé pour « ${transcript} ».<br>Essayez une phrase plus longue ou vérifiez la prononciation.</div>`;
+      setVsStatus(`0 résultat (${dt} ms)`);
+    }
+    return;
+  }
+
+  const html=results.map((r,i)=>{
+    const pct=Math.round(r.score*100);
+    const isTop=i===0;
+    return `
+      <div class="vs-result${isTop?" top":""}" data-s="${r.v.s}" data-a="${r.v.a}" data-vi="${r.vi}">
+        <div class="meta">
+          <span>${suras[r.v.s-1].englishName} — ${r.v.s}:${r.v.a}</span>
+          <span class="score${pct>=75?" hi":""}">${pct}%</span>
+        </div>
+        <div class="ar">${r.v.text}</div>
+        <div class="ref">${suras[r.v.s-1].name} · ${suras[r.v.s-1].numberOfAyahs} versets</div>
+      </div>
+    `;
+  }).join("");
+
+  $("vs-results").innerHTML=html;
+  $("vs-results").querySelectorAll(".vs-result").forEach(el=>{
+    el.onclick=async()=>{
+      const s=+el.dataset.s,a=+el.dataset.a,vi=+el.dataset.vi;
+      const item=Q[vi];
+      pushVsHistory({s:item.s,a:item.a,text:item.text});
+      $("sura").value=s;
+      stopVoiceSearch();
+      try{await loadSura(a)}catch(_){}
+      const target=$("v"+a);
+      if(target)target.scrollIntoView({block:"center",behavior:"smooth"});
+      status(`📖 ${s}:${a} — ${suras[s-1].englishName}`);
+      $("vs-results").innerHTML="";
+    };
+  });
+
+  if(!liveMode){
+    setVsStatus(`✅ ${results.length} verset(s) trouvé(s) en ${dt} ms — touchez pour y aller`);
+  } else {
+    setVsStatus(`🔎 ${results.length} candidat(s) en direct (${dt} ms)`);
+  }
+}
+
+$("vs-btn").onclick=e=>{
+  e.preventDefault();
+  if(vsActive)stopVoiceSearch();
+  else startVoiceSearch();
+};
+
 /* ============================================================
-   RÉCITATION (moteur)
+   RÉCITATION (moteur existant)
    ============================================================ */
 function stopRec(){
   recStoppedByUser=true;
@@ -1140,10 +1279,7 @@ function stopRec(){
     rec=null;
   }
   detect=true;detKey="";
-  resetDetectState();
   updateFab();
-  resetGoldButton();
-  status("");
 }
 const setCls=(i,c)=>{const e=$("w"+i);if(e)e.className=c};
 const okW=i=>{
@@ -1225,12 +1361,12 @@ function getWords(e){
 }
 
 /* ============================================================
-   DÉTECTION DE SOURATE — STRICTEMENT À 10 MOTS
+   DÉTECTION DE SOURATE — ATTENDRE ≥10 MOTS AVANT DE VERROUILLER
    ============================================================ */
 let detectTimer=null;
 let detectBuffer="";
 let detectLastResult=null;
-const DETECT_MIN_WORDS=10;
+const DETECT_MIN_WORDS=10;   // seuil minimum de mots avant de décider
 
 function resetDetectState(){
   detectBuffer="";
@@ -1239,66 +1375,49 @@ function resetDetectState(){
   if(detectTimer){clearTimeout(detectTimer);detectTimer=null}
 }
 
-function appendToDetectBuffer(newTokens){
-  if(!newTokens||!newTokens.length)return;
-  if(!detectBuffer){
-    detectBuffer=newTokens.join(" ");
-    return;
-  }
-  const prevTokens=detectBuffer.split(/\s+/).filter(Boolean);
-  let overlap=0;
-  for(let len=Math.min(prevTokens.length,newTokens.length);len>0;len--){
-    let same=true;
-    for(let k=0;k<len;k++){
-      if(sim(prevTokens[prevTokens.length-len+k],newTokens[k])<0.7){same=false;break}
-    }
-    if(same){overlap=len;break}
-  }
-  const toAdd=newTokens.slice(overlap);
-  if(toAdd.length)detectBuffer+=" "+toAdd.join(" ");
-}
-
 function scheduleDetect(R){
   if(!R.length)return;
-  appendToDetectBuffer(R);
-  detKey=detectBuffer;
+  const newText=R.join(" ").trim();
+  if(!newText)return;
+  if(newText===detectBuffer)return;
+  detectBuffer=newText;
+
   const tokens=detectBuffer.split(/\s+/).filter(Boolean);
 
+  /* --- RÈGLE PRINCIPALE : attendre au moins 10 mots --- */
   if(tokens.length<DETECT_MIN_WORDS){
-    status(`🎤 Écoute… ${tokens.length}/${DETECT_MIN_WORDS} mots`);
-    setGoldButtonText(`<span class="ic">🎤</span> ${tokens.length}/${DETECT_MIN_WORDS} mots — récitez…`);
+    status(`🎤 Écoute… (${tokens.length}/${DETECT_MIN_WORDS} mots — continuez à réciter)`);
     return;
   }
 
-  /* Dès 10 mots : on fige la requête sur ces 10 mots (ou les 10 derniers si plus) */
-  const windowTokens=tokens.slice(-DETECT_MIN_WORDS);
-  const queryText=windowTokens.join(" ");
+  /* Au-delà de 10 mots, on garde les 14 derniers pour la recherche */
+  let queryText=detectBuffer;
+  if(tokens.length>14)queryText=tokens.slice(-14).join(" ");
 
-  /* On lance la recherche immédiatement (pas d'attente) */
   if(detectTimer)clearTimeout(detectTimer);
   detectTimer=setTimeout(()=>{
     detectTimer=null;
     if(busy||!detect||!recOn)return;
 
-    /* On abaisse temporairement le seuil de l'option pour être sûr de trouver */
-    const prevSens=$("vs-sens").value;
-    $("vs-sens").value="0.4";
     const res=searchVerses(queryText,5);
-    $("vs-sens").value=prevSens;
-
     if(res.length===0){
-      status(`🎤 Écoute… (${tokens.length} mots — aucune correspondance)`);
-      setGoldButtonText(`<span class="ic">🎤</span> ${tokens.length} mots — continuez…`);
+      status(`🎤 Écoute… (${tokens.length} mots — aucune correspondance, continuez)`);
       return;
     }
 
-    /* À 10 mots on verrouille sur le meilleur candidat, quel que soit le score */
     const best=res[0];
-    onDetected(best,queryText);
-  },150);
+    const bestScore=best.score;
+
+    if(bestScore>=0.55){
+      onDetected(best);
+      return;
+    }
+
+    status(`🎤 Écoute… (${tokens.length} mots — candidat ${Math.round(bestScore*100)}%)`);
+  },260);
 }
 
-async function onDetected(best,queryText){
+async function onDetected(best){
   busy=true;detect=false;
   resetDetectState();
   const v=best.v;
@@ -1306,6 +1425,7 @@ async function onDetected(best,queryText){
   $("sura").value=v.s;
   try{await loadSura(1)}catch(_){status("Erreur de chargement");busy=false;return}
 
+  /* Localiser le verset où l'utilisateur a commencé */
   let startA=v.a;
   if(v.s===1&&v.a===1&&best.rawOff===4)startA=1;
 
@@ -1316,8 +1436,9 @@ async function onDetected(best,queryText){
   lastLen=0;errAt=-1;allowBism=false;
   beepedThis=false;
 
+  /* Avancer proportionnellement dans le verset selon la requête */
   const detectedWords=v.w.length;
-  const queryWords=(queryText||"").split(/\s+/).filter(Boolean).length;
+  const queryWords=(best.rawQuery||"").split(/\s+/).filter(Boolean).length;
   if(queryWords>0&&detectedWords>0){
     const advance=Math.min(detectedWords,Math.max(1,Math.round(detectedWords*(queryWords/detectedWords))));
     const safeAdvance=Math.min(advance,detectedWords-1);
@@ -1327,7 +1448,6 @@ async function onDetected(best,queryText){
   for(let i=before;i<pos;i++)okW(i);
 
   status(`✅ Sourate reconnue : ${suras[v.s-1].englishName} (${v.s}:${v.a}) — continuez`);
-  setGoldButtonText(`<span class="ic">⏹</span> ${suras[v.s-1].englishName} · récitez…`);
   busy=false;
 }
 
@@ -1377,21 +1497,14 @@ function startRecite(){
       if(detect){scheduleDetect(R);return}
       const sensVal=+$("sens").value;
       if(sensVal===0||final)advance(R,final);
-      if(final){
-        const el=$("w"+Math.min(pos,words.length-1));
-        if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
-      }
+      const el=$("w"+Math.min(pos,words.length-1));
+      if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
       if(pos>=words.length){stopRec();status("✅ Passage terminé");return}
       const pct=Math.min(100,Math.round(pos/words.length*100));
       if(sensVal===0){
         status(`🎤 Récitez… ${pct}% (${pos}/${words.length})`+(missCount?` — ${missCount} mot(s) omis`:" — sans correction"));
-        setGoldButtonText(`<span class="ic">⏹</span> ${pct}% — ${pos}/${words.length} mots`);
-      } else if(errAt>=0){
-        status("❌ Répétez le mot en rouge pour continuer");
-        setGoldButtonText(`<span class="ic">⏹</span> ❌ Répétez le mot en rouge`);
       } else {
-        status(`🎤 Récitez… ${pct}% (${pos}/${words.length})`);
-        setGoldButtonText(`<span class="ic">⏹</span> ${pct}% — ${pos}/${words.length} mots`);
+        status(errAt>=0?"❌ Répétez le mot en rouge pour continuer":`🎤 Récitez… ${pct}% (${pos}/${words.length})`);
       }
       if(final)beepedThis=false;
     };
@@ -1415,7 +1528,7 @@ function startRecite(){
         stopRec();return;
       }
       recRetries++;
-      const delay=Math.min(1500,200+80*recRetries);
+      const delay=Math.min(2000,250*recRetries);
       if(recRetryTimer)clearTimeout(recRetryTimer);
       recRetryTimer=setTimeout(()=>{
         recRetryTimer=null;
@@ -1428,7 +1541,7 @@ function startRecite(){
     me.start();
   };
   recOn=true;requestWakeLock();
-  status(detect?"🎤 Commencez à réciter (10 mots pour identifier la sourate)…":"🎤 Récitez le passage affiché…");
+  status(detect?"🎤 Commencez à réciter (au moins 10 mots pour identifier la sourate)…":"🎤 Récitez le passage affiché…");
   start();updateFab();
 }
 
@@ -1497,102 +1610,77 @@ function searchVersesInSura(transcript,suraNum,maxResults=5){
 }
 
 /* ============================================================
-   BOUTON DORÉ + BOUTON VERT ÉCOUTER SOURATE
-   ============================================================ */
-$("vs-btn").onclick=e=>{
-  e.preventDefault();
-  if(recOn){
-    stopRec();
-    return;
-  }
-  stopListen();
-  stopVoiceSearch();
-  $("sura").value="";cur=null;
-  store.set("o_last_sura","");
-  hint();
-  startRecite();
-  $("vs-btn").classList.add("rec");
-  $("vs-btn").innerHTML='<span class="ic">⏹</span> 0/10 mots — récitez…';
-  $("vs-card").classList.add("live");
-};
-
-function syncListenButton(){
-  const b=$("vs-listen-btn");
-  if(!b)return;
-  if(playing){
-    b.classList.add("active");
-    b.innerHTML='<span>⏸</span> Arrêter l\'écoute';
-  } else {
-    b.classList.remove("active");
-    b.innerHTML='<span>▶</span> Écouter la sourate';
-  }
-}
-
-$("vs-listen-btn").onclick=e=>{
-  e.preventDefault();
-  if(playing){
-    stopListen();
-    return;
-  }
-  if(!$("sura").value){
-    status("Choisissez d'abord une sourate dans le menu ci-dessous.");
-    $("sura").focus();
-    return;
-  }
-  if(recOn)stopRec();
-  render();
-  document.querySelectorAll(".w.h").forEach(e=>e.classList.remove("h"));
-  requestWakeLock();playing=true;userPause=false;loops=0;audioFailStreak=0;
-  if($("reciter").value==="hs")playWhole();else playAt(0);
-  syncListenButton();
-  updateFab();
-};
-
-/* ============================================================
-   BOUTON FLOTTANT FIXE — PAUSE / LECTURE UNIQUEMENT (AUDIO)
-   Visible uniquement pendant la lecture, reste fixe au défilement
+   FAB
    ============================================================ */
 function updateFab(){
   const f=$("fab");
-  if(!f)return;
-  if(playing){
-    f.classList.remove("hidden");
-    f.textContent=audio.paused?"▶":"⏸";
-    f.setAttribute("aria-label",audio.paused?"Reprendre la lecture":"Mettre en pause");
-  } else {
-    f.classList.add("hidden");
-    f.textContent="⏸";
-  }
+  if(recOn){f.classList.add("red");f.textContent="⏹"}
+  else if(playing){f.classList.add("red");f.textContent=audio.paused?"▶":"⏸"}
+  else{f.classList.remove("red");f.textContent="🎤"}
   const eye=$("lb-eye");
   if(eye){eye.classList.toggle("hidden",!recOn);eye.classList.toggle("active",$("memo").checked)}
-  syncListenButton();
 }
-
-function togglePausePlay(){
-  if(!playing){
-    status("Touchez ▶ Écouter la sourate pour démarrer la lecture.");
-    return;
-  }
-  if(audio.paused){
-    userPause=false;requestWakeLock();
-    audio.play().catch(resumeMsg);
-  } else {
-    userPause=true;releaseWakeLock();
-    audio.pause();
-  }
-  updateFab();
+function openFabMenu(){fabMenuOpen=true;$("fabmenu").classList.remove("hidden")}
+function closeFabMenu(){fabMenuOpen=false;$("fabmenu").classList.add("hidden")}
+function fabDown(e){
+  e.preventDefault();
+  longPressFired=false;
+  pressTimer=setTimeout(()=>{longPressFired=true;openFabMenu()},450);
 }
+function fabUp(e){
+  e.preventDefault();
+  if(pressTimer){clearTimeout(pressTimer);pressTimer=null}
+  if(longPressFired)return;
+  if(recOn){stopRec();markActive(null);status("Récitation terminée");return}
+  if(playing){
+    if(audio.paused){userPause=false;requestWakeLock();audio.play().catch(resumeMsg)}
+    else{userPause=true;releaseWakeLock();audio.pause()}
+    updateFab();return;
+  }
+  if(fabMenuOpen)closeFabMenu();else openFabMenu();
+}
+function fabCancel(){if(pressTimer){clearTimeout(pressTimer);pressTimer=null}}
 
 const fab=$("fab");
-fab.addEventListener("pointerdown",e=>{e.preventDefault()});
-fab.addEventListener("click",e=>{e.preventDefault();togglePausePlay()});
+fab.addEventListener("pointerdown",fabDown);
+fab.addEventListener("pointerup",fabUp);
+fab.addEventListener("pointercancel",fabCancel);
+fab.addEventListener("pointerleave",fabCancel);
 fab.addEventListener("contextmenu",e=>e.preventDefault());
 fab.addEventListener("keydown",e=>{
   if(e.key==="Enter"||e.key===" "){
     e.preventDefault();
-    togglePausePlay();
+    if(recOn){stopRec();markActive(null);status("Récitation terminée");return}
+    if(playing){
+      if(audio.paused){userPause=false;requestWakeLock();audio.play().catch(resumeMsg)}
+      else{userPause=true;releaseWakeLock();audio.pause()}
+      updateFab();return;
+    }
+    if(fabMenuOpen)closeFabMenu();else openFabMenu();
   }
 });
+$("fm-listen").onclick=()=>{
+  closeFabMenu();
+  if(!$("sura").value){status("Choisissez d'abord une sourate pour l'écouter");return}
+  stopRec();audio.pause();playing=false;userPause=false;loops=0;audioFailStreak=0;
+  requestWakeLock();playing=true;
+  render();
+  document.querySelectorAll(".w.h").forEach(e=>e.classList.remove("h"));
+  markActive("listen");
+  if($("reciter").value==="hs")playWhole();else playAt(0);
+  updateFab();
+};
+$("fm-recite").onclick=()=>{
+  closeFabMenu();
+  if(recOn){stopRec();markActive(null);status("Récitation terminée");return}
+  playing=false;audio.pause();
+  markActive("recite");
+  startRecite();
+};
+function markActive(which){
+  $("fm-listen").classList.toggle("active",which==="listen");
+  $("fm-recite").classList.toggle("active",which==="recite");
+}
 
 /* ============================================================
    BOUTONS BAS GAUCHE
