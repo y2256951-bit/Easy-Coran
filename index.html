@@ -1361,23 +1361,18 @@ function getWords(e){
 }
 
 /* ============================================================
-   DÉTECTION DE SOURATE AMÉLIORÉE
-   --- Accumule la transcription, ne verrouille que si :
-       (a) correspondance unique, ou
-       (b) 8 mots accumulés, ou
-       (c) timeout 3 s après le dernier mot
+   DÉTECTION DE SOURATE — ATTENDRE ≥10 MOTS AVANT DE VERROUILLER
    ============================================================ */
 let detectTimer=null;
-let detectBuffer="";        // texte accumulé
-let detectTimerIdle=null;   // timeout d'inactivité
-let detectLastResult=null;  // dernier résultat calculé
+let detectBuffer="";
+let detectLastResult=null;
+const DETECT_MIN_WORDS=10;   // seuil minimum de mots avant de décider
 
 function resetDetectState(){
   detectBuffer="";
   detKey="";
   detectLastResult=null;
   if(detectTimer){clearTimeout(detectTimer);detectTimer=null}
-  if(detectTimerIdle){clearTimeout(detectTimerIdle);detectTimerIdle=null}
 }
 
 function scheduleDetect(R){
@@ -1389,15 +1384,15 @@ function scheduleDetect(R){
 
   const tokens=detectBuffer.split(/\s+/).filter(Boolean);
 
-  /* Trop court : attendre */
-  if(tokens.length<2){
-    status("🎤 Écoute… continuez à réciter");
+  /* --- RÈGLE PRINCIPALE : attendre au moins 10 mots --- */
+  if(tokens.length<DETECT_MIN_WORDS){
+    status(`🎤 Écoute… (${tokens.length}/${DETECT_MIN_WORDS} mots — continuez à réciter)`);
     return;
   }
 
-  /* Trop long sans résultat ? On garde les 12 derniers mots pour la recherche */
+  /* Au-delà de 10 mots, on garde les 14 derniers pour la recherche */
   let queryText=detectBuffer;
-  if(tokens.length>12)queryText=tokens.slice(-12).join(" ");
+  if(tokens.length>14)queryText=tokens.slice(-14).join(" ");
 
   if(detectTimer)clearTimeout(detectTimer);
   detectTimer=setTimeout(()=>{
@@ -1406,50 +1401,20 @@ function scheduleDetect(R){
 
     const res=searchVerses(queryText,5);
     if(res.length===0){
-      status("🎤 Écoute… continuez à réciter");
-      armDetectIdle(tokens.length);
+      status(`🎤 Écoute… (${tokens.length} mots — aucune correspondance, continuez)`);
       return;
     }
 
     const best=res[0];
-    const second=res[1];
-    detectLastResult={best,second,tokensCount:tokens.length};
-
     const bestScore=best.score;
-    const secondScore=second?second.score:0;
-    const margin=bestScore-secondScore;
-    const sameSura=second&&second.v.s===best.v.s;
 
-    /* Critères de verrouillage */
-    const enoughWords=tokens.length>=8;
-    const unique=bestScore>=0.55&&margin>=0.10&&(!second||!sameSura);
-    const veryStrong=bestScore>=0.80;
-
-    if(veryStrong||unique||(enoughWords&&bestScore>=0.60)){
-      /* Vérifier que le candidat n'est pas trop "jeune" en tokens */
-      if(tokens.length>=3||veryStrong){
-        onDetected(best);
-        return;
-      }
+    if(bestScore>=0.55){
+      onDetected(best);
+      return;
     }
 
-    status(`🎤 Écoute… (${tokens.length} mot${tokens.length>1?"s":""} — candidat ${Math.round(bestScore*100)}%)`);
-    armDetectIdle(tokens.length);
+    status(`🎤 Écoute… (${tokens.length} mots — candidat ${Math.round(bestScore*100)}%)`);
   },260);
-}
-
-/* Si l'utilisateur s'arrête de parler, on verrouille le meilleur candidat après 3 s */
-function armDetectIdle(tokenCount){
-  if(detectTimerIdle)clearTimeout(detectTimerIdle);
-  detectTimerIdle=setTimeout(()=>{
-    detectTimerIdle=null;
-    if(busy||!detect||!recOn)return;
-    if(detectLastResult&&tokenCount>=3&&detectLastResult.best.score>=0.55){
-      onDetected(detectLastResult.best);
-    } else {
-      status("🎤 Écoute… aucune sourate détectée");
-    }
-  },3000);
 }
 
 async function onDetected(best){
@@ -1462,13 +1427,8 @@ async function onDetected(best){
 
   /* Localiser le verset où l'utilisateur a commencé */
   let startA=v.a;
-  /* Si la sourate sélectionnée commence au verset 1 et que la détection
-     a débuté après la basmala, ajuster */
   if(v.s===1&&v.a===1&&best.rawOff===4)startA=1;
 
-  /* Positionner pos au début de ce verset, mais en ayant "avancé" les mots
-     déjà prononcés du verset détecté : on laisse pos au début pour que la
-     suite de la récitation corresponde */
   let before=0;
   for(let i=1;i<startA;i++)before+=cur[i-1].split(" ").filter(Boolean).length;
 
@@ -1476,8 +1436,7 @@ async function onDetected(best){
   lastLen=0;errAt=-1;allowBism=false;
   beepedThis=false;
 
-  /* Si le verset a déjà été partiellement récité dans la requête,
-     on avance dans le verset proportionnellement à la longueur de la requête */
+  /* Avancer proportionnellement dans le verset selon la requête */
   const detectedWords=v.w.length;
   const queryWords=(best.rawQuery||"").split(/\s+/).filter(Boolean).length;
   if(queryWords>0&&detectedWords>0){
@@ -1486,7 +1445,6 @@ async function onDetected(best){
     pos=before+safeAdvance;
   }
 
-  /* Marquer les mots déjà passés en ok */
   for(let i=before;i<pos;i++)okW(i);
 
   status(`✅ Sourate reconnue : ${suras[v.s-1].englishName} (${v.s}:${v.a}) — continuez`);
@@ -1526,17 +1484,14 @@ function startRecite(){
     const me=rec=new SR();
     me.lang="ar-SA";me.continuous=true;me.interimResults=true;
     lastLen=0;
-    let sawNewFinal=false;
 
     me.onresult=e=>{
       if(busy||me!==rec)return;
-      /* Ne réinitialiser le compteur de tentatives que si un résultat final
-         nouveau a été produit (évite le reset sur simple interim) */
       let hasNewFinal=false;
       for(let i=e.resultIndex;i<e.results.length;i++){
         if(e.results[i].isFinal){hasNewFinal=true;break}
       }
-      if(hasNewFinal){recRetries=0;sawNewFinal=true}
+      if(hasNewFinal){recRetries=0}
 
       const{R,final}=getWords(e);
       if(detect){scheduleDetect(R);return}
@@ -1572,8 +1527,6 @@ function startRecite(){
         status("🎤 Micro interrompu après plusieurs tentatives. Touchez ⏹ puis 🎤 pour reprendre.");
         stopRec();return;
       }
-      /* N'incrémenter que si aucun nouveau final n'a été produit depuis le dernier
-         redémarrage (évite les boucles trop rapides après un succès) */
       recRetries++;
       const delay=Math.min(2000,250*recRetries);
       if(recRetryTimer)clearTimeout(recRetryTimer);
@@ -1588,27 +1541,20 @@ function startRecite(){
     me.start();
   };
   recOn=true;requestWakeLock();
-  status(detect?"🎤 Commencez à réciter, la sourate sera reconnue…":"🎤 Récitez le passage affiché…");
+  status(detect?"🎤 Commencez à réciter (au moins 10 mots pour identifier la sourate)…":"🎤 Récitez le passage affiché…");
   start();updateFab();
 }
 
 /* ============================================================
    DÉMARRAGE À N'IMPORTE QUEL VERSET (sourate choisie)
-   ------------------------------------------------------------
-   Quand l'utilisateur récite et que la sourate est choisie manuellement
-   mais qu'il commence à un autre verset que celui affiché, on localise
-   automatiquement le verset où il a commencé et on repositionne pos.
    ============================================================ */
 let autoAlignBuffer="";
 let autoAlignTimer=null;
-let autoAlignedSura=null;
 
 function maybeAutoAlign(R){
-  /* N'agit que si l'utilisateur a choisi une sourate et n'a pas encore
-     aligné sa position, et qu'il commence ailleurs que le premier verset */
   if(detect)return;
   if(!R||R.length<2)return;
-  if(pos>2)return; /* il a déjà avancé : plus besoin d'aligner */
+  if(pos>2)return;
   const s=+$("sura").value;
   if(!s)return;
 
@@ -1620,19 +1566,16 @@ function maybeAutoAlign(R){
     autoAlignTimer=null;
     if(detect||pos>2||!cur||!Q)return;
 
-    /* Chercher le verset dans la sourate courante */
     const res=searchVersesInSura(autoAlignBuffer,s,3);
     if(!res.length)return;
     const best=res[0];
 
-    /* Si le meilleur candidat n'est pas le premier verset affiché, on repositionne */
     const firstShownAyah=ayat[0];
     if(best.v.a!==firstShownAyah&&best.score>=0.65){
       let before=0;
       for(let i=0;i<best.v.a-ayat[0];i++){
         before+=cur[ayat[0]-1+i].split(" ").filter(Boolean).length;
       }
-      /* Positionner au début du verset détecté */
       pos=before;
       errAt=-1;lastLen=0;allowBism=false;
       document.querySelectorAll(".w.ok,.w.bad,.w.miss").forEach(e=>e.classList.remove("ok","bad","miss"));
@@ -1641,13 +1584,11 @@ function maybeAutoAlign(R){
   },350);
 }
 
-/* Recherche restreinte à une sourate */
 function searchVersesInSura(transcript,suraNum,maxResults=5){
   if(!Q||!Qindex)return[];
   const rawTokens=transcript.split(/\s+/).map(norm).filter(Boolean);
   if(rawTokens.length===0)return[];
 
-  /* On parcourt les versets de la sourate */
   const results=[];
   for(let i=0;i<Q.length;i++){
     const v=Q[i];
@@ -1658,7 +1599,6 @@ function searchVersesInSura(transcript,suraNum,maxResults=5){
     }
   }
   results.sort((a,b)=>b.score-a.score);
-  /* Dédupliquer */
   const seen=new Set(),out=[];
   for(const r of results){
     const k=r.v.s+":"+r.v.a;
