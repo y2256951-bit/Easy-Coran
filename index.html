@@ -345,6 +345,12 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 }
 .w.ok{color:var(--ok)}
 .w.bad{color:#fff;background:var(--bad);box-shadow:0 0 0 3px rgba(214,40,40,.18)}
+.w.miss{color:#fff;background:#e08b2a;box-shadow:0 0 0 3px rgba(224,139,42,.18)}
+.w-flash{animation:wflash .5s ease-in-out 2}
+@keyframes wflash{
+  0%,100%{box-shadow:0 0 0 3px rgba(214,40,40,.18)}
+  50%    {box-shadow:0 0 0 6px rgba(214,40,40,.55)}
+}
 .w.h{color:transparent;background:var(--bd);cursor:pointer}
 .v.cur{background:var(--cur);border-radius:14px;box-shadow:0 0 0 2px rgba(201,162,75,.35)}
 .n{
@@ -1195,15 +1201,37 @@ function stopListen(){
 
 /* ---------- Récitation ---------- */
 let pos=0,errAt=-1,lastLen=0,beepedThis=false,allowBism=false,detect=false,detKey="";
+/* —— Robustesse récitation —— */
+let recRetries=0,recRetryTimer=null,recStoppedByUser=false,lastNoSpeechAt=0;
+const REC_MAX_RETRIES=5;
+/* —— Feedback erreurs —— */
+let errCount=0,lastErrPos=-1,missCount=0;
+
 function stopRec(){
+  recStoppedByUser=true;
   recOn=false;releaseWakeLock();
-  if(rec){rec.onend=null;rec.onresult=null;try{rec.stop()}catch(e){}rec=null}
+  if(recRetryTimer){clearTimeout(recRetryTimer);recRetryTimer=null;}
+  recRetries=0;
+  if(rec){
+    rec.onend=null;rec.onresult=null;rec.onerror=null;
+    try{rec.stop()}catch(e){}
+    rec=null;
+  }
   detect=true;detKey="";
   updateFab();
+  updateRecStatus();
+}
+function updateRecStatus(){
+  if(!recOn)return;
+  if(recRetryTimer){status("🎤 Micro interrompu — reprise automatique…");}
 }
 
 const setCls=(i,c)=>{const e=$("w"+i);if(e)e.className=c};
-const okW=i=>{setCls(i,"w ok");beepedThis=false};
+const okW=i=>{
+  setCls(i,"w ok");
+  beepedThis=false;
+  if(i===lastErrPos){errCount=0;lastErrPos=-1;}
+};
 const hit=(a,b)=>sim(a,b)>=+$("sens").value;
 
 function getWords(e){
@@ -1231,25 +1259,33 @@ function advance(R,final){
  /* ============================================================
     MODE "SANS CORRECTION" (sens === 0)
     - Le texte avance toujours, jamais de blocage.
-    - Le mot mal prononcé / omis devient rouge (seulement lui).
-    - Vibration uniquement (pas de bip).
-    - Le mot suivant correct redevient vert normalement.
+    - Mot OMIS → orange (.w.miss)
+    - Mot MAL PRONONCÉ → rouge (.w.bad)
+    - Vibration uniquement (pas de bip)
     ============================================================ */
  if(sensVal === 0){
   while(lastLen < R.length && pos < words.length){
    const r = R[lastLen];
    const w = words[pos];
-   // On considère "correct" si la similarité est raisonnable (>= 0.5)
-   const isGood = sim(r, w) >= 0.5;
-   if(isGood){
+   const wNext = words[pos + 1];
+   const sCur = sim(r, w);
+   const sNext = wNext ? sim(r, wNext) : 0;
+
+   if(sCur >= 0.5){
      okW(pos);
+     pos++; lastLen++;
+   } else if(wNext && sNext >= 0.5 && sNext > sCur + 0.15){
+     /* Mot OMIS : orange, on avance sans consommer r */
+     setCls(pos, "w miss");
+     vibOnly();
+     missCount++;
+     pos++;
    } else {
-     // Mot douteux : rouge + vibration, mais on continue
+     /* Mot MAL PRONONCÉ : rouge */
      setCls(pos, "w bad");
      vibOnly();
+     pos++; lastLen++;
    }
-   pos++;
-   lastLen++;
   }
   return;
  }
@@ -1265,7 +1301,30 @@ function advance(R,final){
   if(!isLast&&hit(r+R[lastLen+1],w)){okW(pos);pos++;errAt=-1;lastLen+=2;continue}
   if(isLast&&!final)break;
 
-  if(errAt!==pos){errAt=pos;setCls(pos,"w bad")}
+  if(errAt!==pos){
+   /* Nouveau mot en erreur */
+   errAt=pos;errCount=1;lastErrPos=pos;
+   setCls(pos,"w bad");
+  } else if(lastErrPos===pos){
+   /* Toujours le même mot : feedback tous les 3 échecs */
+   errCount++;
+   if(errCount%3===0){
+    try{navigator.vibrate&&navigator.vibrate([80,50,80])}catch(e){}
+    const el=$("w"+pos);
+    if(el){
+     if(typeof el.animate==="function"){
+      el.animate(
+       [{boxShadow:"0 0 0 6px rgba(214,40,40,.55)"},
+        {boxShadow:"0 0 0 3px rgba(214,40,40,.18)"}],
+       {duration:500,iterations:2}
+      );
+     } else {
+      el.classList.add("w-flash");
+      setTimeout(()=>el.classList.remove("w-flash"),1000);
+     }
+    }
+   }
+  }
   if(!beepedThis){beepedThis=true;beep()}
   lastLen++;
  }
@@ -1348,6 +1407,15 @@ function startRecite(){
  if(!SR){status("Reconnaissance vocale non supportée : utilisez Chrome, Edge ou Safari.");return}
  playing=false;audio.pause();
 
+ /* Resets */
+ recStoppedByUser=false;
+ recRetries=0;
+ if(recRetryTimer){clearTimeout(recRetryTimer);recRetryTimer=null;}
+ missCount=0;
+ errCount=0;
+ lastErrPos=-1;
+ lastNoSpeechAt=0;
+
  /* ✅ MODIFIÉ : on garde la sourate choisie si elle existe déjà */
  const hasSura = !!$("sura").value;
  detect = !hasSura;
@@ -1363,13 +1431,14 @@ function startRecite(){
    pos=0;errAt=-1;lastLen=0;beepedThis=false;detKey="";
    allowBism = (ayat[0]===1 && +$("sura").value!==1);
    /* Effacer les marques précédentes */
-   document.querySelectorAll(".w.ok,.w.bad").forEach(e=>{e.classList.remove("ok","bad")});
+   document.querySelectorAll(".w.ok,.w.bad,.w.miss").forEach(e=>{e.classList.remove("ok","bad","miss")});
    document.querySelectorAll(".w.h").forEach(e=>{e.classList.remove("h")});
  }
  const start=()=>{
   const me=rec=new SR();me.lang="ar-SA";me.continuous=true;me.interimResults=true;lastLen=0;
   me.onresult=e=>{
    if(busy||me!==rec)return;
+   recRetries=0;
    const{R,final}=getWords(e);
    if(detect){const key=R.join(" ");if(key===detKey)return;detKey=key;const d=detectSura(R);if(d)onDetected(d);else status("🎤 Écoute… continuez à réciter");return}
    advance(R,final);
@@ -1378,14 +1447,56 @@ function startRecite(){
    const pct=Math.min(100,Math.round(pos/words.length*100));
    const sc = +$("sens").value;
    if(sc === 0){
-     status(`🎤 Récitez… ${pct}% (${pos}/${words.length}) — sans correction`);
+     status(`🎤 Récitez… ${pct}% (${pos}/${words.length})`+(missCount?` — ${missCount} mot(s) omis`:" — sans correction"));
    } else {
      status(errAt>=0?"❌ Répétez le mot en rouge pour continuer":`🎤 Récitez… ${pct}% (${pos}/${words.length})`);
    }
    if(final)beepedThis=false;
   };
-  me.onerror=e=>{if(e.error!=="no-speech"&&e.error!=="aborted")status("Erreur micro : "+e.error)};
-  me.onend=()=>{if(recOn&&me===rec)setTimeout(()=>{if(recOn){if(pos>0)allowBism=false;start()}},60)};
+
+  me.onerror=e=>{
+   if(me!==rec)return;
+   if(e.error==="no-speech"){
+    const now=Date.now();
+    if(now-lastNoSpeechAt>3000){
+     lastNoSpeechAt=now;
+     status("🎤 Silence détecté — récitez à voix haute pour continuer");
+    }
+    return;
+   }
+   if(e.error==="aborted")return;
+   if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+    status("🎤 Micro refusé. Autorisez le micro dans les réglages du navigateur.");
+    stopRec();
+    return;
+   }
+   if(e.error==="network"){
+    status("⚠️ Reconnaissance vocale : réseau requis. Vérifiez la connexion.");
+    return;
+   }
+   status("⚠️ Erreur micro : "+e.error);
+  };
+
+  me.onend=()=>{
+   if(me!==rec)return;
+   if(recStoppedByUser||!recOn)return;
+   if(recRetries>=REC_MAX_RETRIES){
+    status("🎤 Micro interrompu après plusieurs tentatives. Touchez ⏹ puis 🎤 pour reprendre.");
+    stopRec();
+    return;
+   }
+   recRetries++;
+   const delay=Math.min(1500,200*recRetries);
+   if(recRetryTimer)clearTimeout(recRetryTimer);
+   recRetryTimer=setTimeout(()=>{
+    recRetryTimer=null;
+    if(recOn&&!recStoppedByUser){
+     if(pos>0)allowBism=false;
+     start();
+    }
+   },delay);
+   updateRecStatus();
+  };
   me.start();
  };
  recOn=true;requestWakeLock();
