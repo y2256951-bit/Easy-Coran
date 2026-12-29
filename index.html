@@ -52,7 +52,7 @@ body{
     radial-gradient(circle at 100% 100%, rgba(12,59,42,.06), transparent 45%),
     var(--bg);
   color:var(--tx); font-family:var(--f-ui);
-  padding:0 14px calc(40px + env(safe-area-inset-bottom));
+  padding:0 14px calc(120px + env(safe-area-inset-bottom));
   max-width:760px; line-height:1.5;
   -webkit-font-smoothing:antialiased; font-weight:600;
   overscroll-behavior-y:contain;
@@ -215,16 +215,13 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 #vs-listen-btn:hover{filter:brightness(1.06)}
 #vs-listen-btn.active{background:linear-gradient(135deg,#e8a04a,#b96a12);box-shadow:0 5px 16px rgba(185,106,18,.35)}
 
-/* BOUTON FLOTTANT PAUSE/LECTURE (placé sous le bouton vert) */
-#fab-row{display:flex;justify-content:center;margin-top:14px}
-#fab{width:68px;height:68px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:#fff;cursor:pointer;border:0;padding:0;flex:none;
+/* BOUTON FLOTTANT FIXE — PAUSE/LECTURE UNIQUEMENT (visible pendant le défilement) */
+#fab{position:fixed;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));width:72px;height:72px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:1.9rem;color:#fff;cursor:pointer;border:0;padding:0;flex:none;z-index:90;
   box-shadow:0 8px 24px rgba(0,0,0,.30), 0 0 0 3px var(--gold), 0 0 0 5px rgba(12,59,42,.85), 0 0 0 7px var(--goldline);
-  background:radial-gradient(circle at 35% 30%, #1c8a63 0%, #0c3b2a 75%);
+  background:radial-gradient(circle at 35% 30%, #e85050 0%, #8a1616 75%);
   transition:transform .15s,background .25s,box-shadow .25s;-webkit-user-select:none;user-select:none;touch-action:none}
 #fab:active{transform:scale(.93)}
-#fab.red{background:radial-gradient(circle at 35% 30%, #e85050 0%, #8a1616 75%)}
-#fab.disabled{opacity:.45;filter:grayscale(.4)}
 
 /* INSTALLATION */
 #installbox{display:none;margin:0 0 14px;padding:16px;border-radius:18px;background:linear-gradient(135deg,#0c3b2a,#0a2f21);color:#fff;
@@ -311,11 +308,6 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
     <div class="sect">🎤 Réciter (détection automatique)</div>
     <button id="vs-btn" type="button"><span class="ic">🎤</span> Réciter pour rechercher</button>
     <button id="vs-listen-btn" type="button"><span>▶</span> Écouter la sourate</button>
-
-    <!-- BOUTON FLOTTANT PAUSE/LECTURE (remonté juste sous le bouton vert) -->
-    <div id="fab-row">
-      <button id="fab" aria-label="Pause / Lecture" tabindex="0" disabled>▶</button>
-    </div>
 
     <div id="vs-status" role="status" aria-live="polite"></div>
     <div id="vs-live" aria-live="polite"></div>
@@ -410,7 +402,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
     <div class="help-card">
       <h2>📖 Écouter</h2>
       <div class="item"><b>Bouton vert « Écouter la sourate »</b><span>Sous le bouton doré, il lance l'écoute audio de la sourate.</span></div>
-      <div class="item"><b>Bouton flottant ▶/⏸</b><span>Sous le bouton vert : sert uniquement à mettre en pause ou reprendre l'écoute audio (lecture).</span></div>
+      <div class="item"><b>Bouton flottant ▶/⏸</b><span>En bas à droite (fixe pendant le défilement) : sert uniquement à mettre en pause ou reprendre la lecture audio.</span></div>
       <div class="item"><b>Sourate &amp; versets</b><span>Choisissez la sourate et précisez éventuellement un verset de début et de fin.</span></div>
       <div class="item"><b>Récitateur</b><span>« Hassan Saleh » lit la sourate entière en un seul fichier audio.</span></div>
       <div class="item"><b>Vitesse</b><span>Réglez la vitesse dans les réglages : 1×, 1,25×, 1,5× ou 2×.</span></div>
@@ -434,7 +426,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
     <div class="help-card">
       <h2>📖 الاستماع</h2>
       <div class="item"><b>الزر الأخضر « استمع للسورة »</b><span>تحت الزر الذهبي، يبدأ الاستماع الصوتي للسورة.</span></div>
-      <div class="item"><b>الزر العائم ▶/⏸</b><span>تحت الزر الأخضر: يعمل فقط للإيقاف المؤقت أو استئناف الاستماع.</span></div>
+      <div class="item"><b>الزر العائم ▶/⏸</b><span>أسفل اليمين (ثابت أثناء التمرير): يعمل فقط للإيقاف المؤقت أو استئناف الاستماع.</span></div>
       <div class="item"><b>السورة والآيات</b><span>اختر السورة وحدد آية البداية والنهاية إن أردت.</span></div>
       <div class="item"><b>القارئ</b><span>« حسن صالح » يقرأ السورة كاملة في ملف واحد.</span></div>
     </div>
@@ -449,6 +441,8 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   <div class="btns"><button id="helpback">✔ Fermer l'aide</button></div>
 </div>
 
+<!-- BOUTON FLOTTANT FIXE EN BAS À DROITE (visible pendant le défilement) -->
+<button id="fab" class="hidden" aria-label="Pause / Lecture" tabindex="0">⏸</button>
 <div id="leftbar">
   <button id="lb-book" aria-label="Traduction">📖</button>
   <button id="lb-eye" aria-label="Masquer / afficher le texte" class="hidden">👁️</button>
@@ -615,7 +609,7 @@ function buildSuraOptions(){
 
 function hint(){
   ayat=[];words=[];fw=[];cur=null;
-  $("text").innerHTML='<div class="hint">Choisissez une sourate. Touchez <b>🎤 Réciter pour rechercher</b> en haut, ou <b>▶ Écouter la sourate</b> pour l\'écoute audio. Le bouton flottant sous le bouton vert sert à <b>Pause / Lecture</b>.</div>';
+  $("text").innerHTML='<div class="hint">Choisissez une sourate. Touchez <b>🎤 Réciter pour rechercher</b> en haut, ou <b>▶ Écouter la sourate</b> pour l\'écoute audio. Pendant la lecture, le bouton flottant en bas à droite sert à <b>Pause / Lecture</b>.</div>';
 }
 
 async function loadSura(startAyah){
@@ -1536,23 +1530,19 @@ $("vs-listen-btn").onclick=e=>{
 };
 
 /* ============================================================
-   BOUTON FLOTTANT — PAUSE / LECTURE UNIQUEMENT (AUDIO)
+   BOUTON FLOTTANT FIXE — PAUSE / LECTURE UNIQUEMENT (AUDIO)
+   Visible uniquement pendant la lecture, reste fixe au défilement
    ============================================================ */
 function updateFab(){
   const f=$("fab");
   if(!f)return;
   if(playing){
-    f.disabled=false;
-    f.classList.remove("disabled");
-    f.classList.add("red");
+    f.classList.remove("hidden");
     f.textContent=audio.paused?"▶":"⏸";
     f.setAttribute("aria-label",audio.paused?"Reprendre la lecture":"Mettre en pause");
   } else {
-    f.disabled=true;
-    f.classList.add("disabled");
-    f.classList.remove("red");
-    f.textContent="▶";
-    f.setAttribute("aria-label","Lecture inactive");
+    f.classList.add("hidden");
+    f.textContent="⏸";
   }
   const eye=$("lb-eye");
   if(eye){eye.classList.toggle("hidden",!recOn);eye.classList.toggle("active",$("memo").checked)}
@@ -1560,7 +1550,6 @@ function updateFab(){
 }
 
 function togglePausePlay(){
-  /* Le bouton flottant ne gère QUE la lecture audio (pause/lecture) */
   if(!playing){
     status("Touchez ▶ Écouter la sourate pour démarrer la lecture.");
     return;
