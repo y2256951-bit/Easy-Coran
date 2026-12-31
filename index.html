@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"> 
+<html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -311,6 +311,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
     <div class="sect">🎤 Réciter (détection automatique)</div>
     <p class="note" style="margin:0 0 12px;text-align:left">
       Récitez <b>au moins 12 mots</b> : l'application identifie la sourate et le verset, puis continue la correction mot par mot.
+      Pour les sourates courtes, marquez une petite pause à la fin : la sourate sera reconnue aussi.
       Vous pouvez aussi choisir une sourate manuellement ci-dessous.
     </p>
     <button id="vs-btn" type="button"><span class="ic">🎤</span> Réciter pour rechercher</button>
@@ -401,6 +402,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
     <div class="help-card">
       <h2>🔍 Recherche vocale</h2>
       <div class="item"><b>Récitez au moins 12 mots</b><span>Touchez <b>🎤 Réciter pour rechercher</b>, prononcez au moins 12 mots. L'application identifie la sourate et le verset, puis continue la correction mot par mot.</span></div>
+      <div class="item"><b>Sourates courtes</b><span>Pour les petites sourates (Al-Fatiha, Al-Ikhlas, Al-Kawthar…), marquez une petite pause à la fin : la sourate est reconnue automatiquement même avec moins de 12 mots.</span></div>
       <div class="item"><b>Résultats classés</b><span>Chaque résultat affiche sa sourate, son numéro de verset et un <b>score de correspondance</b>.</span></div>
       <div class="item"><b>Navigation directe</b><span>Touchez un résultat : l'application charge la sourate et fait défiler jusqu'au verset.</span></div>
     </div>
@@ -424,6 +426,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
     <div class="help-card">
       <h2>🔍 البحث الصوتي</h2>
       <div class="item"><b>اتلُ 12 كلمة على الأقل</b><span>اضغط <b>🎤 اتلُ للبحث</b>، انطق 12 كلمة على الأقل. يحلّل التطبيق تلاوتك ويحدد السورة والآية، ثم يواصل التصحيح كلمة بكلمة.</span></div>
+      <div class="item"><b>السور القصيرة</b><span>للسور القصيرة (الفاتحة، الإخلاص، الكوثر…)، توقّف وقفة قصيرة في النهاية : يتم التعرف على السورة تلقائيًا حتى بأقل من 12 كلمة.</span></div>
       <div class="item"><b>نتائج مرتّبة</b><span>كل نتيجة تعرض السورة ورقم الآية و<b>درجة المطابقة</b>.</span></div>
       <div class="item"><b>انتقال مباشر</b><span>اضغط على نتيجة: يحمّل التطبيق السورة وينتقل إلى الآية.</span></div>
     </div>
@@ -1201,18 +1204,44 @@ function getWords(e){
 }
 
 /* ============================================================
-   DÉTECTION DE SOURATE — ATTENDRE ≥12 MOTS
+   DÉTECTION DE SOURATE — 12 MOTS OU PAUSE / FRAGMENT DISCRIMINANT
    ============================================================ */
 let detectTimer=null;
 let detectBuffer="";
 let detectLastResult=null;
-const DETECT_MIN_WORDS=12;
+let detectIdleTimer=null;      // timer d'inactivité (silence / pause)
+const DETECT_MIN_WORDS=12;     // seuil normal (comme avant)
+const DETECT_MIN_WORDS_SILENCE=4; // si silence, on accepte dès 4 mots
+const DETECT_SCORE_SILENCE=0.45;  // seuil de score en mode silence
+const DETECT_SCORE_STRONG=0.75;   // score fort → verrouillage immédiat même <12 mots
 
 function resetDetectState(){
   detectBuffer="";
   detKey="";
   detectLastResult=null;
   if(detectTimer){clearTimeout(detectTimer);detectTimer=null}
+  if(detectIdleTimer){clearTimeout(detectIdleTimer);detectIdleTimer=null}
+}
+
+/* Relance le timer d'inactivité à chaque nouveau mot : si l'utilisateur
+   s'arrête de parler pendant ~2 s, on tente la détection sur ce qui a été dit. */
+function armDetectIdle(){
+  if(detectIdleTimer)clearTimeout(detectIdleTimer);
+  detectIdleTimer=setTimeout(()=>{
+    detectIdleTimer=null;
+    if(busy||!detect||!recOn)return;
+    const tokens=detectBuffer.split(/\s+/).filter(Boolean);
+    if(tokens.length<DETECT_MIN_WORDS_SILENCE)return;
+    if(tokens.length>=DETECT_MIN_WORDS)return; // déjà traité à 12 mots
+
+    const queryText=tokens.join(" ");
+    const res=searchVerses(queryText,3);
+    if(!res.length)return;
+    const best=res[0];
+    if(best.score>=DETECT_SCORE_SILENCE){
+      onDetected(best);
+    }
+  },2000);
 }
 
 function scheduleDetect(R){
@@ -1224,15 +1253,33 @@ function scheduleDetect(R){
 
   const tokens=detectBuffer.split(/\s+/).filter(Boolean);
 
+  /* --- CAS 1 : moins de 12 mots --- */
   if(tokens.length<DETECT_MIN_WORDS){
     const msg=`🎤 Écoute… ${tokens.length}/${DETECT_MIN_WORDS} mots`;
     status(msg);
     setGoldButtonText(`<span class="ic">🎤</span> ${tokens.length}/${DETECT_MIN_WORDS} mots — récitez…`);
+
+    /* Si on a déjà ≥4 mots : on tente une détection "forte" (petites sourates très discriminantes)
+       ET on arme le timer de silence */
+    if(tokens.length>=DETECT_MIN_WORDS_SILENCE){
+      const queryText=tokens.join(" ");
+      const res=searchVerses(queryText,3);
+      if(res.length){
+        const best=res[0];
+        if(best.score>=DETECT_SCORE_STRONG){
+          onDetected(best);
+          return;
+        }
+      }
+      armDetectIdle();
+    }
     return;
   }
 
+  /* --- CAS 2 : à partir de 12 mots, comportement normal --- */
   let queryText=detectBuffer;
   if(tokens.length>12)queryText=tokens.slice(-12).join(" ");
+  if(detectIdleTimer){clearTimeout(detectIdleTimer);detectIdleTimer=null}
 
   if(detectTimer)clearTimeout(detectTimer);
   detectTimer=setTimeout(()=>{
@@ -1390,7 +1437,7 @@ function startRecite(){
     me.start();
   };
   recOn=true;requestWakeLock();
-  status(detect?"🎤 Commencez à réciter (au moins 12 mots pour identifier la sourate)…":"🎤 Récitez le passage affiché…");
+  status(detect?"🎤 Commencez à réciter (au moins 12 mots — ou faites une pause si sourate courte)…":"🎤 Récitez le passage affiché…");
   start();updateFab();
 }
 
