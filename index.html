@@ -52,7 +52,7 @@ body{
     radial-gradient(circle at 100% 100%, rgba(12,59,42,.06), transparent 45%),
     var(--bg);
   color:var(--tx); font-family:var(--f-ui);
-  padding:0 14px calc(130px + env(safe-area-inset-bottom));
+  padding:0 14px calc(110px + env(safe-area-inset-bottom));
   max-width:760px; line-height:1.5;
   -webkit-font-smoothing:antialiased; font-weight:600;
   overscroll-behavior-y:contain;
@@ -237,21 +237,62 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
 .help-body[dir="rtl"]{direction:rtl;text-align:right}
 .help-body[dir="rtl"] .help-card .tip{border-left:0;border-right:3px solid var(--gold)}
 
-/* FAB PAUSE/LECTURE UNIQUEMENT */
-#fab{position:fixed;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));width:72px;height:72px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;font-size:1.9rem;color:#fff;cursor:pointer;border:0;padding:0;flex:none;z-index:90;
-  box-shadow:0 8px 24px rgba(0,0,0,.30), 0 0 0 3px var(--gold), 0 0 0 5px rgba(12,59,42,.85), 0 0 0 7px var(--goldline);
+/* BARRE FIXE EN BAS : 2 boutons du même format (livre + pause/lecture) */
+#bottom-bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:90;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:10px 20px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg, rgba(243,239,228,0) 0%, rgba(243,239,228,.92) 40%, rgba(243,239,228,.98) 100%);
+  pointer-events:none;
+}
+#bottom-bar > *{pointer-events:auto}
+
+/* Style commun aux 2 boutons (même diamètre, même style) */
+.bottom-btn{
+  width:64px;height:64px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;line-height:1;color:#fff;cursor:pointer;
+  border:0;padding:0;flex:none;
+  box-shadow:0 8px 24px rgba(0,0,0,.28), 0 0 0 3px var(--gold), 0 0 0 5px rgba(12,59,42,.85), 0 0 0 7px var(--goldline);
+  transition:transform .15s,background .25s,box-shadow .25s;
+  -webkit-user-select:none;user-select:none;touch-action:none;
+}
+.bottom-btn:active{transform:scale(.93)}
+
+/* Bouton livre */
+#lb-book{
   background:radial-gradient(circle at 35% 30%, #1c8a63 0%, #0c3b2a 75%);
-  transition:transform .15s,background .25s,box-shadow .25s;-webkit-user-select:none;user-select:none;touch-action:none}
-#fab:active{transform:scale(.93)}
-#fab.red{background:radial-gradient(circle at 35% 30%, #e85050 0%, #8a1616 75%)}
-#leftbar{position:fixed;left:16px;bottom:calc(28px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:88}
-#leftbar button{position:relative;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  background:var(--card);color:var(--em4);border:1.5px solid var(--gold);font-size:1.15rem;cursor:pointer;flex:none;padding:0;
-  box-shadow:0 4px 14px rgba(0,0,0,.16);transition:transform .1s,box-shadow .2s,background .2s}
-#leftbar button:active{transform:scale(.92)}
-#leftbar button.active{background:linear-gradient(135deg,#0c3b2a,#0f4a35);color:var(--gold3);box-shadow:0 0 0 3px rgba(201,162,75,.30), 0 4px 14px rgba(0,0,0,.16)}
-#lb-eye.active:after{content:"";position:absolute;top:50%;left:50%;width:32px;height:3px;background:var(--bad);border-radius:2px;transform:translate(-50%,-50%) rotate(-45deg);box-shadow:0 0 0 1.5px var(--card);pointer-events:none}
+  position:relative;
+}
+#lb-book.active{
+  background:radial-gradient(circle at 35% 30%, #e85050 0%, #8a1616 75%);
+}
+#lb-book.active:after{
+  content:"";position:absolute;top:50%;left:50%;width:38px;height:4px;background:var(--bad);
+  border-radius:2px;transform:translate(-50%,-50%) rotate(-45deg);
+  box-shadow:0 0 0 2px var(--card);pointer-events:none;
+}
+
+/* Bouton pause/lecture */
+#fab{
+  background:radial-gradient(circle at 35% 30%, #1c8a63 0%, #0c3b2a 75%);
+}
+#fab.red{
+  background:radial-gradient(circle at 35% 30%, #e85050 0%, #8a1616 75%);
+}
+
+/* Bouton œil (caché par défaut, visible pendant la récitation) */
+#lb-eye{
+  background:radial-gradient(circle at 35% 30%, #1c8a63 0%, #0c3b2a 75%);
+  position:absolute;left:50%;transform:translateX(-50%);
+}
+#lb-eye:active{transform:translateX(-50%) scale(.93)}
+#lb-eye.active{background:radial-gradient(circle at 35% 30%, #e85050 0%, #8a1616 75%)}
+#lb-eye.active:after{
+  content:"";position:absolute;top:50%;left:50%;width:38px;height:4px;background:var(--bad);
+  border-radius:2px;transform:translate(-50%,-50%) rotate(-45deg);
+  box-shadow:0 0 0 2px var(--card);pointer-events:none;
+}
 
 #offlinebar{display:none;position:fixed;top:0;left:0;right:0;padding:6px 12px;background:var(--warn);color:#fff;font-size:.78rem;font-weight:800;text-align:center;z-index:200;cursor:pointer}
 #offlinebar.on{display:block}
@@ -310,9 +351,7 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   <div class="card" id="vs-card">
     <div class="sect">🎤 Réciter (détection automatique)</div>
     <p class="note" style="margin:0 0 12px;text-align:left">
-      Récitez <b>au moins 12 mots</b> : l'application identifie la sourate et le verset, puis continue la correction mot par mot.
-      Pour les sourates courtes, marquez une petite pause à la fin : la sourate sera reconnue aussi.
-      Vous pouvez aussi choisir une sourate manuellement ci-dessous.
+      Récitez <b>12 mots</b> (ou pause si sourate courte).
     </p>
     <button id="vs-btn" type="button"><span class="ic">🎤</span> Réciter pour rechercher</button>
     <button id="vs-listen-btn" type="button"><span>▶</span> Écouter la sourate</button>
@@ -448,10 +487,11 @@ button.sec:hover{background:var(--card);border-color:var(--gold)}
   <div class="btns"><button id="helpback">✔ Fermer l'aide</button></div>
 </div>
 
-<button id="fab" aria-label="Pause / Lecture" tabindex="0">▶</button>
-<div id="leftbar">
-  <button id="lb-book" aria-label="Traduction">📖</button>
-  <button id="lb-eye" aria-label="Masquer / afficher le texte" class="hidden">👁️</button>
+<!-- BARRE FIXE EN BAS : livre + pause/lecture (même format) -->
+<div id="bottom-bar">
+  <button id="lb-book" class="bottom-btn" aria-label="Traduction">📖</button>
+  <button id="lb-eye" class="bottom-btn hidden" aria-label="Masquer / afficher le texte">👁️</button>
+  <button id="fab" class="bottom-btn" aria-label="Pause / Lecture" tabindex="0">▶</button>
 </div>
 
 <script>
@@ -1209,11 +1249,11 @@ function getWords(e){
 let detectTimer=null;
 let detectBuffer="";
 let detectLastResult=null;
-let detectIdleTimer=null;      // timer d'inactivité (silence / pause)
-const DETECT_MIN_WORDS=12;     // seuil normal (comme avant)
-const DETECT_MIN_WORDS_SILENCE=4; // si silence, on accepte dès 4 mots
-const DETECT_SCORE_SILENCE=0.45;  // seuil de score en mode silence
-const DETECT_SCORE_STRONG=0.75;   // score fort → verrouillage immédiat même <12 mots
+let detectIdleTimer=null;
+const DETECT_MIN_WORDS=12;
+const DETECT_MIN_WORDS_SILENCE=4;
+const DETECT_SCORE_SILENCE=0.45;
+const DETECT_SCORE_STRONG=0.75;
 
 function resetDetectState(){
   detectBuffer="";
@@ -1223,8 +1263,6 @@ function resetDetectState(){
   if(detectIdleTimer){clearTimeout(detectIdleTimer);detectIdleTimer=null}
 }
 
-/* Relance le timer d'inactivité à chaque nouveau mot : si l'utilisateur
-   s'arrête de parler pendant ~2 s, on tente la détection sur ce qui a été dit. */
 function armDetectIdle(){
   if(detectIdleTimer)clearTimeout(detectIdleTimer);
   detectIdleTimer=setTimeout(()=>{
@@ -1232,7 +1270,7 @@ function armDetectIdle(){
     if(busy||!detect||!recOn)return;
     const tokens=detectBuffer.split(/\s+/).filter(Boolean);
     if(tokens.length<DETECT_MIN_WORDS_SILENCE)return;
-    if(tokens.length>=DETECT_MIN_WORDS)return; // déjà traité à 12 mots
+    if(tokens.length>=DETECT_MIN_WORDS)return;
 
     const queryText=tokens.join(" ");
     const res=searchVerses(queryText,3);
@@ -1253,14 +1291,11 @@ function scheduleDetect(R){
 
   const tokens=detectBuffer.split(/\s+/).filter(Boolean);
 
-  /* --- CAS 1 : moins de 12 mots --- */
   if(tokens.length<DETECT_MIN_WORDS){
     const msg=`🎤 Écoute… ${tokens.length}/${DETECT_MIN_WORDS} mots`;
     status(msg);
     setGoldButtonText(`<span class="ic">🎤</span> ${tokens.length}/${DETECT_MIN_WORDS} mots — récitez…`);
 
-    /* Si on a déjà ≥4 mots : on tente une détection "forte" (petites sourates très discriminantes)
-       ET on arme le timer de silence */
     if(tokens.length>=DETECT_MIN_WORDS_SILENCE){
       const queryText=tokens.join(" ");
       const res=searchVerses(queryText,3);
@@ -1276,7 +1311,6 @@ function scheduleDetect(R){
     return;
   }
 
-  /* --- CAS 2 : à partir de 12 mots, comportement normal --- */
   let queryText=detectBuffer;
   if(tokens.length>12)queryText=tokens.slice(-12).join(" ");
   if(detectIdleTimer){clearTimeout(detectIdleTimer);detectIdleTimer=null}
